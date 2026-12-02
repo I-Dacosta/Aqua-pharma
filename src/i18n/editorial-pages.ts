@@ -106,8 +106,8 @@ const english: EditorialPagesContent = {
     },
     hero: {
       kicker: "About Aqua Pharma",
-      title: "Veterinary Care\nBelow Water.",
-      description: "Leading veterinary services for aquaculture — designing and developing solutions for fish and shrimp health globally.",
+      title: "Welfare\nBelow Water.",
+      description: "We provide concepts and products for disease prevention and control in fish and shrimp farming — built on sustainability and evidence.",
       imageAlt: "Aqua Pharma aquaculture operations",
     },
     company: {
@@ -177,9 +177,9 @@ const english: EditorialPagesContent = {
       imageAlt: "Aqua Pharma team operations in the field",
     },
     intro: {
-      kicker: "About the Team",
-      title: "Expertise on every shore.",
-      body: "Our team brings together decades of combined expertise in aquaculture healthcare, research, operations, and customer support — committed to delivering exceptional service and innovation to farmers across the globe.",
+      kicker: "Team",
+      title: "Leadership + regional experts",
+      body: "",
     },
     cta: {
       kicker: "Connect",
@@ -342,8 +342,8 @@ const spanish: EditorialPagesContent = {
     },
     hero: {
       kicker: "Sobre Aqua Pharma",
-      title: "Cuidado veterinario\nbajo el agua.",
-      description: "Servicios veterinarios líderes para la acuicultura, diseñando y desarrollando soluciones para la salud de peces y camarones a nivel global.",
+      title: "Bienestar\nbajo el agua.",
+      description: "Ofrecemos conceptos y productos para la prevención y el control de enfermedades en el cultivo de peces y camarón, basados en la sostenibilidad y la evidencia.",
       imageAlt: "Operaciones acuícolas de Aqua Pharma",
     },
     company: {
@@ -414,9 +414,9 @@ const spanish: EditorialPagesContent = {
       imageAlt: "Operaciones del equipo Aqua Pharma en terreno",
     },
     intro: {
-      kicker: "Sobre el equipo",
-      title: "Experiencia en cada costa.",
-      body: "Nuestro equipo reúne décadas de experiencia combinada en salud acuícola, investigación, operaciones y soporte a clientes, comprometido con ofrecer servicio excepcional e innovación a productores de todo el mundo.",
+      kicker: "Equipo",
+      title: "Dirección + expertos regionales",
+      body: "",
     },
     cta: {
       kicker: "Conecta",
@@ -582,8 +582,8 @@ const norwegian: EditorialPagesContent = {
     },
     hero: {
       kicker: "Om Aqua Pharma",
-      title: "Veterinær omsorg\nunder vann.",
-      description: "Ledende veterinærtjenester for akvakultur — vi designer og utvikler løsninger for fiske- og rekehelse globalt.",
+      title: "Velferd\nunder vann.",
+      description: "Vi leverer konsepter og produkter for forebygging og kontroll av sykdom i fiske- og rekeoppdrett — bygget på bærekraft og dokumentasjon.",
       imageAlt: "Aqua Pharma akvakulturoperasjoner",
     },
     company: {
@@ -654,9 +654,9 @@ const norwegian: EditorialPagesContent = {
       imageAlt: "Aqua Pharma-team i feltarbeid",
     },
     intro: {
-      kicker: "Om teamet",
-      title: "Kompetanse på hver kystlinje.",
-      body: "Teamet vårt samler tiår med samlet erfaring innen akvakulturhelse, forskning, drift og kundestøtte — forpliktet til å levere eksepsjonell service og innovasjon til oppdrettere over hele verden.",
+      kicker: "Team",
+      title: "Ledelse + regionale eksperter",
+      body: "",
     },
     cta: {
       kicker: "Kontakt",

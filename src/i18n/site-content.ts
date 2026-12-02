@@ -863,7 +863,7 @@ const siteContentByLocale: Record<Locale, SiteContent> = {
 			hero: {
 				kicker: "Chapter 01 / Welfare systems at sea",
 				titleLines: ["WELFARE BELOW WATER"],
-				mission: "We provide Concepts and Products for Disease Prevention and Control in Fish and Shrimp Farming.",
+				mission: "We provide Concepts and Products for Disease Prevention and Control in Fish and Shrimp Farming",
 				description:
 					"Aqua Pharma is an aquaculture health company focused on disease prevention and control in fish and shrimp farming. Founded in Norway in 2009, we bring high-quality, evidence-based health concepts to salmon and shrimp farmers worldwide.",
 				explore: "Explore Solutions",
