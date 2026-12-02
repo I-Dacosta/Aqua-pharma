@@ -113,13 +113,26 @@ function OfferNavigation({ sections, onClose }: { sections: NavigationSection[];
             <SectionHeading id="menu-offer-heading">What We Offer</SectionHeading>
 
             <div className="mt-[clamp(0.75rem,2vh,1.5rem)] grid gap-x-14 gap-y-8 md:grid-cols-2 xl:grid-cols-[1.05fr_0.98fr_0.95fr_1.2fr]">
-                {offerGroups.map((group) => (
-                    <OfferGroupColumn
-                        key={group.label}
-                        group={group}
-                        onClose={onClose}
-                    />
-                ))}
+                <div className="flex min-w-0 flex-col md:col-span-2">
+                    {aquacultureSection ? (
+                        <Link
+                            href={aquacultureSection.href}
+                            className={`mb-2 w-fit text-[0.78rem] font-semibold uppercase tracking-[0.12em] text-white/70 transition-colors duration-300 hover:text-(--brand-cyan-teal) ${focusRing}`}
+                            onClick={onClose}
+                        >
+                            {aquacultureSection.title}
+                        </Link>
+                    ) : null}
+                    <div className="grid gap-x-14 gap-y-8 md:grid-cols-2">
+                        {offerGroups.map((group) => (
+                            <OfferGroupColumn
+                                key={group.label}
+                                group={group}
+                                onClose={onClose}
+                            />
+                        ))}
+                    </div>
+                </div>
                 {systemsSection ? <OfferSectionColumn section={systemsSection} onClose={onClose} /> : null}
                 {rdSection ? <OfferSectionColumn section={rdSection} onClose={onClose} /> : null}
             </div>

@@ -1,0 +1,52 @@
+import Image from "next/image";
+import Link from "next/link";
+import type { Metadata } from "next";
+import { ArrowRight, Download } from "lucide-react";
+import { Navbar } from "@/components/core/Navbar";
+import { Footer } from "@/components/core/Footer";
+import { HseBlock } from "@/components/core/ConceptBlocks";
+import { getArchitecturePages } from "@/data/architecture-pages";
+import { conceptUi, systemsCopy } from "@/data/concept-ui";
+import { getRequestLocale } from "@/i18n/request";
+
+export async function generateMetadata(): Promise<Metadata> {
+    const locale = await getRequestLocale();
+    return { title: `${getArchitecturePages(locale).systems.title} | Aqua Pharma` };
+}
+
+const wrap = "mx-auto w-full max-w-[100rem] px-6 md:px-12 lg:px-20";
+const title = "font-heading text-[clamp(2rem,3.2vw,3.5rem)] font-light leading-[1.08] text-(--brand-blue)";
+const text = "max-w-3xl text-[1.08rem] font-light leading-[1.8] text-(--brand-dark)/80";
+
+export default async function SystemsServicesPage() {
+    const locale = await getRequestLocale();
+    const page = getArchitecturePages(locale).systems;
+    const copy = systemsCopy[locale];
+    const sections: Array<[string, string]> = [
+        ["dosing-systems", copy.sections.dosing],
+        ["protocols", copy.sections.protocols],
+        ["on-site-support", copy.sections.onSite],
+        ["hse-product-stewardship", copy.sections.hse],
+    ];
+
+    return <main className="bg-(--brand-paper) text-(--brand-dark)">
+        <Navbar />
+        <header className="relative flex min-h-[70svh] items-end overflow-hidden bg-(--brand-blue) pb-16 pt-36 text-white">
+            <Image src={page.image} alt={page.imageAlt} fill priority sizes="100vw" className="object-cover opacity-65" />
+            <div className="absolute inset-0 bg-black/35" />
+            <div className={`relative ${wrap}`}><p className="text-sm uppercase text-white/80">{page.eyebrow}</p><h1 className="mt-5 max-w-[15ch] font-heading text-6xl font-light">{page.title}</h1><p className="mt-7 max-w-3xl text-lg font-light leading-relaxed">{page.intro}</p></div>
+        </header>
+        <nav aria-label={conceptUi[locale].onThisPage} className="sticky top-(--navbar-height) z-30 overflow-x-auto border-b border-(--brand-blue)/15 bg-(--brand-paper)/95 px-6 backdrop-blur-sm md:px-12 lg:px-20"><div className="mx-auto flex w-max max-w-[100rem] gap-7 py-5 text-sm text-(--brand-blue)">{sections.map(([id, label]) => <a key={id} href={`#${id}`} className="whitespace-nowrap hover:underline">{label}</a>)}</div></nav>
+        <section id="dosing-systems" className="scroll-mt-52 py-20"><div className={wrap}>
+            <h2 className={title}>{copy.sections.dosing}</h2>
+            <div className="mt-10 grid gap-6 md:grid-cols-3">{copy.units.map(item => <article key={item.unit} className="border-t-2 border-(--brand-cyan) pt-5"><h3 className="font-heading text-4xl text-(--brand-blue)">{copy.unitLabel} {item.unit}</h3><p className="mt-3 text-sm font-semibold uppercase text-(--brand-ink-muted)">{item.kind}</p><p className="mt-3 text-2xl text-(--brand-blue)">{item.capacity}</p><p className="mt-4 leading-7">{item.notes}</p></article>)}</div>
+            <h3 className="mt-14 text-2xl text-(--brand-blue)">{copy.comparisonTitle}</h3><div className="mt-5 overflow-x-auto"><table className="w-full min-w-[42rem] border-collapse text-left"><caption className="sr-only">{copy.comparisonCaption}</caption><thead><tr className="border-b border-(--brand-blue)/25 text-sm text-(--brand-blue)">{copy.tableHeaders.map(header => <th key={header} className="p-3">{header}</th>)}</tr></thead><tbody>{copy.units.map(item => <tr key={item.unit} className="border-b border-(--brand-blue)/15 align-top"><th scope="row" className="p-3">{item.unit}</th><td className="p-3">{item.kind}</td><td className="whitespace-nowrap p-3">{item.capacity}</td><td className="p-3">{item.notes}</td></tr>)}</tbody></table></div>
+            <a className="brand-button mt-8" href="/downloads/wp/dosing/dosing-flyer.pdf" download>{copy.factsheet} <Download aria-hidden="true" size={16} /></a>
+            <h3 className="mt-14 text-2xl text-(--brand-blue)">{copy.highlightsTitle}</h3><ul className="mt-6 grid gap-4 md:grid-cols-2">{copy.highlights.map(item => <li key={item} className="border-t border-(--brand-blue)/15 pt-3">{item}</li>)}</ul>
+        </div></section>
+        <section id="protocols" className="scroll-mt-52 bg-white py-20"><div className={wrap}><h2 className={title}>{copy.sections.protocols}</h2><p className={`${text} mt-6`}>{copy.protocolsBody}</p></div></section>
+        <section id="on-site-support" className="scroll-mt-52 py-20"><div className={wrap}><h2 className={title}>{copy.sections.onSite}</h2><p className={`${text} mt-6`}>{copy.onSiteBody}</p><div className="mt-8 flex flex-wrap gap-3"><Link className="brand-button" href="/concepts/fish#field-support">{copy.fishButton} <ArrowRight aria-hidden="true" size={16}/></Link><Link className="brand-button" href="/concepts/shrimp#field-support">{copy.shrimpButton} <ArrowRight aria-hidden="true" size={16}/></Link></div></div></section>
+        <section id="hse-product-stewardship" className="scroll-mt-52 bg-white py-20"><div className={wrap}><h2 className={title}>{copy.sections.hse}</h2><p className={`${text} mt-6`}>{copy.hseBody}</p><h3 id="safety-guides" className="mt-10 scroll-mt-52 text-2xl text-(--brand-blue)">{copy.safetyGuidesTitle}</h3><p className="mt-4 max-w-3xl leading-7">{copy.safetyGuidesIntro}</p><ul className="mt-3 max-w-3xl list-disc space-y-2 pl-6 leading-7">{copy.safetyGuides.map(guide => <li key={guide}>{guide}</li>)}</ul><p className="mt-8 max-w-3xl leading-7">{copy.hseCta}</p><HseBlock sector="systems" locale={locale} /></div></section>
+        <Footer />
+    </main>;
+}

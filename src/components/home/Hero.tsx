@@ -10,7 +10,7 @@ import { useSiteLocale } from "@/components/core/SiteLocaleProvider";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export function Hero() {
+export function Hero({ mission, introduction }: { mission?: string; introduction?: string }) {
     const { content } = useSiteLocale();
     const containerRef = useRef<HTMLElement>(null);
 
@@ -117,8 +117,8 @@ export function Hero() {
                     </h1>
 
                     <div className="hero-copy hero-reference-copy-block">
-                        <p className="hero-reference-mission">{content.home.hero.mission}</p>
-                        <p className="hero-reference-copy">{content.home.hero.description}</p>
+                        <p className="hero-reference-mission">{mission || content.home.hero.mission}</p>
+                        <p className="hero-reference-copy">{introduction || content.home.hero.description}</p>
 
                         <div className="hero-reference-actions">
                             <a
