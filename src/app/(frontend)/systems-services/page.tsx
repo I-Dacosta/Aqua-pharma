@@ -5,6 +5,7 @@ import { ArrowRight, Download } from "lucide-react";
 import { Navbar } from "@/components/core/Navbar";
 import { Footer } from "@/components/core/Footer";
 import { HseBlock } from "@/components/core/ConceptBlocks";
+import { DosingSelector } from "@/components/core/DosingSelector";
 import { getArchitecturePages } from "@/data/architecture-pages";
 import { conceptUi, systemsCopy } from "@/data/concept-ui";
 import { getRequestLocale } from "@/i18n/request";
@@ -41,6 +42,7 @@ export default async function SystemsServicesPage() {
             <h2 className={title}>{copy.sections.dosing}</h2>
             <div className="mt-10 grid gap-6 md:grid-cols-3">{copy.units.map(item => <article key={item.unit} className="border-t-2 border-(--brand-cyan) pt-5"><h3 className="font-heading text-4xl text-(--brand-blue)">{copy.unitLabel} {item.unit}</h3><p className="mt-3 text-sm font-semibold uppercase text-(--brand-ink-muted)">{item.kind}</p><p className="mt-3 text-2xl text-(--brand-blue)">{item.capacity}</p><p className="mt-4 leading-7">{item.notes}</p></article>)}</div>
             <h3 className="mt-14 text-2xl text-(--brand-blue)">{copy.comparisonTitle}</h3><div className="mt-5 overflow-x-auto"><table className="w-full min-w-[42rem] border-collapse text-left"><caption className="sr-only">{copy.comparisonCaption}</caption><thead><tr className="border-b border-(--brand-blue)/25 text-sm text-(--brand-blue)">{copy.tableHeaders.map(header => <th key={header} className="p-3">{header}</th>)}</tr></thead><tbody>{copy.units.map(item => <tr key={item.unit} className="border-b border-(--brand-blue)/15 align-top"><th scope="row" className="p-3">{item.unit}</th><td className="p-3">{item.kind}</td><td className="whitespace-nowrap p-3">{item.capacity}</td><td className="p-3">{item.notes}</td></tr>)}</tbody></table></div>
+            <DosingSelector copy={copy.selector} units={copy.units} unitLabel={copy.unitLabel} />
             <a className="brand-button mt-8" href="/downloads/wp/dosing/dosing-flyer.pdf" download>{copy.factsheet} <Download aria-hidden="true" size={16} /></a>
             <h3 className="mt-14 text-2xl text-(--brand-blue)">{copy.highlightsTitle}</h3><ul className="mt-6 grid gap-4 md:grid-cols-2">{copy.highlights.map(item => <li key={item} className="border-t border-(--brand-blue)/15 pt-3">{item}</li>)}</ul>
         </div></section>

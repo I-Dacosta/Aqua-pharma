@@ -11,3 +11,11 @@ For local development, `docker compose --env-file .env.local -f compose.payload.
 5. Add translated media alt text and Events & News items. Mark entries published to show them publicly. Dates and end dates determine whether events are upcoming or archived.
 
 Run migrations against the intended database before deploying. The first admin user should be created before exposing a new installation publicly. Configure a Payload email adapter before relying on password-reset emails: the default adapter logs emails to the server console.
+
+## Local database and content (added December 2026)
+
+- Local Postgres runs from `compose.payload.yaml` (`docker compose -f compose.payload.yaml up -d`, port 55432). `.env.local` needs `POSTGRES_PASSWORD`, `DATABASE_URL` and `PAYLOAD_SECRET`.
+- Schema changes go through migrations only: `push: false` is set in `src/payload.config.ts`. After changing the config run `PAYLOAD_CONFIG_PATH=src/payload.config.ts pnpm exec payload migrate:create <name>` and then `payload migrate`.
+- `scripts/seed-events-news.ts` loads the existing press releases into Events & News (EN/ES/NO, with images). It skips titles that already exist:
+  `set -a; source .env.local; set +a; PAYLOAD_CONFIG_PATH=src/payload.config.ts pnpm exec payload run scripts/seed-events-news.ts`
+- **HSE documents** (group "HSE" in the admin): upload the PDF, choose type (SDS, safety guide, manual), sectors (Fish, Shrimp, Systems & Services), optional market and language (EN/ES), and set status to published. Entries with the same title and market are grouped on the site with an EN/ES toggle.

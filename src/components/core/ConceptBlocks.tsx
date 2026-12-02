@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { conceptUi } from "@/data/concept-ui";
+import { HseDocumentList } from "@/components/core/HseDocumentList";
+import { getHseDocuments } from "@/lib/hse-documents";
 import { defaultLocale, type Locale } from "@/i18n/config";
 
 export type Offer = { title: string; lead?: string; fields: { label: string; value: string }[] };
@@ -19,9 +21,10 @@ export function SustainabilityNote({ locale = defaultLocale }: { locale?: Locale
     return <aside className="mt-8 border-l-2 border-(--brand-cyan) pl-5"><h3 className="font-semibold text-(--brand-blue)">{ui.sustainabilityTitle}</h3><p className="mt-2 leading-7 text-(--brand-dark)/80">{ui.sustainabilityBody}</p></aside>;
 }
 
-export function HseBlock({ sector, locale = defaultLocale }: { sector: "fish" | "shrimp" | "systems"; locale?: Locale }) {
+export async function HseBlock({ sector, locale = defaultLocale }: { sector: "fish" | "shrimp" | "systems"; locale?: Locale }) {
     const href = sector === "systems" ? "/contact" : "/systems-services#hse-product-stewardship";
-    return <div className="mt-6"><Link className="brand-button" href={href}>{conceptUi[locale].hseButton} →</Link></div>;
+    const documents = await getHseDocuments(sector);
+    return <div className="mt-6"><HseDocumentList groups={documents} labels={conceptUi[locale].hseDocuments} initialLanguage={locale === "es" ? "es" : "en"} /><Link className="brand-button mt-6" href={href}>{conceptUi[locale].hseButton} →</Link></div>;
 }
 
 export function DosingSummary({ locale = defaultLocale }: { locale?: Locale }) {

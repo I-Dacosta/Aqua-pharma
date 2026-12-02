@@ -69,6 +69,8 @@ export interface Config {
   collections: {
     users: User;
     media: Media;
+    documents: Document;
+    'hse-documents': HseDocument;
     'events-news': EventsNew;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -79,6 +81,8 @@ export interface Config {
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    documents: DocumentsSelect<false> | DocumentsSelect<true>;
+    'hse-documents': HseDocumentsSelect<false> | HseDocumentsSelect<true>;
     'events-news': EventsNewsSelect<false> | EventsNewsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -172,6 +176,45 @@ export interface Media {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "documents".
+ */
+export interface Document {
+  id: number;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * Safety Data Sheets, safety guides and manuals shown on the Fish, Shrimp and Systems & Services pages. Upload one entry per language; entries with the same title and market are grouped behind an EN/ES toggle.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "hse-documents".
+ */
+export interface HseDocument {
+  id: number;
+  title: string;
+  documentType: 'sds' | 'safety-guide' | 'manual';
+  sectors: ('fish' | 'shrimp' | 'systems')[];
+  /**
+   * Optional, e.g. Norway, Chile, Asia.
+   */
+  market?: string | null;
+  language: 'en' | 'es';
+  file: number | Document;
+  status: 'draft' | 'published';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "events-news".
  */
 export interface EventsNew {
@@ -220,6 +263,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'documents';
+        value: number | Document;
+      } | null)
+    | ({
+        relationTo: 'hse-documents';
+        value: number | HseDocument;
       } | null)
     | ({
         relationTo: 'events-news';
@@ -307,6 +358,38 @@ export interface MediaSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "documents_select".
+ */
+export interface DocumentsSelect<T extends boolean = true> {
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "hse-documents_select".
+ */
+export interface HseDocumentsSelect<T extends boolean = true> {
+  title?: T;
+  documentType?: T;
+  sectors?: T;
+  market?: T;
+  language?: T;
+  file?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

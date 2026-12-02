@@ -4,6 +4,7 @@ import "./globals.css";
 import { SiteLocaleProvider } from "@/components/core/SiteLocaleProvider";
 import { ProductTransitionProvider } from "@/components/core/ProductTransitionProvider";
 import { SmoothScrollProvider } from "@/components/core/SmoothScrollProvider";
+import { CookieConsentProvider } from "@/components/core/CookieConsent";
 import { getRequestLocale } from "@/i18n/request";
 import { getSiteContent } from "@/i18n/site-content";
 
@@ -24,9 +25,11 @@ export default async function RootLayout({
     <html lang={locale} className="scroll-smooth">
       <body className="antialiased">
         <SiteLocaleProvider locale={locale} content={content}>
-          <SmoothScrollProvider>
-            <ProductTransitionProvider>{children}</ProductTransitionProvider>
-          </SmoothScrollProvider>
+          <CookieConsentProvider>
+            <SmoothScrollProvider>
+              <ProductTransitionProvider>{children}</ProductTransitionProvider>
+            </SmoothScrollProvider>
+          </CookieConsentProvider>
         </SiteLocaleProvider>
       </body>
     </html>

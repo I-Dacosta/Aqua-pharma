@@ -820,7 +820,7 @@ const siteContentByLocale: Record<Locale, SiteContent> = {
 			sections: sharedNavigation.en,
 		},
 		footer: {
-			copyright: "Copyright © 2025 Aqua Pharma",
+			copyright: "Copyright © {year} Aqua Pharma",
 			navigationLabel: "Footer Navigation",
 			contact: "Contact us",
 			findLocalExpert: "Find a local expert",
@@ -1025,7 +1025,7 @@ const siteContentByLocale: Record<Locale, SiteContent> = {
 			sections: sharedNavigation.es,
 		},
 		footer: {
-			copyright: "Copyright © 2025 Aqua Pharma",
+			copyright: "Copyright © {year} Aqua Pharma",
 			navigationLabel: "Navegación de pie de página",
 			contact: "Contáctanos",
 			findLocalExpert: "Encuentra un experto local",
@@ -1232,7 +1232,7 @@ const siteContentByLocale: Record<Locale, SiteContent> = {
 			sections: sharedNavigation.no,
 		},
 		footer: {
-			copyright: "Copyright © 2025 Aqua Pharma",
+			copyright: "Copyright © {year} Aqua Pharma",
 			navigationLabel: "Bunnmeny",
 			contact: "Kontakt oss",
 			findLocalExpert: "Finn en lokal ekspert",
