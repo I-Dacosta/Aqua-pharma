@@ -5,7 +5,7 @@ import { useConsent } from "@/components/core/CookieConsent";
 import { useSiteLocale } from "@/components/core/SiteLocaleProvider";
 
 const linkedInUrl = "https://www.linkedin.com/company/aqua-pharma/";
-const utilityLinkClass = "text-[0.82rem] font-medium leading-5 text-white/78 transition-colors hover:text-(--brand-cyan-light) focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white";
+const utilityLinkClass = "inline-flex min-h-11 items-center text-[0.82rem] font-medium leading-5 text-white/78 transition-colors hover:text-(--brand-cyan-light) focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white";
 
 export function Footer() {
     const { content } = useSiteLocale();

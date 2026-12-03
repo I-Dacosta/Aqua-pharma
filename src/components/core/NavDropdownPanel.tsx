@@ -5,17 +5,18 @@ import Link from "next/link";
 import { getNavFeature } from "@/components/core/navFeatureCards";
 import { EDGE_WIDE } from "@/lib/edge-wide";
 import { useSiteLocale } from "@/components/core/SiteLocaleProvider";
+import { navDropdownId } from "@/components/core/nav-ids";
 import type { NavigationLink, NavigationSection } from "@/i18n/site-content";
 
 const linkClass =
-    "block text-[0.95rem] font-light leading-snug text-(--brand-blue)/72 transition-colors duration-200 hover:text-(--brand-blue) focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--brand-blue)";
+    "block text-[0.95rem] font-light leading-snug text-(--brand-blue)/80 transition-colors duration-200 hover:text-(--brand-blue) focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--brand-blue)";
 
 function LinkList({ items, onNavigate }: { items: NavigationLink[]; onNavigate: () => void }) {
     return (
         <ul className="space-y-5">
             {items.map((item) => (
                 <li key={item.name}>
-                    <Link href={item.href} className={`${linkClass} ${item.indent ? "ml-4 text-(--brand-blue)/55" : ""}`} onClick={onNavigate}>
+                    <Link href={item.href} className={`${linkClass} ${item.indent ? "ml-4 text-(--brand-blue)/75" : ""}`} onClick={onNavigate}>
                         {item.name}
                     </Link>
                 </li>
@@ -43,33 +44,34 @@ export function NavDropdownPanel({
 
     return (
         <div
+            id={navDropdownId}
             aria-hidden={!open}
             className={`absolute inset-x-0 top-full hidden bg-white px-6 text-(--brand-blue) shadow-[0_40px_60px_-30px_rgba(20,26,66,0.18)] transition-[opacity,visibility] duration-200 ease-out md:px-12 lg:px-20 xl:block ${open ? "visible opacity-100" : "invisible opacity-0"}`}
         >
             <div className={`${EDGE_WIDE} grid grid-cols-12 gap-10 pb-14 pt-12`}>
                 <div className="col-span-5 pl-[clamp(8rem,11vw,12rem)]">
                     {section.groups?.length ? (
-                        <div className="space-y-9">
+                        <ul className="space-y-9">
                             {section.groups.map((group) => (
-                                <div key={group.label}>
+                                <li key={group.label}>
                                     <Link
                                         href={group.href}
                                         onClick={onNavigate}
-                                        className="mb-4 block text-[0.78rem] font-normal uppercase tracking-[0.08em] text-(--brand-blue)/45 transition-colors hover:text-(--brand-blue)"
+                                        className="mb-4 block text-[0.78rem] font-normal uppercase tracking-[0.08em] text-(--brand-blue)/75 transition-colors hover:text-(--brand-blue)"
                                     >
                                         {group.title.split("\n").join(" · ")}
                                     </Link>
                                     <LinkList items={[...group.items, ...(group.footerItems ?? [])]} onNavigate={onNavigate} />
-                                </div>
+                                </li>
                             ))}
-                        </div>
+                        </ul>
                     ) : (
                         <LinkList items={section.items ?? []} onNavigate={onNavigate} />
                     )}
                 </div>
 
                 <div className="col-span-7">
-                    <p className="mb-4 text-[0.82rem] font-light text-(--brand-blue)/50">{feature.heading}</p>
+                    <p className="mb-4 text-[0.82rem] font-light text-(--brand-blue)/75">{feature.heading}</p>
                     <div className="grid grid-cols-2 gap-4">
                         {feature.cards.map((card) => (
                             <Link key={card.title} href={card.href} onClick={onNavigate} className="group/card block">
@@ -79,7 +81,7 @@ export function NavDropdownPanel({
                                         alt=""
                                         fill
                                         sizes="(min-width: 1280px) 28vw, 0px"
-                                        className="object-cover transition-transform duration-700 group-hover/card:scale-[1.04]"
+                                        className="object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover/card:scale-[1.04]"
                                     />
                                 </span>
                                 <span className="mt-3 block text-[0.95rem] font-normal leading-snug">{card.title}</span>

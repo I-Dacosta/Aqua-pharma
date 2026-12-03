@@ -40,6 +40,12 @@ export type SiteContent = {
 		brand: string;
 		menuLabel: string;
 		closeLabel: string;
+		offerHeading: string;
+		companyHeading: string;
+		aboutLabel: string;
+		contactHeading: string;
+		salesContactsLabel: string;
+		skipToContent: string;
 		intro: string;
 		description: string;
 		contactLabel: string;
@@ -813,6 +819,12 @@ const siteContentByLocale: Record<Locale, SiteContent> = {
 			brand: "Aqua Pharma",
 			menuLabel: "Menu",
 			closeLabel: "Close navigation",
+			offerHeading: "What We Offer",
+			companyHeading: "Who We Are",
+			aboutLabel: "About Us",
+			contactHeading: "Contact",
+			salesContactsLabel: "Sales Contacts by Country",
+			skipToContent: "Skip to content",
 			intro: "Aqua Pharma",
 			description: "Prevention and control of disease in aquaculture.",
 			contactLabel: "Contact Us",
@@ -1017,6 +1029,12 @@ const siteContentByLocale: Record<Locale, SiteContent> = {
 			brand: "Aqua Pharma",
 			menuLabel: "Menú",
 			closeLabel: "Cerrar navegación",
+			offerHeading: "Lo que ofrecemos",
+			companyHeading: "Quiénes somos",
+			aboutLabel: "Nosotros",
+			contactHeading: "Contacto",
+			salesContactsLabel: "Contactos comerciales por país",
+			skipToContent: "Ir al contenido",
 			intro: "Aqua Pharma",
 			description: "Prevención y control de enfermedades en acuicultura.",
 			contactLabel: "Contáctanos",
@@ -1223,6 +1241,12 @@ const siteContentByLocale: Record<Locale, SiteContent> = {
 			brand: "Aqua Pharma",
 			menuLabel: "Meny",
 			closeLabel: "Lukk navigasjon",
+			offerHeading: "Hva vi tilbyr",
+			companyHeading: "Hvem vi er",
+			aboutLabel: "Om oss",
+			contactHeading: "Kontakt",
+			salesContactsLabel: "Salgskontakter per land",
+			skipToContent: "Hopp til innhold",
 			intro: "Aqua Pharma",
 			description: "Forebygging og kontroll av sykdom i akvakultur.",
 			contactLabel: "Kontakt oss",

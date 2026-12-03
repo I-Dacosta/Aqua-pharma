@@ -16,21 +16,6 @@ export function Hero({ mission, introduction }: { mission?: string; introduction
 
     // Video modal removed: always show poster image for hero media.
 
-    const handleExploreClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
-        event.preventDefault();
-
-        const quickNavigation = document.getElementById("quick-nav");
-        if (!quickNavigation) {
-            return;
-        }
-
-        const sectionTop = quickNavigation.getBoundingClientRect().top + window.scrollY;
-
-        window.scrollTo({
-            top: Math.max(sectionTop - 40, 0),
-            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-        });
-    };
 
     useGSAP(() => {
         const media = gsap.matchMedia();
@@ -129,7 +114,6 @@ export function Hero({ mission, introduction }: { mission?: string; introduction
                             </a>
                             <a
                                 href="/contact#local-experts"
-                                onClick={handleExploreClick}
                                 className="hero-pill hero-pill-ghost"
                             >
                                 {content.home.hero.explore}

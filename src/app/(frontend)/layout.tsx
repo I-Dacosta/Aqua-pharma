@@ -22,7 +22,7 @@ export default async function RootLayout({
   const content = getSiteContent(locale);
 
   return (
-    <html lang={locale} className="scroll-smooth">
+    <html lang={locale} className="motion-safe:scroll-smooth">
       <body className="antialiased">
         <SiteLocaleProvider locale={locale} content={content}>
           <CookieConsentProvider>

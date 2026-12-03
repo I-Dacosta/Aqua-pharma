@@ -66,16 +66,29 @@ export function SmoothScrollProvider({
       ScrollTrigger.refresh();
     };
 
+    // In-page links (e.g. the sticky "on this page" nav) glide to their section,
+    // respecting the section's scroll-margin; first load still jumps instantly.
+    const glideToHash = () => {
+      let id = window.location.hash.slice(1);
+      try { id = decodeURIComponent(id); } catch { id = ""; }
+      const target = id ? document.getElementById(id) : null;
+      const lenis = lenisRef.current;
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!target || !lenis || reduceMotion) { syncScrollToLocation(); return; }
+      const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+      lenis.scrollTo(target, { offset: -margin, duration: 0.8, force: true });
+    };
+
     const frameId = window.requestAnimationFrame(syncScrollToLocation);
     const settledId = window.setTimeout(() => {
       if (window.location.hash) syncScrollToLocation();
     }, 200);
-    window.addEventListener("hashchange", syncScrollToLocation);
+    window.addEventListener("hashchange", glideToHash);
 
     return () => {
       window.cancelAnimationFrame(frameId);
       window.clearTimeout(settledId);
-      window.removeEventListener("hashchange", syncScrollToLocation);
+      window.removeEventListener("hashchange", glideToHash);
     };
   }, [pathname]);
 

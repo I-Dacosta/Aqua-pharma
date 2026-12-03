@@ -16,7 +16,7 @@ export type SelectorCopy = {
 
 type Unit = { unit: string; kind: string; capacity: string; notes: string };
 
-const optionClass = (active: boolean) => `border px-4 py-2.5 text-left text-[0.95rem] transition-colors ${active ? "border-(--brand-blue) bg-(--brand-blue) text-white" : "border-(--brand-blue)/25 text-(--brand-blue) hover:border-(--brand-blue)"}`;
+const optionClass = (active: boolean) => `min-h-11 rounded-[4px] border px-4 py-2.5 text-left text-[0.95rem] transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.98] motion-reduce:active:scale-100 ${active ? "border-(--brand-blue) bg-(--brand-blue) text-white" : "border-(--brand-blue)/25 text-(--brand-blue) hover:border-(--brand-blue)"}`;
 
 export function DosingSelector({ copy, units, unitLabel }: { copy: SelectorCopy; units: Unit[]; unitLabel: string }) {
     const [site, setSite] = useState<"cage" | "wellboat">("cage");
@@ -28,7 +28,7 @@ export function DosingSelector({ copy, units, unitLabel }: { copy: SelectorCopy;
         <div className="mt-14 border-t-2 border-(--brand-cyan) pt-8">
             <h3 className="text-2xl text-(--brand-blue)">{copy.title}</h3>
             <p className="mt-3 max-w-3xl leading-7 text-(--brand-dark)/80">{copy.intro}</p>
-            <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_1fr_1.1fr]">
+            <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_1fr_1.1fr] lg:items-start">
                 <fieldset>
                     <legend className="text-sm font-semibold text-(--brand-blue)">{copy.siteQuestion}</legend>
                     <div className="mt-3 flex flex-col gap-2">
@@ -41,7 +41,7 @@ export function DosingSelector({ copy, units, unitLabel }: { copy: SelectorCopy;
                         {(["standard", "high"] as const).map((option) => <button key={option} aria-pressed={flow === option} className={optionClass(flow === option && site !== "wellboat")} onClick={() => setFlow(option)} type="button">{copy.flows[option]}</button>)}
                     </div>
                 </fieldset>
-                <div aria-live="polite" className="bg-white p-6">
+                <div aria-live="polite" className="self-start rounded-[8px] bg-(--brand-blue-soft) p-6 lg:p-8">
                     <p className="text-sm font-semibold uppercase text-(--brand-ink-muted)">{copy.resultLabel}</p>
                     {unit ? <>
                         <p className="mt-2 font-heading text-4xl text-(--brand-blue)">{unitLabel} {unit.unit}</p>

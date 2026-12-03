@@ -11,7 +11,7 @@ export function OfferCard({ offer }: { offer: Offer }) {
         <article className="border-t-2 border-(--brand-cyan) pt-5">
             <h3 className="text-2xl text-(--brand-blue)">{offer.title}</h3>
             {offer.lead ? <p className="mt-4 leading-7 text-(--brand-dark)/85">{offer.lead}</p> : null}
-            <dl className="mt-5 space-y-4">{offer.fields.map(field => <div key={field.label}><dt className="text-sm font-semibold text-(--brand-blue)">{field.label}</dt><dd className="mt-1 leading-7 text-(--brand-dark)/80">{field.value}</dd></div>)}</dl>
+            <dl className="mt-5 grid gap-x-8 gap-y-1 sm:grid-cols-[11rem_1fr] sm:gap-y-3">{offer.fields.map(field => <div key={field.label} className="contents"><dt className="pt-3 text-sm font-semibold text-(--brand-blue) sm:pt-0.5">{field.label}</dt><dd className="leading-7 text-(--brand-dark)/80">{field.value}</dd></div>)}</dl>
         </article>
     );
 }

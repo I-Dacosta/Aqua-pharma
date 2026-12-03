@@ -140,13 +140,14 @@ export function useMapInitialization(params: UseMapInitializationParams) {
                 zoom: getOverviewZoom(overviewContainer),
                 pitch: OVERVIEW_PITCH,
                 bearing: OVERVIEW_BEARING,
-                essential: true
+                essential: false
             } as const;
+            const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
             if (animate) {
                 map.easeTo({
                     ...cameraOptions,
-                    duration: 860,
+                    duration: reduceMotion ? 0 : 860,
                     easing: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
                 });
 

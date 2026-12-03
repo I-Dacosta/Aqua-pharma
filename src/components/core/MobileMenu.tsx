@@ -3,6 +3,7 @@
 import type { RefObject } from "react";
 import Link from "next/link";
 import { LanguageSwitcher } from "@/components/core/LanguageSwitcher";
+import { useSiteLocale } from "@/components/core/SiteLocaleProvider";
 import type { NavigationGroup, NavigationLink, NavigationSection } from "@/i18n/site-content";
 
 type MobileMenuProps = {
@@ -58,17 +59,9 @@ function OfferGroupColumn({ group, onClose }: { group: NavigationGroup; onClose:
         <section className="flex min-w-0 flex-col">
             <div className="flex min-h-[clamp(3rem,6.5vh,4.2rem)] flex-col justify-end border-b border-white/30 pb-3">
                 <Link href={group.href} className={columnTitleClass} onClick={onClose}>
-                    {title}
+                    <span className="block">{title}</span>
+                    {subtitle ? <span className="mt-0.5 block text-[clamp(0.96rem,1.02vw,1.14rem)] font-bold normal-case leading-[1.12]">{subtitle}</span> : null}
                 </Link>
-                {subtitle ? (
-                    <Link
-                        href={group.href}
-                        className={`mt-0.5 w-fit text-[clamp(0.96rem,1.02vw,1.14rem)] font-bold leading-[1.12] text-white transition-colors duration-300 hover:text-(--brand-cyan-teal) ${focusRing}`}
-                        onClick={onClose}
-                    >
-                        {subtitle}
-                    </Link>
-                ) : null}
             </div>
 
             <div className="mt-[clamp(0.8rem,2vh,1.5rem)] space-y-[clamp(0.55rem,1.7vh,1.25rem)]">
@@ -103,6 +96,7 @@ function OfferSectionColumn({ section, onClose }: { section: NavigationSection; 
 }
 
 function OfferNavigation({ sections, onClose }: { sections: NavigationSection[]; onClose: () => void }) {
+    const { content } = useSiteLocale();
     const aquacultureSection = sections.find((section) => section.key === "aquaculture");
     const systemsSection = sections.find((section) => section.key === "systems");
     const rdSection = sections.find((section) => section.key === "rd");
@@ -110,7 +104,7 @@ function OfferNavigation({ sections, onClose }: { sections: NavigationSection[];
 
     return (
         <section aria-labelledby="menu-offer-heading">
-            <SectionHeading id="menu-offer-heading">What We Offer</SectionHeading>
+            <SectionHeading id="menu-offer-heading">{content.nav.offerHeading}</SectionHeading>
 
             <div className="mt-[clamp(0.75rem,2vh,1.5rem)] grid gap-x-14 gap-y-8 md:grid-cols-2 xl:grid-cols-[1.05fr_0.98fr_0.95fr_1.2fr]">
                 <div className="flex min-w-0 flex-col md:col-span-2">
@@ -141,18 +135,19 @@ function OfferNavigation({ sections, onClose }: { sections: NavigationSection[];
 }
 
 function WhoWeAreNavigation({ sections, onClose }: { sections: NavigationSection[]; onClose: () => void }) {
+    const { content } = useSiteLocale();
     const aboutSection = sections.find((section) => section.key === "about");
     const aboutHref = aboutSection?.href ?? "/about";
     const titleClass = `mb-[clamp(0.6rem,1.8vh,1.25rem)] block w-fit text-[clamp(0.95rem,1.05vw,1.15rem)] font-extrabold text-white transition-colors duration-300 hover:text-(--brand-cyan-teal) ${focusRing}`;
 
     return (
         <section className="mt-[clamp(1.5rem,4.5vh,3.5rem)]" aria-labelledby="menu-company-heading">
-            <SectionHeading id="menu-company-heading">Who We Are</SectionHeading>
+            <SectionHeading id="menu-company-heading">{content.nav.companyHeading}</SectionHeading>
 
             <div className="mt-[clamp(0.75rem,2vh,1.5rem)] grid max-w-[54rem] gap-x-14 gap-y-8 border-t border-white/30 pt-[clamp(0.8rem,2vh,1.5rem)] md:grid-cols-2">
                 <section className="flex flex-col">
                     <Link href={aboutHref} className={titleClass} onClick={onClose}>
-                        About Us
+                        {content.nav.aboutLabel}
                     </Link>
                     <div className="space-y-[clamp(0.55rem,1.7vh,1.25rem)]">
                         {aboutSection?.items?.map((item) => (
@@ -163,9 +158,9 @@ function WhoWeAreNavigation({ sections, onClose }: { sections: NavigationSection
 
                 <section>
                     <Link href="/contact" className={titleClass} onClick={onClose}>
-                        Contact
+                        {content.nav.contactHeading}
                     </Link>
-                    <MenuLink item={{ name: "Sales Contacts by Country", href: "/contact#local-experts" }} onClose={onClose} className="max-w-[14rem]" />
+                    <MenuLink item={{ name: content.nav.salesContactsLabel, href: "/contact#local-experts" }} onClose={onClose} className="max-w-[14rem]" />
                 </section>
 
             </div>
@@ -187,26 +182,13 @@ export function MobileMenu({
             aria-modal="true"
             aria-label={menuLabel}
             tabIndex={-1}
-            className="pointer-events-none fixed inset-0 z-40 translate-x-full bg-(--brand-blue) opacity-0"
+            className="pointer-events-none invisible fixed inset-0 z-40 translate-x-full bg-(--brand-blue) opacity-0"
             onClick={onClose}
-            onKeyDown={(event) => {
-                if (event.key === "Escape") {
-                    onClose();
-                }
-            }}
         >
             <div
                 role="document"
                 data-lenis-prevent className="h-full overflow-y-auto overscroll-contain bg-(--brand-blue) px-6 pb-10 pt-[clamp(7rem,13vh,9rem)] text-white md:px-10 lg:px-14 xl:px-20"
                 onClick={(event) => event.stopPropagation()}
-                onKeyDown={(event) => {
-                    if (event.key === "Escape") {
-                        onClose();
-                        return;
-                    }
-
-                    event.stopPropagation();
-                }}
             >
                 <span className="sr-only">{closeLabel}</span>
 

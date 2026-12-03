@@ -2,7 +2,7 @@
 
 import { X } from "lucide-react";
 import Link from "next/link";
-import { createContext, useCallback, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useSiteLocale } from "@/components/core/SiteLocaleProvider";
 import type { Locale } from "@/i18n/config";
 import { consentChangeEvent, consentCookieName, createConsent, readConsent, writeConsent, type ConsentCategory, type ConsentState } from "@/lib/consent";
@@ -108,20 +108,20 @@ export function useConsent() {
     return useContext(ConsentContext);
 }
 
-const buttonOutline = "inline-flex items-center justify-center border border-white/50 px-5 py-2.5 text-[0.9rem] font-medium text-white transition-colors hover:border-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+const buttonOutline = "inline-flex min-h-11 flex-1 items-center justify-center rounded-[4px] border border-white/50 px-5 py-2.5 transition-[background-color,border-color,transform] duration-150 active:scale-[0.97] motion-reduce:active:scale-100 sm:flex-none text-[0.9rem] font-medium text-white transition-colors hover:border-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
 function Toggle({ checked, disabled, label, onChange }: { checked: boolean; disabled?: boolean; label: string; onChange?: (value: boolean) => void }) {
     return (
         <button
             aria-checked={checked}
             aria-label={label}
-            className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${checked ? "bg-(--brand-cyan)" : "bg-white/25"} ${disabled ? "cursor-not-allowed opacity-70" : ""}`}
+            className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${checked ? "bg-(--brand-cyan)" : "bg-white/45 ring-1 ring-white/60"} ${disabled ? "cursor-not-allowed opacity-70" : ""}`}
             disabled={disabled}
             onClick={() => onChange?.(!checked)}
             role="switch"
             type="button"
         >
-            <span className={`inline-block size-5 rounded-full bg-white transition-transform ${checked ? "translate-x-6" : "translate-x-1"}`} />
+            <span className={`inline-block size-6 rounded-full bg-white transition-transform duration-150 motion-reduce:transition-none ${checked ? "translate-x-7" : "translate-x-1"}`} />
         </button>
     );
 }
@@ -173,26 +173,55 @@ export function CookieConsentProvider({ children }: { children: ReactNode }) {
     const ready = stored !== "unknown";
     const consent = ready ? stored : null;
     const [settingsOpen, setSettingsOpen] = useState(false);
+    const dialogRef = useRef<HTMLElement>(null);
+    const closeButtonRef = useRef<HTMLButtonElement>(null);
+    const openerRef = useRef<HTMLElement | null>(null);
 
-    const openSettings = useCallback(() => setSettingsOpen(true), []);
+    const openSettings = useCallback(() => {
+        openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        setSettingsOpen(true);
+    }, []);
+    const closeSettings = useCallback(() => {
+        setSettingsOpen(false);
+        // Hand focus back to whatever opened the dialog (footer link, banner button), or to the page.
+        // The banner is re-rendered when the dialog closes without a choice, so the
+        // original button may be gone: fall back to the banner's Customise button.
+        setTimeout(() => {
+            const opener = openerRef.current;
+            if (opener && opener.isConnected && opener.offsetParent !== null) { opener.focus(); return; }
+            const bannerButtons = document.querySelectorAll<HTMLElement>("[aria-labelledby='cookie-banner-title'] button");
+            (bannerButtons[bannerButtons.length - 1] ?? document.getElementById("main-content"))?.focus();
+        }, 0);
+    }, []);
     const choose = (choices: Record<ConsentCategory, boolean>) => writeConsent(createConsent(choices));
 
     useEffect(() => {
         if (!settingsOpen) return;
-        const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setSettingsOpen(false); };
+        closeButtonRef.current?.focus();
+        const onKey = (event: KeyboardEvent) => {
+            if (event.key === "Escape") { event.preventDefault(); closeSettings(); return; }
+            if (event.key !== "Tab" || !dialogRef.current) return;
+            const items = [...dialogRef.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')];
+            if (!items.length) return;
+            const first = items[0];
+            const last = items[items.length - 1];
+            if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+            else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+            else if (!dialogRef.current.contains(document.activeElement)) { event.preventDefault(); first.focus(); }
+        };
         window.addEventListener("keydown", onKey);
         return () => window.removeEventListener("keydown", onKey);
-    }, [settingsOpen]);
+    }, [settingsOpen, closeSettings]);
 
     return (
         <ConsentContext.Provider value={{ consent, openSettings }}>
             {children}
 
             {ready && !consent && !settingsOpen ? (
-                <section aria-labelledby="cookie-banner-title" aria-live="polite" className="fixed inset-x-4 bottom-4 z-[70] mx-auto max-w-[56rem] border border-white/20 bg-(--brand-blue-dark) p-6 text-white shadow-2xl md:p-7" role="region">
-                    <h2 id="cookie-banner-title" className="font-heading text-[1.5rem] font-light leading-tight">{text.bannerTitle}</h2>
-                    <p className="mt-3 max-w-[44rem] text-[0.95rem] font-light leading-7 text-white/80">{text.bannerBody}</p>
-                    <div className="mt-5 flex flex-wrap gap-3">
+                <section aria-labelledby="cookie-banner-title" aria-live="polite" className="fixed inset-x-3 bottom-3 z-[70] motion-safe:animate-[consentIn_240ms_cubic-bezier(0.16,1,0.3,1)_both] mx-auto max-w-[56rem] rounded-[8px] border border-white/20 bg-(--brand-blue-dark) p-5 text-white shadow-2xl md:inset-x-4 md:bottom-4 md:p-7" role="region">
+                    <h2 id="cookie-banner-title" className="font-heading text-[1.25rem] font-light leading-tight md:text-[1.5rem]">{text.bannerTitle}</h2>
+                    <p className="mt-2 max-w-[44rem] text-[0.9rem] font-light leading-6 text-white/80 md:mt-3 md:text-[0.95rem] md:leading-7">{text.bannerBody}</p>
+                    <div className="mt-4 flex flex-wrap gap-2 md:mt-5 md:gap-3">
                         <button className={buttonOutline} onClick={() => choose({ analytics: false, marketing: false })} type="button">{text.necessaryOnly}</button>
                         <button className={buttonOutline} onClick={() => choose({ analytics: true, marketing: true })} type="button">{text.acceptAll}</button>
                         <button className={buttonOutline} onClick={openSettings} type="button">{text.customise}</button>
@@ -201,13 +230,13 @@ export function CookieConsentProvider({ children }: { children: ReactNode }) {
             ) : null}
 
             {settingsOpen ? (
-                <div className="fixed inset-0 z-[80] flex items-center justify-center bg-(--brand-blue-dark)/72 p-6" onClick={() => setSettingsOpen(false)}>
-                    <section aria-labelledby="cookie-settings-title" aria-modal="true" className="relative max-h-[90vh] w-full max-w-[36rem] overflow-y-auto border border-white/20 bg-(--brand-blue-dark) p-7 shadow-2xl md:p-9" role="dialog" onClick={(event) => event.stopPropagation()}>
-                        <button aria-label={text.close} className="absolute right-4 top-4 inline-flex size-10 items-center justify-center text-white/80 transition-colors hover:text-(--brand-cyan-light) focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" onClick={() => setSettingsOpen(false)} type="button">
+                <div className="fixed inset-0 z-[80] flex items-center justify-center bg-(--brand-blue-dark)/72 p-6" onClick={closeSettings}>
+                    <section ref={dialogRef} aria-labelledby="cookie-settings-title" aria-modal="true" className="relative max-h-[90vh] w-full max-w-[36rem] overflow-y-auto rounded-[8px] border border-white/20 bg-(--brand-blue-dark) p-7 shadow-2xl md:p-9" role="dialog" onClick={(event) => event.stopPropagation()}>
+                        <button ref={closeButtonRef} aria-label={text.close} className="absolute right-4 top-4 inline-flex size-10 items-center justify-center text-white/80 transition-colors hover:text-(--brand-cyan-light) focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" onClick={closeSettings} type="button">
                             <X aria-hidden="true" size={20} strokeWidth={1.8} />
                         </button>
                         <h2 id="cookie-settings-title" className="mb-5 pr-12 font-heading text-[2rem] font-light leading-none text-white">{text.settingsTitle}</h2>
-                        <CookieSettingsPanel onSaved={() => setSettingsOpen(false)} />
+                        <CookieSettingsPanel onSaved={closeSettings} />
                     </section>
                 </div>
             ) : null}
