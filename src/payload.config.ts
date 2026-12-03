@@ -3,7 +3,6 @@ import { postgresAdapter } from "@payloadcms/db-postgres";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { vercelBlobStorage } from "@payloadcms/storage-vercel-blob";
 import { en } from "@payloadcms/translations/languages/en";
-import { nb } from "@payloadcms/translations/languages/nb";
 import sharp from "sharp";
 import path from "node:path";
 import { pageGlobals } from "./payload/page-globals";
@@ -25,7 +24,7 @@ export default buildConfig({
     db: postgresAdapter({ push: false, pool: { connectionString: process.env.DATABASE_URL || "postgres://localhost:5432/aqua_pharma" } }),
     editor: lexicalEditor(),
     sharp,
-    i18n: { supportedLanguages: { en, nb }, fallbackLanguage: "en" },
+    i18n: { supportedLanguages: { en }, fallbackLanguage: "en" },
     admin: {
         user: "users",
         importMap: { baseDir: path.resolve(process.cwd(), "src") },
