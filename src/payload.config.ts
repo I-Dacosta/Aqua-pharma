@@ -146,6 +146,9 @@ export default buildConfig({
             ],
         },
     ],
-    plugins: [vercelBlobStorage({ enabled: Boolean(process.env.BLOB_READ_WRITE_TOKEN), collections: { media: true }, token: process.env.BLOB_READ_WRITE_TOKEN || "" })],
+    // On Vercel the file system is temporary, so images and PDFs go to Vercel Blob.
+    // clientUploads sends files straight from the browser to Blob, which avoids
+    // Vercel's 4.5 MB request limit for large PDFs. Locally (no token) files stay in /media.
+    plugins: [vercelBlobStorage({ enabled: Boolean(process.env.BLOB_READ_WRITE_TOKEN), collections: { media: true, documents: true }, clientUploads: true, token: process.env.BLOB_READ_WRITE_TOKEN || "" })],
     typescript: { outputFile: path.resolve(process.cwd(), "src/payload-types.ts") },
 });

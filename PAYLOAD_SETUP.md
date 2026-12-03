@@ -40,3 +40,14 @@ All pages from the architecture brief have a global under **Pages** in the admin
 - **Drafts and publishing:** Events & News and HSE documents use Payload's draft/publish flow (`Save draft` / `Publish changes`). Only published entries appear on the site. The old custom `status` field was migrated to `_status` (migrations `drafts_step1` and `drafts_step2_remove_status`).
 - After pulling these migrations on an existing database, run `scripts/backfill-versions.ts` once so entries created before drafts appear in the admin lists:
   `set -a; source .env.local; set +a; PAYLOAD_CONFIG_PATH=src/payload.config.ts pnpm exec payload run scripts/backfill-versions.ts`
+
+## Production on Vercel with Neon (added December 2026)
+
+The `vercel-build` script (`scripts/vercel-build.sh`) runs on every Vercel deploy. When `DATABASE_URL` and `PAYLOAD_SECRET` are set it applies migrations and fills empty page copy and news before `next build`; without them it only builds the site.
+
+One-time setup in the Vercel dashboard (project **aqua-pharma**):
+1. **Storage → Create Database → Neon (Serverless Postgres).** Pick a region close to the visitors (e.g. Frankfurt, `fra1`) and connect it to the project for **Production** (add Preview only if previews should share the same data). This adds `DATABASE_URL`.
+2. **Storage → Create → Blob**, connect it to the same environments. This adds `BLOB_READ_WRITE_TOKEN`; images and PDFs are then stored in Blob and uploaded directly from the browser (no 4.5 MB limit).
+3. **Settings → Environment Variables → add `PAYLOAD_SECRET`** for the same environments, with a long random value (for example the output of `openssl rand -base64 48`). Use a different value from local development.
+4. **Redeploy** (or merge to `main`). The build log shows "Payload: applying migrations".
+5. Open `https://<your-domain>/admin` and create the first user.
