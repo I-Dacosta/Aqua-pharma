@@ -4,20 +4,24 @@ import { AnimatedArrowButton } from "../ui/AnimatedArrowCta";
 import { SectionDivider } from "../ui/SectionDivider";
 import { useSiteLocale } from "@/components/core/SiteLocaleProvider";
 
-export function ContactSection() {
+export function ContactSection({ title, description }: { title?: string; description?: string } = {}) {
     const { content } = useSiteLocale();
+    const heading = title || content.contact.title;
+    const intro = description ?? content.contact.description;
 
     return (
         <section id="contact" className="flex min-h-[66vh] items-center border-t border-(--brand-blue)/10 bg-(--brand-paper) px-6 py-16 text-(--brand-dark) md:px-12 md:py-24 lg:px-20">
             <div className="mx-auto grid w-full max-w-[100rem] grid-cols-1 gap-12 md:gap-16 lg:grid-cols-2 lg:gap-24">
                 <div className="space-y-10 flex flex-col justify-center">
                     <h2 className="font-heading text-[clamp(2.5rem,5vw,4.5rem)] font-light leading-[1.1] tracking-wide text-(--brand-blue) uppercase">
-                        {content.contact.title}
+                        {heading}
                     </h2>
                     <SectionDivider className="max-w-24 bg-(--brand-blue)/20" />
-                    <p className="type-body max-w-md font-light text-(--brand-dark)/80">
-                        {content.contact.description}
-                    </p>
+                    {intro ? (
+                        <p className="type-body max-w-md font-light text-(--brand-dark)/80">
+                            {intro}
+                        </p>
+                    ) : null}
 
                     <div className="pt-8 space-y-3">
                         <a href="mailto:contact@aqua-pharma.com" className="block text-[1.2rem] font-medium tracking-wide text-(--brand-blue) transition-colors hover:text-(--brand-glaucous)">

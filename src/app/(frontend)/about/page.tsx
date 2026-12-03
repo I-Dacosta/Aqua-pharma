@@ -8,6 +8,7 @@ import { MapSection } from "@/components/home/MapSection";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { getEditorialPagesContent } from "@/i18n/editorial-pages";
 import { getRequestLocale } from "@/i18n/request";
+import { getPageGlobal, pickText } from "@/lib/page-content";
 import { getNewsContent } from "@/lib/events-content";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -18,8 +19,23 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AboutPage() {
     const locale = await getRequestLocale();
     const content = getEditorialPagesContent(locale);
-    const page = content.about;
-    const team = content.team;
+    const doc = await getPageGlobal("about-page", locale);
+    // Source copy overlaid with the Payload "about-page" global (empty fields keep the source text).
+    const page = {
+        ...content.about,
+        hero: { ...content.about.hero, kicker: pickText(doc.heroKicker, content.about.hero.kicker), title: pickText(doc.heroTitle, content.about.hero.title), description: pickText(doc.heroDescription, content.about.hero.description) },
+        company: { ...content.about.company, bodyPrimary: pickText(doc.whoWeAre, content.about.company.bodyPrimary) },
+        values: {
+            ...content.about.values,
+            intro: pickText(doc.valuesIntro, content.about.values.intro),
+            body: pickText(doc.valuesBody, content.about.values.body),
+            ambition: pickText(doc.valuesAmbition, content.about.values.ambition),
+            humanRights: pickText(doc.valuesHumanRights, content.about.values.humanRights),
+            certificationsTitle: pickText(doc.certificationsTitle, content.about.values.certificationsTitle),
+            certificationsBody: pickText(doc.certificationsBody, content.about.values.certificationsBody),
+        },
+    };
+    const team = { ...content.team, intro: { ...content.team.intro, kicker: pickText(doc.teamKicker, content.team.intro.kicker), title: pickText(doc.teamTitle, content.team.intro.title) } };
     const news = await getNewsContent(locale);
 
     return (

@@ -225,7 +225,7 @@ export const architecturePages = {
         ],
     },
     systems: {
-        eyebrow: "Integrated equipment and expertise",
+        eyebrow: "",
         title: "Systems & Services",
         intro: "We provide integrated equipment and services that combine advanced technology with practical support — including automated dosing systems, treatment protocols, operator training, application assistance, and HSE guidance. Our solutions are designed for both Health Concepts, sea cage and pond aquaculture operations.",
         image: "/images/wp/products/dosing-hero.jpg",
@@ -244,7 +244,7 @@ export const architecturePages = {
         ],
     },
     rd: {
-        eyebrow: "Applied research",
+        eyebrow: "",
         title: "Research & Development",
         intro: "Applied R&D and concept development for fish and shrimp. Aqua Pharma has its own R&D facilities to deliver practical support to improve farm performance.",
         image: "/images/wp/media/seatru.jpg",

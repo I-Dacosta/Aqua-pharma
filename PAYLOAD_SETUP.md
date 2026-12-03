@@ -19,3 +19,14 @@ Run migrations against the intended database before deploying. The first admin u
 - `scripts/seed-events-news.ts` loads the existing press releases into Events & News (EN/ES/NO, with images). It skips titles that already exist:
   `set -a; source .env.local; set +a; PAYLOAD_CONFIG_PATH=src/payload.config.ts pnpm exec payload run scripts/seed-events-news.ts`
 - **HSE documents** (group "HSE" in the admin): upload the PDF, choose type (SDS, safety guide, manual), sectors (Fish, Shrimp, Systems & Services), optional market and language (EN/ES), and set status to published. Entries with the same title and market are grouped on the site with an EN/ES toggle.
+
+## Page copy (added December 2026)
+
+All pages from the architecture brief have a global under **Pages** in the admin: Home, About Us, Aquaculture Health Concepts, Fish – Parasite Control, Shrimp – Pond Health, Systems & Services, R&D, Contact, plus Events & News headings.
+
+- Every text field is localized (EN/ES/NO). Switch language with the locale selector at the top of the edit screen.
+- A field left empty shows the copy from the source files for that language, so the site never shows a blank.
+- On Fish, Shrimp and R&D each row under **Sections** belongs to one section of the page. Keep the section ID as it is.
+- Images, links, the dosing figures used by the selector and the page structure stay in code.
+- `scripts/seed-page-content.ts` fills the globals with the current source copy. It only writes a language that has no text yet:
+  `set -a; source .env.local; set +a; PAYLOAD_CONFIG_PATH=src/payload.config.ts pnpm exec payload run scripts/seed-page-content.ts`

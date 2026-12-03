@@ -96,10 +96,24 @@ export interface Config {
   globals: {
     'homepage-copy': HomepageCopy;
     'events-news-copy': EventsNewsCopy;
+    'about-page': AboutPage;
+    'concepts-page': ConceptsPage;
+    'fish-page': FishPage;
+    'shrimp-page': ShrimpPage;
+    'rd-page': RdPage;
+    'systems-page': SystemsPage;
+    'contact-page': ContactPage;
   };
   globalsSelect: {
     'homepage-copy': HomepageCopySelect<false> | HomepageCopySelect<true>;
     'events-news-copy': EventsNewsCopySelect<false> | EventsNewsCopySelect<true>;
+    'about-page': AboutPageSelect<false> | AboutPageSelect<true>;
+    'concepts-page': ConceptsPageSelect<false> | ConceptsPageSelect<true>;
+    'fish-page': FishPageSelect<false> | FishPageSelect<true>;
+    'shrimp-page': ShrimpPageSelect<false> | ShrimpPageSelect<true>;
+    'rd-page': RdPageSelect<false> | RdPageSelect<true>;
+    'systems-page': SystemsPageSelect<false> | SystemsPageSelect<true>;
+    'contact-page': ContactPageSelect<false> | ContactPageSelect<true>;
   };
   locale: 'en' | 'es' | 'no';
   widgets: {
@@ -474,6 +488,231 @@ export interface EventsNewsCopy {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "about-page".
+ */
+export interface AboutPage {
+  id: number;
+  heroKicker?: string | null;
+  heroTitle?: string | null;
+  heroDescription?: string | null;
+  whoWeAre?: string | null;
+  valuesIntro?: string | null;
+  valuesBody?: string | null;
+  valuesAmbition?: string | null;
+  valuesHumanRights?: string | null;
+  certificationsTitle?: string | null;
+  certificationsBody?: string | null;
+  teamKicker?: string | null;
+  teamTitle?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "concepts-page".
+ */
+export interface ConceptsPage {
+  id: number;
+  title?: string | null;
+  lead?: string | null;
+  fishTitle?: string | null;
+  fishDescription?: string | null;
+  fishCta?: string | null;
+  shrimpTitle?: string | null;
+  shrimpDescription?: string | null;
+  shrimpCta?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "fish-page".
+ */
+export interface FishPage {
+  id: number;
+  eyebrow?: string | null;
+  title?: string | null;
+  intro?: string | null;
+  /**
+   * One row per section on the page. Keep the section ID as it is: it links the text to the right place on the page.
+   */
+  sections?:
+    | {
+        sectionId: string;
+        title?: string | null;
+        lead?: string | null;
+        body?: string | null;
+        points?:
+          | {
+              text: string;
+              id?: string | null;
+            }[]
+          | null;
+        offers?:
+          | {
+              title: string;
+              lead?: string | null;
+              fields?:
+                | {
+                    label: string;
+                    value: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              id?: string | null;
+            }[]
+          | null;
+        linkLabel?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "shrimp-page".
+ */
+export interface ShrimpPage {
+  id: number;
+  eyebrow?: string | null;
+  title?: string | null;
+  intro?: string | null;
+  /**
+   * One row per section on the page. Keep the section ID as it is: it links the text to the right place on the page.
+   */
+  sections?:
+    | {
+        sectionId: string;
+        title?: string | null;
+        lead?: string | null;
+        body?: string | null;
+        points?:
+          | {
+              text: string;
+              id?: string | null;
+            }[]
+          | null;
+        offers?:
+          | {
+              title: string;
+              lead?: string | null;
+              fields?:
+                | {
+                    label: string;
+                    value: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              id?: string | null;
+            }[]
+          | null;
+        linkLabel?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "rd-page".
+ */
+export interface RdPage {
+  id: number;
+  eyebrow?: string | null;
+  title?: string | null;
+  intro?: string | null;
+  /**
+   * One row per section on the page. Keep the section ID as it is: it links the text to the right place on the page.
+   */
+  sections?:
+    | {
+        sectionId: string;
+        title?: string | null;
+        lead?: string | null;
+        body?: string | null;
+        points?:
+          | {
+              text: string;
+              id?: string | null;
+            }[]
+          | null;
+        offers?:
+          | {
+              title: string;
+              lead?: string | null;
+              fields?:
+                | {
+                    label: string;
+                    value: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              id?: string | null;
+            }[]
+          | null;
+        linkLabel?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "systems-page".
+ */
+export interface SystemsPage {
+  id: number;
+  title?: string | null;
+  intro?: string | null;
+  units?:
+    | {
+        unit: string;
+        kind?: string | null;
+        capacity?: string | null;
+        notes?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  highlights?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  protocolsBody?: string | null;
+  onSiteBody?: string | null;
+  hseBody?: string | null;
+  safetyGuidesIntro?: string | null;
+  safetyGuides?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  hseCta?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contact-page".
+ */
+export interface ContactPage {
+  id: number;
+  title?: string | null;
+  description?: string | null;
+  localExpertsTitle?: string | null;
+  localExpertsIntro?: string | null;
+  hseTitle?: string | null;
+  hseCta?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "homepage-copy_select".
  */
 export interface HomepageCopySelect<T extends boolean = true> {
@@ -491,6 +730,222 @@ export interface EventsNewsCopySelect<T extends boolean = true> {
   title?: T;
   intro?: T;
   empty?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "about-page_select".
+ */
+export interface AboutPageSelect<T extends boolean = true> {
+  heroKicker?: T;
+  heroTitle?: T;
+  heroDescription?: T;
+  whoWeAre?: T;
+  valuesIntro?: T;
+  valuesBody?: T;
+  valuesAmbition?: T;
+  valuesHumanRights?: T;
+  certificationsTitle?: T;
+  certificationsBody?: T;
+  teamKicker?: T;
+  teamTitle?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "concepts-page_select".
+ */
+export interface ConceptsPageSelect<T extends boolean = true> {
+  title?: T;
+  lead?: T;
+  fishTitle?: T;
+  fishDescription?: T;
+  fishCta?: T;
+  shrimpTitle?: T;
+  shrimpDescription?: T;
+  shrimpCta?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "fish-page_select".
+ */
+export interface FishPageSelect<T extends boolean = true> {
+  eyebrow?: T;
+  title?: T;
+  intro?: T;
+  sections?:
+    | T
+    | {
+        sectionId?: T;
+        title?: T;
+        lead?: T;
+        body?: T;
+        points?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        offers?:
+          | T
+          | {
+              title?: T;
+              lead?: T;
+              fields?:
+                | T
+                | {
+                    label?: T;
+                    value?: T;
+                    id?: T;
+                  };
+              id?: T;
+            };
+        linkLabel?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "shrimp-page_select".
+ */
+export interface ShrimpPageSelect<T extends boolean = true> {
+  eyebrow?: T;
+  title?: T;
+  intro?: T;
+  sections?:
+    | T
+    | {
+        sectionId?: T;
+        title?: T;
+        lead?: T;
+        body?: T;
+        points?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        offers?:
+          | T
+          | {
+              title?: T;
+              lead?: T;
+              fields?:
+                | T
+                | {
+                    label?: T;
+                    value?: T;
+                    id?: T;
+                  };
+              id?: T;
+            };
+        linkLabel?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "rd-page_select".
+ */
+export interface RdPageSelect<T extends boolean = true> {
+  eyebrow?: T;
+  title?: T;
+  intro?: T;
+  sections?:
+    | T
+    | {
+        sectionId?: T;
+        title?: T;
+        lead?: T;
+        body?: T;
+        points?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        offers?:
+          | T
+          | {
+              title?: T;
+              lead?: T;
+              fields?:
+                | T
+                | {
+                    label?: T;
+                    value?: T;
+                    id?: T;
+                  };
+              id?: T;
+            };
+        linkLabel?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "systems-page_select".
+ */
+export interface SystemsPageSelect<T extends boolean = true> {
+  title?: T;
+  intro?: T;
+  units?:
+    | T
+    | {
+        unit?: T;
+        kind?: T;
+        capacity?: T;
+        notes?: T;
+        id?: T;
+      };
+  highlights?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  protocolsBody?: T;
+  onSiteBody?: T;
+  hseBody?: T;
+  safetyGuidesIntro?: T;
+  safetyGuides?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  hseCta?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contact-page_select".
+ */
+export interface ContactPageSelect<T extends boolean = true> {
+  title?: T;
+  description?: T;
+  localExpertsTitle?: T;
+  localExpertsIntro?: T;
+  hseTitle?: T;
+  hseCta?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

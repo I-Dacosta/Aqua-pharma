@@ -200,7 +200,7 @@ export const architecturePagesEs: PageSet = {
         ],
     },
     systems: {
-        eyebrow: "Equipos y experiencia integrados",
+        eyebrow: "",
         title: "Sistemas y servicios",
         intro: "Ofrecemos equipos y servicios integrados que combinan tecnología avanzada con apoyo práctico — incluidos sistemas de dosificación automatizados, protocolos de tratamiento, capacitación de operadores, asistencia en la aplicación y orientación en HSE. Nuestras soluciones están diseñadas para ambos conceptos de salud y para operaciones acuícolas en jaulas marinas y en estanques.",
         image: "/images/wp/products/dosing-hero.jpg",
@@ -208,7 +208,7 @@ export const architecturePagesEs: PageSet = {
         sections: [],
     },
     rd: {
-        eyebrow: "Investigación aplicada",
+        eyebrow: "",
         title: "Investigación y Desarrollo",
         intro: "I+D aplicada y desarrollo de conceptos para peces y camarón. Aqua Pharma cuenta con sus propias instalaciones de I+D para ofrecer apoyo práctico que mejore el desempeño de las granjas.",
         image: "/images/wp/media/seatru.jpg",
@@ -443,7 +443,7 @@ export const architecturePagesNo: PageSet = {
         ],
     },
     systems: {
-        eyebrow: "Integrert utstyr og kompetanse",
+        eyebrow: "",
         title: "Systemer og tjenester",
         intro: "Vi tilbyr integrert utstyr og tjenester som kombinerer avansert teknologi med praktisk støtte — inkludert automatiserte doseringssystemer, behandlingsprotokoller, operatøropplæring, bistand ved påføring og HSE-veiledning. Løsningene våre er utviklet for begge helsekonseptene, for akvakultur i sjømerder og i dammer.",
         image: "/images/wp/products/dosing-hero.jpg",
@@ -451,7 +451,7 @@ export const architecturePagesNo: PageSet = {
         sections: [],
     },
     rd: {
-        eyebrow: "Anvendt forskning",
+        eyebrow: "",
         title: "Forskning og utvikling",
         intro: "Anvendt FoU og konseptutvikling for fisk og reker. Aqua Pharma har egne FoU-fasiliteter som gir praktisk støtte for å forbedre resultatene på anleggene.",
         image: "/images/wp/media/seatru.jpg",

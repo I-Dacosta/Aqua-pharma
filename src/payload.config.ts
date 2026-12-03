@@ -4,6 +4,7 @@ import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { vercelBlobStorage } from "@payloadcms/storage-vercel-blob";
 import sharp from "sharp";
 import path from "node:path";
+import { pageGlobals } from "./payload/page-globals";
 
 const authenticated = ({ req }: { req: { user?: unknown } }) => Boolean(req.user);
 export default buildConfig({
@@ -37,14 +38,14 @@ export default buildConfig({
             { name: "image", type: "upload", relationTo: "media" },
         ] },
     ],
-    globals: [{ slug: "homepage-copy", access: { read: () => true, update: authenticated }, fields: [
+    globals: [{ slug: "homepage-copy", label: "Home", admin: { group: "Pages" }, access: { read: () => true, update: authenticated }, fields: [
         { name: "heroMission", type: "textarea", localized: true },
         { name: "heroIntroduction", type: "textarea", localized: true },
-    ] }, { slug: "events-news-copy", access: { read: () => true, update: authenticated }, fields: [
+    ] }, { slug: "events-news-copy", label: "Events & News headings", admin: { group: "Pages" }, access: { read: () => true, update: authenticated }, fields: [
         { name: "title", type: "text", localized: true, defaultValue: "Events & News" },
         { name: "intro", type: "textarea", localized: true, defaultValue: "Meet Aqua Pharma at events and meetings around the world." },
         { name: "empty", type: "text", localized: true, defaultValue: "More events to be announced." },
-    ] }],
+    ] }, ...pageGlobals],
     plugins: [vercelBlobStorage({ enabled: Boolean(process.env.BLOB_READ_WRITE_TOKEN), collections: { media: true }, token: process.env.BLOB_READ_WRITE_TOKEN || "" })],
     typescript: { outputFile: path.resolve(process.cwd(), "src/payload-types.ts") },
 });

@@ -128,7 +128,7 @@ export function Hero({ mission, introduction }: { mission?: string; introduction
                                 {content.home.hero.contact}
                             </a>
                             <a
-                                href="#quick-nav"
+                                href="/contact#local-experts"
                                 onClick={handleExploreClick}
                                 className="hero-pill hero-pill-ghost"
                             >

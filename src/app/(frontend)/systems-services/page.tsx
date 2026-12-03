@@ -9,10 +9,35 @@ import { DosingSelector } from "@/components/core/DosingSelector";
 import { getArchitecturePages } from "@/data/architecture-pages";
 import { conceptUi, systemsCopy } from "@/data/concept-ui";
 import { getRequestLocale } from "@/i18n/request";
+import type { Locale } from "@/i18n/config";
+import { getPageGlobal, pickList, pickText } from "@/lib/page-content";
+
+// Source copy overlaid with the Payload "systems-page" global (empty fields keep the source text).
+async function loadContent(locale: Locale) {
+    const doc = await getPageGlobal("systems-page", locale);
+    const source = getArchitecturePages(locale).systems;
+    const sourceCopy = systemsCopy[locale];
+    const unitRows = new Map<string, Record<string, unknown>>();
+    if (Array.isArray(doc.units)) for (const raw of doc.units) { const row = raw as Record<string, unknown>; if (typeof row.unit === "string") unitRows.set(row.unit, row); }
+    const page = { ...source, title: pickText(doc.title, source.title), intro: pickText(doc.intro, source.intro) };
+    const copy = {
+        ...sourceCopy,
+        units: sourceCopy.units.map((unit) => { const row = unitRows.get(unit.unit) ?? {}; return { ...unit, kind: pickText(row.kind, unit.kind), capacity: pickText(row.capacity, unit.capacity), notes: pickText(row.notes, unit.notes) }; }),
+        highlights: pickList(doc.highlights, sourceCopy.highlights),
+        protocolsBody: pickText(doc.protocolsBody, sourceCopy.protocolsBody),
+        onSiteBody: pickText(doc.onSiteBody, sourceCopy.onSiteBody),
+        hseBody: pickText(doc.hseBody, sourceCopy.hseBody),
+        safetyGuidesIntro: pickText(doc.safetyGuidesIntro, sourceCopy.safetyGuidesIntro),
+        safetyGuides: pickList(doc.safetyGuides, sourceCopy.safetyGuides),
+        hseCta: pickText(doc.hseCta, sourceCopy.hseCta),
+    };
+    return { page, copy };
+}
 
 export async function generateMetadata(): Promise<Metadata> {
     const locale = await getRequestLocale();
-    return { title: `${getArchitecturePages(locale).systems.title} | Aqua Pharma` };
+    const { page } = await loadContent(locale);
+    return { title: `${page.title} | Aqua Pharma` };
 }
 
 const wrap = "mx-auto w-full max-w-[100rem] px-6 md:px-12 lg:px-20";
@@ -21,8 +46,7 @@ const text = "max-w-3xl text-[1.08rem] font-light leading-[1.8] text-(--brand-da
 
 export default async function SystemsServicesPage() {
     const locale = await getRequestLocale();
-    const page = getArchitecturePages(locale).systems;
-    const copy = systemsCopy[locale];
+    const { page, copy } = await loadContent(locale);
     const sections: Array<[string, string]> = [
         ["dosing-systems", copy.sections.dosing],
         ["protocols", copy.sections.protocols],
@@ -35,7 +59,7 @@ export default async function SystemsServicesPage() {
         <header className="relative flex min-h-[70svh] items-end overflow-hidden bg-(--brand-blue) pb-16 pt-36 text-white">
             <Image src={page.image} alt={page.imageAlt} fill priority sizes="100vw" className="object-cover opacity-65" />
             <div className="absolute inset-0 bg-black/35" />
-            <div className={`relative ${wrap}`}><p className="text-sm uppercase text-white/80">{page.eyebrow}</p><h1 className="mt-5 max-w-[15ch] font-heading text-6xl font-light">{page.title}</h1><p className="mt-7 max-w-3xl text-lg font-light leading-relaxed">{page.intro}</p></div>
+            <div className={`relative ${wrap}`}>{page.eyebrow ? <p className="text-sm uppercase text-white/80">{page.eyebrow}</p> : null}<h1 className="mt-5 max-w-[15ch] font-heading text-6xl font-light">{page.title}</h1><p className="mt-7 max-w-3xl text-lg font-light leading-relaxed">{page.intro}</p></div>
         </header>
         <nav aria-label={conceptUi[locale].onThisPage} className="sticky top-(--navbar-height) z-30 overflow-x-auto border-b border-(--brand-blue)/15 bg-(--brand-paper)/95 px-6 backdrop-blur-sm md:px-12 lg:px-20"><div className="mx-auto flex w-max max-w-[100rem] gap-7 py-5 text-sm text-(--brand-blue)">{sections.map(([id, label]) => <a key={id} href={`#${id}`} className="whitespace-nowrap hover:underline">{label}</a>)}</div></nav>
         <section id="dosing-systems" className="scroll-mt-52 py-20"><div className={wrap}>

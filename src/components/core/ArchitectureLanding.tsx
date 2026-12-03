@@ -19,7 +19,7 @@ export function ArchitectureLanding({ page, sector, locale = defaultLocale, show
                 <Image src={page.image} alt={page.imageAlt} fill priority sizes="100vw" className="object-cover opacity-65" />
                 <div className="absolute inset-0 bg-black/35" />
                 <div className="relative mx-auto w-full max-w-[100rem]">
-                    <p className="text-[0.8rem] uppercase text-white/80">{page.eyebrow}</p>
+                    {page.eyebrow ? <p className="text-[0.8rem] uppercase text-white/80">{page.eyebrow}</p> : null}
                     <h1 className="mt-5 max-w-[15ch] font-heading text-[clamp(3rem,7vw,7rem)] font-light leading-[0.98]">{page.title}</h1>
                     <p className="mt-7 max-w-[44rem] text-[clamp(1rem,1.4vw,1.3rem)] font-light leading-relaxed text-white/90">{page.intro}</p>
                 </div>

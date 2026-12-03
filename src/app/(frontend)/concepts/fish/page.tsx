@@ -2,13 +2,19 @@ import type { Metadata } from "next";
 import { ArchitectureLanding } from "@/components/core/ArchitectureLanding";
 import { getArchitecturePages } from "@/data/architecture-pages";
 import { getRequestLocale } from "@/i18n/request";
+import { getPageGlobal, mergeArchitecturePage } from "@/lib/page-content";
+
+async function loadPage() {
+    const locale = await getRequestLocale();
+    return { locale, page: mergeArchitecturePage(getArchitecturePages(locale).fish, await getPageGlobal("fish-page", locale)) };
+}
 
 export async function generateMetadata(): Promise<Metadata> {
-    const locale = await getRequestLocale();
-    return { title: `${getArchitecturePages(locale).fish.title} | Aqua Pharma` };
+    const { page } = await loadPage();
+    return { title: `${page.title} | Aqua Pharma` };
 }
 
 export default async function FishPage() {
-    const locale = await getRequestLocale();
-    return <ArchitectureLanding page={getArchitecturePages(locale).fish} sector="fish" locale={locale} showContact={false} />;
+    const { locale, page } = await loadPage();
+    return <ArchitectureLanding page={page} sector="fish" locale={locale} showContact={false} />;
 }
