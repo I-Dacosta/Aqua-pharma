@@ -4,6 +4,7 @@ import * as migration_20261202_141429_hse_documents from './20261202_141429_hse_
 import * as migration_20261203_091236_page_content from './20261203_091236_page_content';
 import * as migration_20261203_093610_drafts_step1 from './20261203_093610_drafts_step1';
 import * as migration_20261203_093636_drafts_step2_remove_status from './20261203_093636_drafts_step2_remove_status';
+import * as migration_20261203_102424_blob_storage_fields from './20261203_102424_blob_storage_fields';
 
 export const migrations = [
   {
@@ -34,6 +35,11 @@ export const migrations = [
   {
     up: migration_20261203_093636_drafts_step2_remove_status.up,
     down: migration_20261203_093636_drafts_step2_remove_status.down,
-    name: '20261203_093636_drafts_step2_remove_status'
+    name: '20261203_093636_drafts_step2_remove_status',
+  },
+  {
+    up: migration_20261203_102424_blob_storage_fields.up,
+    down: migration_20261203_102424_blob_storage_fields.down,
+    name: '20261203_102424_blob_storage_fields'
   },
 ];
