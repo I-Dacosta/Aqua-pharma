@@ -5,6 +5,8 @@ import * as migration_20261203_091236_page_content from './20261203_091236_page_
 import * as migration_20261203_093610_drafts_step1 from './20261203_093610_drafts_step1';
 import * as migration_20261203_093636_drafts_step2_remove_status from './20261203_093636_drafts_step2_remove_status';
 import * as migration_20261203_102424_blob_storage_fields from './20261203_102424_blob_storage_fields';
+import * as migration_20261203_111828_homepage_quick_nav from './20261203_111828_homepage_quick_nav';
+import * as migration_20261203_121326_homepage_markets from './20261203_121326_homepage_markets';
 
 export const migrations = [
   {
@@ -40,6 +42,16 @@ export const migrations = [
   {
     up: migration_20261203_102424_blob_storage_fields.up,
     down: migration_20261203_102424_blob_storage_fields.down,
-    name: '20261203_102424_blob_storage_fields'
+    name: '20261203_102424_blob_storage_fields',
+  },
+  {
+    up: migration_20261203_111828_homepage_quick_nav.up,
+    down: migration_20261203_111828_homepage_quick_nav.down,
+    name: '20261203_111828_homepage_quick_nav',
+  },
+  {
+    up: migration_20261203_121326_homepage_markets.up,
+    down: migration_20261203_121326_homepage_markets.down,
+    name: '20261203_121326_homepage_markets'
   },
 ];

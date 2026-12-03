@@ -1,3 +1,4 @@
+import { VisualPreviewBridge as VisualPreviewBridge_89fe550136376722a6aa24f5d627814c } from '../../../payload/admin/VisualPreviewBridge'
 import { TextRowLabel as TextRowLabel_01767566fc88969c55b353cf01c0f85e } from '../../../payload/admin/SectionRowLabel'
 import { SectionRowLabel as SectionRowLabel_01767566fc88969c55b353cf01c0f85e } from '../../../payload/admin/SectionRowLabel'
 import { Icon as Icon_8b6b60c766c5071addaf46f9ffe18536 } from '../../../payload/admin/Icon'
@@ -8,6 +9,7 @@ import { VercelBlobClientUploadHandler as VercelBlobClientUploadHandler_16c82c5e
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "/payload/admin/VisualPreviewBridge#VisualPreviewBridge": VisualPreviewBridge_89fe550136376722a6aa24f5d627814c,
   "/payload/admin/SectionRowLabel#TextRowLabel": TextRowLabel_01767566fc88969c55b353cf01c0f85e,
   "/payload/admin/SectionRowLabel#SectionRowLabel": SectionRowLabel_01767566fc88969c55b353cf01c0f85e,
   "/payload/admin/Icon#Icon": Icon_8b6b60c766c5071addaf46f9ffe18536,

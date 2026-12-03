@@ -504,6 +504,27 @@ export interface HomepageCopy {
    * Leave empty to keep the current website text.
    */
   heroIntroduction?: string | null;
+  marketTitle?: string | null;
+  marketEmployeeCount?: number | null;
+  marketEmployees?: string | null;
+  /**
+   * The country count is calculated from the market list.
+   */
+  marketCountries?: string | null;
+  marketJointShare?: string | null;
+  marketJointVenture?: string | null;
+  marketPartners?: string | null;
+  marketFish?: string | null;
+  marketShrimp?: string | null;
+  marketSummary?: string | null;
+  quickNavTitle?: string | null;
+  quickNavIntro?: string | null;
+  quickNavFishTitle?: string | null;
+  quickNavFishCta?: string | null;
+  quickNavShrimpTitle?: string | null;
+  quickNavShrimpCta?: string | null;
+  quickNavSystemsTitle?: string | null;
+  quickNavSystemsCta?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -938,6 +959,24 @@ export interface EventsNewsCopy {
 export interface HomepageCopySelect<T extends boolean = true> {
   heroMission?: T;
   heroIntroduction?: T;
+  marketTitle?: T;
+  marketEmployeeCount?: T;
+  marketEmployees?: T;
+  marketCountries?: T;
+  marketJointShare?: T;
+  marketJointVenture?: T;
+  marketPartners?: T;
+  marketFish?: T;
+  marketShrimp?: T;
+  marketSummary?: T;
+  quickNavTitle?: T;
+  quickNavIntro?: T;
+  quickNavFishTitle?: T;
+  quickNavFishCta?: T;
+  quickNavShrimpTitle?: T;
+  quickNavShrimpCta?: T;
+  quickNavSystemsTitle?: T;
+  quickNavSystemsCta?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

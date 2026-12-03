@@ -6,10 +6,12 @@ import { en } from "@payloadcms/translations/languages/en";
 import sharp from "sharp";
 import path from "node:path";
 import { pageGlobals } from "./payload/page-globals";
+import { previewURL } from "./payload/preview-url";
 
 const authenticated = ({ req }: { req: { user?: unknown } }) => Boolean(req.user);
 const t = (enText: string, nbText: string) => ({ en: enText, nb: nbText });
 const publishedOnly = ({ req }: { req: { user?: unknown } }) => (req.user ? true : { _status: { equals: "published" as const } });
+const visualPreviewBridge = { name: "visualPreviewBridge", type: "ui" as const, admin: { components: { Field: "/payload/admin/VisualPreviewBridge#VisualPreviewBridge" } } };
 
 const groups = {
     pages: t("Website pages", "Sider på nettstedet"),
@@ -53,11 +55,13 @@ export default buildConfig({
                     "Vises på forsiden (neste arrangement og de tre siste sakene) og på Om oss → Arrangementer og nyheter. Kommende arrangementer fremheves automatisk og flyttes til arkivet når datoen er passert.",
                 ),
                 preview: () => "/about#events-news",
+                livePreview: { url: previewURL("events-news"), openByDefault: true },
             },
             defaultSort: "-startsAt",
             versions: { drafts: true },
             access: { read: publishedOnly, create: authenticated, update: authenticated, delete: authenticated },
             fields: [
+                visualPreviewBridge,
                 { name: "title", label: t("Title", "Tittel"), type: "text", required: true, localized: true },
                 { name: "excerpt", label: t("Short text", "Kort tekst"), type: "textarea", required: true, localized: true, admin: { rows: 3, description: t("Two or three sentences shown on the card.", "To eller tre setninger som vises på kortet.") } },
                 { name: "image", label: t("Image", "Bilde"), type: "upload", relationTo: "media" },
@@ -125,20 +129,40 @@ export default buildConfig({
         {
             slug: "homepage-copy",
             label: t("Home", "Forside"),
-            admin: { group: groups.pages, preview: () => "/", description: t("Text in the hero on the home page.", "Tekst øverst på forsiden.") },
+            admin: { group: groups.pages, preview: () => "/", livePreview: { url: previewURL("homepage"), openByDefault: true }, description: t("Text in the hero on the home page.", "Tekst øverst på forsiden.") },
             access: { read: () => true, update: authenticated },
             fields: [
+                visualPreviewBridge,
                 { name: "heroMission", label: t("Mission line", "Misjonslinje"), type: "textarea", localized: true, admin: { rows: 2, description: t("Leave empty to keep the current website text.", "La stå tomt for å beholde teksten som står på nettstedet nå.") } },
                 { name: "heroIntroduction", label: t("Intro text", "Introduksjon"), type: "textarea", localized: true, admin: { rows: 3, description: t("Leave empty to keep the current website text.", "La stå tomt for å beholde teksten som står på nettstedet nå.") } },
+                { name: "marketTitle", label: "Markets heading", type: "text", localized: true },
+                { name: "marketEmployeeCount", label: "Employee count", type: "number", min: 0 },
+                { name: "marketEmployees", label: "Employees label", type: "text", localized: true },
+                { name: "marketCountries", label: "Countries label", type: "text", localized: true, admin: { description: "The country count is calculated from the market list." } },
+                { name: "marketJointShare", label: "Joint venture share", type: "text" },
+                { name: "marketJointVenture", label: "Joint venture label", type: "text", localized: true },
+                { name: "marketPartners", label: "Partners", type: "text", localized: true },
+                { name: "marketFish", label: "Fish legend", type: "text", localized: true },
+                { name: "marketShrimp", label: "Shrimp legend", type: "text", localized: true },
+                { name: "marketSummary", label: "Markets summary", type: "textarea", localized: true },
+                { name: "quickNavTitle", label: "Section heading", type: "text", localized: true },
+                { name: "quickNavIntro", label: "Section introduction", type: "textarea", localized: true },
+                { name: "quickNavFishTitle", label: "Fish heading", type: "text", localized: true },
+                { name: "quickNavFishCta", label: "Fish button", type: "text", localized: true },
+                { name: "quickNavShrimpTitle", label: "Shrimp heading", type: "text", localized: true },
+                { name: "quickNavShrimpCta", label: "Shrimp button", type: "text", localized: true },
+                { name: "quickNavSystemsTitle", label: "Systems heading", type: "text", localized: true },
+                { name: "quickNavSystemsCta", label: "Systems button", type: "text", localized: true },
             ],
         },
         ...pageGlobals,
         {
             slug: "events-news-copy",
             label: t("Events & News headings", "Overskrifter for nyheter"),
-            admin: { group: groups.news, preview: () => "/about#events-news", description: t("Heading, intro and empty message of the Events & News block.", "Overskrift, intro og tom-melding for nyhetsblokken.") },
+            admin: { group: groups.news, preview: () => "/about#events-news", livePreview: { url: previewURL("news-copy"), openByDefault: true }, description: t("Heading, intro and empty message of the Events & News block.", "Overskrift, intro og tom-melding for nyhetsblokken.") },
             access: { read: () => true, update: authenticated },
             fields: [
+                visualPreviewBridge,
                 { name: "title", label: t("Heading", "Overskrift"), type: "text", localized: true, defaultValue: "Events & News" },
                 { name: "intro", label: t("Intro", "Introduksjon"), type: "textarea", localized: true, defaultValue: "Meet Aqua Pharma at events and meetings around the world.", admin: { rows: 2 } },
                 { name: "empty", label: t("Message when there are no upcoming events", "Melding når det ikke er kommende arrangementer"), type: "text", localized: true, defaultValue: "More events to be announced." },

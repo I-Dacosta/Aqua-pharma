@@ -54,9 +54,12 @@ const copy: Record<Locale, QuickNavCopy> = {
     },
 };
 
-export function QuickNavBlocks() {
+export type QuickNavOverrides = { quickNavTitle?: string; quickNavIntro?: string; quickNavFishTitle?: string; quickNavFishCta?: string; quickNavShrimpTitle?: string; quickNavShrimpCta?: string; quickNavSystemsTitle?: string; quickNavSystemsCta?: string };
+
+export function QuickNavBlocks({ overrides }: { overrides?: QuickNavOverrides }) {
     const { locale } = useSiteLocale();
-    const section = copy[locale];
+    const defaults = copy[locale];
+    const section = { ...defaults, title: overrides?.quickNavTitle || defaults.title, intro: overrides?.quickNavIntro || defaults.intro, solutions: defaults.solutions.map((solution, index) => ({ ...solution, title: [overrides?.quickNavFishTitle, overrides?.quickNavShrimpTitle, overrides?.quickNavSystemsTitle][index] || solution.title, cta: [overrides?.quickNavFishCta, overrides?.quickNavShrimpCta, overrides?.quickNavSystemsCta][index] || solution.cta })) };
 
     return (
         <section id="quick-nav" aria-labelledby="quick-nav-title" className="bg-(--brand-paper) px-6 py-20 md:px-12 md:py-24 lg:px-20">

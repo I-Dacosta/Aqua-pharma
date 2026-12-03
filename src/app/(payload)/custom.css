@@ -8,6 +8,15 @@
     --ap-muted: var(--theme-elevation-600);
 }
 
+.ap-visual-editor-label { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 1.5rem; padding: 0.8rem 1rem; color: var(--theme-elevation-900); background: var(--theme-elevation-50); border: 1px solid var(--theme-elevation-150); border-radius: 6px; font-size: 0.85rem; font-weight: 600; }
+.ap-visual-editor-label svg { color: #00859b; flex: none; }
+.ap-visual-editor-label__status { margin-left: auto; color: var(--theme-elevation-600); font-size: 0.75rem; font-weight: 400; }
+.collection-edit--is-live-previewing .field-type[hidden] { display: none !important; }
+
+@media (min-width: 1024px) {
+    .collection-edit--is-live-previewing .collection-edit__main-wrapper:has(.ap-visual-editor-label) { flex-direction: row-reverse; }
+}
+
 .ap-admin-logo { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; padding: 1.5rem 2rem; border-radius: 12px; background: var(--ap-blue); }
 .ap-admin-logo img { display: block; width: 180px; height: auto; }
 .ap-admin-logo span { color: rgba(255, 255, 255, 0.72); font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; }
@@ -17,6 +26,9 @@
 .ap-dashboard__header { padding: 1.75rem 2rem; border-radius: 12px; background: linear-gradient(120deg, var(--ap-blue-dark), var(--ap-blue)); color: #fff; }
 .ap-dashboard__header h1 { margin: 0; font-size: 1.6rem; line-height: 1.2; color: #fff; text-wrap: balance; }
 .ap-dashboard__header p { margin: 0.6rem 0 0; max-width: 46rem; line-height: 1.55; color: rgba(255, 255, 255, 0.82); }
+.ap-dashboard__visual-edit { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; margin-top: 1.2rem; padding: 0.5rem 1rem; border-radius: 4px; background: #6dc6e0; color: #1d224a; font-size: 0.875rem; font-weight: 600; text-decoration: none; }
+.ap-dashboard__visual-edit:hover { background: #a0deed; color: #1d224a; }
+.ap-dashboard__visual-edit:focus-visible { outline: 2px solid white; outline-offset: 3px; }
 .ap-dashboard__title { margin: 2rem 0 0.9rem; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ap-muted); }
 .ap-dashboard__pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 0.9rem; margin: 0; padding: 0; list-style: none; }
 .ap-dashboard__columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 2rem; }

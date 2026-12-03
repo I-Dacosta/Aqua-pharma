@@ -4,7 +4,7 @@ import { AnimatedArrowButton } from "../ui/AnimatedArrowCta";
 import { SectionDivider } from "../ui/SectionDivider";
 import { useSiteLocale } from "@/components/core/SiteLocaleProvider";
 
-export function ContactSection({ title, description }: { title?: string; description?: string } = {}) {
+export function ContactSection({ title, description, showEmptyDescription = false }: { title?: string; description?: string; showEmptyDescription?: boolean } = {}) {
     const { content } = useSiteLocale();
     const heading = title || content.contact.title;
     const intro = description ?? content.contact.description;
@@ -17,7 +17,7 @@ export function ContactSection({ title, description }: { title?: string; descrip
                         {heading}
                     </h2>
                     <SectionDivider className="max-w-24 bg-(--brand-blue)/20" />
-                    {intro ? (
+                    {intro || showEmptyDescription ? (
                         <p className="type-body max-w-md font-light text-(--brand-dark)/80">
                             {intro}
                         </p>

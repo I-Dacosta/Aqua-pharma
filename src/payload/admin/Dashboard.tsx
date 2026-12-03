@@ -1,11 +1,12 @@
 import Link from "next/link";
 import type { ServerProps } from "payload";
+import { PencilLine } from "lucide-react";
 
 // Start page shown above the default dashboard: one card per website page with
 // "Edit" and "View on site", quick actions and how editing works.
 
 type Copy = {
-    greeting: string; intro: string; pagesTitle: string; edit: string; view: string;
+    greeting: string; intro: string; pagesTitle: string; edit: string; visualEdit: string; view: string;
     actionsTitle: string; newNews: string; newHse: string; media: string;
     tipsTitle: string; tips: string[];
     pages: Record<string, { title: string; hint: string }>;
@@ -15,7 +16,7 @@ const copy: Record<"en" | "nb", Copy> = {
     en: {
         greeting: "Welcome to the Aqua Pharma website admin",
         intro: "Pick the page you want to change. Every page has the same text in English, Spanish and Norwegian — switch language at the top of the edit screen.",
-        pagesTitle: "Website pages", edit: "Edit text", view: "View on site",
+        pagesTitle: "Website pages", edit: "Edit text", visualEdit: "Edit home visually", view: "View on site",
         actionsTitle: "Quick actions", newNews: "Add event or news", newHse: "Upload HSE document", media: "Image library",
         tipsTitle: "How editing works",
         tips: [
@@ -38,7 +39,7 @@ const copy: Record<"en" | "nb", Copy> = {
     nb: {
         greeting: "Velkommen til admin for Aqua Pharmas nettsted",
         intro: "Velg siden du vil endre. Hver side har samme tekst på engelsk, spansk og norsk — bytt språk øverst i redigeringsvinduet.",
-        pagesTitle: "Sider på nettstedet", edit: "Rediger tekst", view: "Se på siden",
+        pagesTitle: "Sider på nettstedet", edit: "Rediger tekst", visualEdit: "Rediger forsiden visuelt", view: "Se på siden",
         actionsTitle: "Hurtigvalg", newNews: "Legg til arrangement eller nyhet", newHse: "Last opp HSE-dokument", media: "Bildebibliotek",
         tipsTitle: "Slik fungerer redigeringen",
         tips: [
@@ -73,6 +74,7 @@ export function Dashboard({ i18n }: ServerProps) {
             <header className="ap-dashboard__header">
                 <h1>{text.greeting}</h1>
                 <p>{text.intro}</p>
+                <Link className="ap-dashboard__visual-edit" href="/admin/globals/homepage-copy?visualEdit=1"><PencilLine size={16} aria-hidden="true" />{text.visualEdit}</Link>
             </header>
 
             <h2 className="ap-dashboard__title">{text.pagesTitle}</h2>

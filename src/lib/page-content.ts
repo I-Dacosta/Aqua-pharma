@@ -3,6 +3,7 @@ import config from "@/payload.config";
 import type { Locale } from "@/i18n/config";
 import type { ArchitecturePage } from "@/data/architecture-pages";
 import type { Offer } from "@/components/core/ConceptBlocks";
+import { cache } from "react";
 
 export type PageGlobalSlug = "about-page" | "concepts-page" | "fish-page" | "shrimp-page" | "rd-page" | "systems-page" | "contact-page";
 type Doc = Record<string, unknown>;
@@ -10,7 +11,7 @@ type Doc = Record<string, unknown>;
 // Reads one page global in one language, without Payload's locale fallback, so
 // an empty Spanish or Norwegian field falls back to the source copy in that
 // language rather than to English. Returns {} when Payload is unavailable.
-export async function getPageGlobal(slug: PageGlobalSlug, locale: Locale): Promise<Doc> {
+export const getPageGlobal = cache(async (slug: PageGlobalSlug, locale: Locale): Promise<Doc> => {
     if (!process.env.DATABASE_URL || !process.env.PAYLOAD_SECRET) return {};
     try {
         const payload = await getPayload({ config });
@@ -19,7 +20,7 @@ export async function getPageGlobal(slug: PageGlobalSlug, locale: Locale): Promi
         console.error(`Unable to load ${slug} from Payload`, error);
         return {};
     }
-}
+});
 
 /** The Payload value when it has text, otherwise the source copy. */
 export function pickText(value: unknown, fallback: string): string {
