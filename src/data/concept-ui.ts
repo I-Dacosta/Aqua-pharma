@@ -1,4 +1,5 @@
 import type { Locale } from "@/i18n/config";
+import type { SelectorCopy } from "@/components/core/DosingSelector";
 
 // Shared labels for the concept, Systems & Services and R&D pages.
 // English follows the June 2026 architecture brief; ES/NO need native review.
@@ -10,6 +11,7 @@ export type ConceptUi = {
     hseButton: string;
     dosingUnits: [string, string, string];
     dosingReadMore: string;
+    hseDocuments: { title: string; language: string; types: Record<string, string>; languages: { en: string; es: string } };
 };
 
 export const conceptUi: Record<Locale, ConceptUi> = {
@@ -20,6 +22,7 @@ export const conceptUi: Record<Locale, ConceptUi> = {
         hseButton: "Contact our Global HSE manager",
         dosingUnits: ["S · Medium capacity", "N · High capacity", "W · Wellboat"],
         dosingReadMore: "Read more — Systems & Services",
+        hseDocuments: { title: "Downloads", language: "Document language", types: { sds: "Safety Data Sheet", "safety-guide": "Safety guide", manual: "Best practice manual" }, languages: { en: "EN", es: "ES" } },
     },
     es: {
         onThisPage: "En esta página",
@@ -28,6 +31,7 @@ export const conceptUi: Record<Locale, ConceptUi> = {
         hseButton: "Contacte a nuestro gerente global de HSE",
         dosingUnits: ["S · Capacidad media", "N · Alta capacidad", "W · Wellboat"],
         dosingReadMore: "Más información — Sistemas y servicios",
+        hseDocuments: { title: "Descargas", language: "Idioma del documento", types: { sds: "Hoja de datos de seguridad", "safety-guide": "Guía de seguridad", manual: "Manual de buenas prácticas" }, languages: { en: "EN", es: "ES" } },
     },
     no: {
         onThisPage: "På denne siden",
@@ -36,6 +40,7 @@ export const conceptUi: Record<Locale, ConceptUi> = {
         hseButton: "Kontakt vår globale HSE-leder",
         dosingUnits: ["S · Middels kapasitet", "N · Høy kapasitet", "W · Brønnbåt"],
         dosingReadMore: "Les mer — Systemer og tjenester",
+        hseDocuments: { title: "Nedlastinger", language: "Dokumentspråk", types: { sds: "Sikkerhetsdatablad", "safety-guide": "Sikkerhetsveiledning", manual: "Beste praksis-manual" }, languages: { en: "EN", es: "ES" } },
     },
 };
 
@@ -58,6 +63,7 @@ export type SystemsCopy = {
     safetyGuidesIntro: string;
     safetyGuides: string[];
     hseCta: string;
+    selector: SelectorCopy;
 };
 
 export const systemsCopy: Record<Locale, SystemsCopy> = {
@@ -84,6 +90,7 @@ export const systemsCopy: Record<Locale, SystemsCopy> = {
         safetyGuidesIntro: "Download our latest safety guides:",
         safetyGuides: ["Seatru™ 35FG (in Asia only) / 50FG / 20V", "Best Practice Manual Paramove®"],
         hseCta: "Contact our Global HSE manager for discussions or improvements on HSE and Product Stewardship.",
+        selector: { title: "Equipment selector", intro: "Answer two questions to see which dosing unit fits your operation.", siteQuestion: "Where will you dose?", sites: { cage: "Sea cage (tarpaulin)", wellboat: "Wellboat" }, flowQuestion: "Required dosing flow", flows: { standard: "Up to 2,500 Lpm", high: "High-volume dosing, up to 6,000 Lpm" }, resultLabel: "Suggested unit", confirm: "Final set-up depends on site conditions.", contact: "Contact us to confirm." },
     },
     es: {
         sections: { dosing: "Sistemas de dosificación", protocols: "Protocolos", onSite: "Soporte en sitio", hse: "HSE y gestión responsable del producto" },
@@ -108,6 +115,7 @@ export const systemsCopy: Record<Locale, SystemsCopy> = {
         safetyGuidesIntro: "Descargue nuestras guías de seguridad más recientes:",
         safetyGuides: ["Seatru™ 35FG (solo en Asia) / 50FG / 20V", "Manual de buenas prácticas Paramove®"],
         hseCta: "Contacte a nuestro gerente global de HSE para conversar o proponer mejoras en HSE y gestión responsable del producto.",
+        selector: { title: "Selector de equipos", intro: "Responda dos preguntas para ver qué unidad de dosificación se adapta a su operación.", siteQuestion: "¿Dónde va a dosificar?", sites: { cage: "Jaula marina (lona)", wellboat: "Wellboat" }, flowQuestion: "Caudal de dosificación requerido", flows: { standard: "Hasta 2.500 l/min", high: "Dosificación de gran volumen, hasta 6.000 l/min" }, resultLabel: "Unidad sugerida", confirm: "La configuración final depende de las condiciones del centro.", contact: "Contáctenos para confirmarla." },
     },
     no: {
         sections: { dosing: "Doseringssystemer", protocols: "Protokoller", onSite: "Støtte på stedet", hse: "HSE og produktansvar" },
@@ -132,5 +140,6 @@ export const systemsCopy: Record<Locale, SystemsCopy> = {
         safetyGuidesIntro: "Last ned våre nyeste sikkerhetsveiledninger:",
         safetyGuides: ["Seatru™ 35FG (kun i Asia) / 50FG / 20V", "Beste praksis-manual Paramove®"],
         hseCta: "Kontakt vår globale HSE-leder for dialog om eller forbedringer innen HSE og produktansvar.",
+        selector: { title: "Utstyrsvelger", intro: "Svar på to spørsmål for å se hvilken doseringsenhet som passer driften din.", siteQuestion: "Hvor skal du dosere?", sites: { cage: "Sjømerd (presenning)", wellboat: "Brønnbåt" }, flowQuestion: "Nødvendig doseringsmengde", flows: { standard: "Opptil 2 500 l/min", high: "Dosering av store volumer, opptil 6 000 l/min" }, resultLabel: "Foreslått enhet", confirm: "Endelig oppsett avhenger av forholdene på lokaliteten.", contact: "Kontakt oss for å bekrefte." },
     },
 };

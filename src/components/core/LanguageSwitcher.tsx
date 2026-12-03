@@ -55,7 +55,7 @@ export function LanguageSwitcher({ className, compact = false, onSelect, tone = 
         </button>
 
         <div
-          role="menu"
+          
           className="invisible absolute right-0 top-full z-40 w-32 translate-y-1 pt-3 opacity-0 transition-[opacity,transform,visibility] duration-200 group-hover/language:visible group-hover/language:translate-y-0 group-hover/language:opacity-100 group-focus-within/language:visible group-focus-within/language:translate-y-0 group-focus-within/language:opacity-100"
         >
           <div className="overflow-hidden rounded-[8px] border border-black/10 bg-white/97 p-1 shadow-[0_24px_70px_rgba(5,12,31,0.22)] backdrop-blur-xl">
@@ -67,10 +67,9 @@ export function LanguageSwitcher({ className, compact = false, onSelect, tone = 
                 <button
                   key={option}
                   type="button"
-                  role="menuitemradio"
-                  aria-checked={isActive}
+                  aria-pressed={isActive}
                   onClick={() => handleSelect(option)}
-                  className={`block w-full rounded-[5px] px-3 py-2 text-left text-[0.68rem] font-semibold uppercase tracking-[0.18em] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--brand-blue) ${isActive ? "bg-(--brand-blue-soft)/45 text-(--brand-blue)" : "text-(--brand-blue)/62 hover:bg-(--brand-blue-soft)/30 hover:text-(--brand-blue)"}`}
+                  className={`block w-full rounded-[5px] px-3 py-2 text-left text-[0.8125rem] font-semibold uppercase tracking-[0.18em] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--brand-blue) ${isActive ? "bg-(--brand-blue-soft)/45 text-(--brand-blue)" : "text-(--brand-blue)/80 hover:bg-(--brand-blue-soft)/30 hover:text-(--brand-blue)"}`}
                 >
                   {optionLabel}
                 </button>
@@ -94,7 +93,7 @@ export function LanguageSwitcher({ className, compact = false, onSelect, tone = 
               key={option}
               type="button"
               onClick={() => handleSelect(option)}
-              className={`rounded-full px-3 py-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.18em] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${usesPanelTone ? (isActive ? "bg-(--brand-blue) text-white" : "text-(--brand-blue)/62 hover:text-(--brand-blue)") : (isActive ? "bg-white text-(--brand-blue)" : "text-white/70 hover:text-white")}`}
+              className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-3 text-[0.8125rem] font-semibold uppercase tracking-[0.18em] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${usesPanelTone ? (isActive ? "bg-(--brand-blue) text-white" : "text-(--brand-blue)/80 hover:text-(--brand-blue)") : (isActive ? "bg-white text-(--brand-blue)" : "text-white/85 hover:text-white")}`}
               aria-pressed={isActive}
             >
               {optionLabel}

@@ -66,6 +66,13 @@ export function ProductTransitionProvider({
       return;
     }
 
+    // Reduced motion: go straight to the page without the full-screen transition.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      router.push(payload.href);
+      return;
+    }
+
+    router.prefetch(payload.href);
     isTransitioningRef.current = true;
     navigateRef.current = () => router.push(payload.href);
     setTransition(payload);

@@ -105,7 +105,7 @@ const english: EditorialPagesContent = {
       description: "Learn about Aqua Pharma's mission, people, and global presence in aquaculture",
     },
     hero: {
-      kicker: "About Aqua Pharma",
+      kicker: "About Us",
       title: "Welfare\nBelow Water.",
       description: "We provide concepts and products for disease prevention and control in fish and shrimp farming — built on sustainability and evidence.",
       imageAlt: "Aqua Pharma aquaculture operations",
@@ -341,7 +341,7 @@ const spanish: EditorialPagesContent = {
       description: "Conoce la misión, los valores y más de 50 años de innovación acuícola de Aqua Pharma",
     },
     hero: {
-      kicker: "Sobre Aqua Pharma",
+      kicker: "Nosotros",
       title: "Bienestar\nbajo el agua.",
       description: "Ofrecemos conceptos y productos para la prevención y el control de enfermedades en el cultivo de peces y camarón, basados en la sostenibilidad y la evidencia.",
       imageAlt: "Operaciones acuícolas de Aqua Pharma",
@@ -581,7 +581,7 @@ const norwegian: EditorialPagesContent = {
       description: "Lær om Aqua Pharmas oppdrag, verdier og mer enn 50 år med innovasjon i akvakultur",
     },
     hero: {
-      kicker: "Om Aqua Pharma",
+      kicker: "Om oss",
       title: "Velferd\nunder vann.",
       description: "Vi leverer konsepter og produkter for forebygging og kontroll av sykdom i fiske- og rekeoppdrett — bygget på bærekraft og dokumentasjon.",
       imageAlt: "Aqua Pharma akvakulturoperasjoner",

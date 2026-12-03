@@ -22,7 +22,7 @@ export function ScrollReveal({
   children,
   className = "",
   delay = 0,
-  duration = 1,
+  duration = 0.6,
   start = "top 88%",
   yOffset = 32,
   staggerChildren = false,
@@ -34,55 +34,51 @@ export function ScrollReveal({
     () => {
       const el = wrapperRef.current;
       if (!el) return;
+      const targets = staggerChildren ? el.children : el;
+      const show = () => gsap.set(targets, { opacity: 1, y: 0, clearProps: "transform" });
 
+      // Content stays in the accessibility tree the whole time: only opacity and
+      // transform animate (never visibility), so screen readers, keyboard focus
+      // and find-in-page always reach it.
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        gsap.set(staggerChildren ? el.children : el, { autoAlpha: 1, y: 0 });
+        show();
         return;
       }
 
-      if (staggerChildren) {
-        const childrenNodes = el.children;
-        gsap.fromTo(
-          childrenNodes,
-          { autoAlpha: 0, y: yOffset },
-          {
-            autoAlpha: 1,
-            y: 0,
-            duration: duration,
-            ease: "power3.out",
-            delay,
-            stagger: staggerAmount,
-            scrollTrigger: {
-              trigger: el,
-              start,
-              toggleActions: "play none none none",
-            },
-          }
-        );
-      } else {
-        gsap.fromTo(
-          el,
-          { autoAlpha: 0, y: yOffset },
-          {
-            autoAlpha: 1,
-            y: 0,
-            duration: duration,
-            ease: "power3.out",
-            delay,
-            scrollTrigger: {
-              trigger: el,
-              start,
-              toggleActions: "play none none none",
-            },
-          }
-        );
+      // Skip the reveal for content that is already on screen at load, and for
+      // the section an anchor link points at, so nothing arrives blank.
+      const hashId = decodeURIComponent(window.location.hash.slice(1));
+      const hashTarget = hashId ? document.getElementById(hashId) : null;
+      const inView = el.getBoundingClientRect().top < window.innerHeight;
+      if (inView || (hashTarget && (hashTarget.contains(el) || el.contains(hashTarget)))) {
+        show();
+        return;
       }
+
+      gsap.fromTo(
+        targets,
+        { opacity: 0, y: yOffset },
+        {
+          opacity: 1,
+          y: 0,
+          duration,
+          ease: "expo.out",
+          delay,
+          stagger: staggerChildren ? staggerAmount : 0,
+          clearProps: "transform",
+          scrollTrigger: { trigger: el, start, once: true },
+        }
+      );
+
+      // Tabbing into hidden content reveals it immediately.
+      el.addEventListener("focusin", show, { once: true });
+      return () => el.removeEventListener("focusin", show);
     },
     { scope: wrapperRef }
   );
 
   return (
-    <div ref={wrapperRef} className={`will-change-[transform,opacity] ${className}`}>
+    <div ref={wrapperRef} className={className}>
       {children}
     </div>
   );

@@ -67,9 +67,11 @@ export interface Config {
   };
   blocks: {};
   collections: {
-    users: User;
-    media: Media;
     'events-news': EventsNew;
+    'hse-documents': HseDocument;
+    media: Media;
+    documents: Document;
+    users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -77,9 +79,11 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
-    users: UsersSelect<false> | UsersSelect<true>;
-    media: MediaSelect<false> | MediaSelect<true>;
     'events-news': EventsNewsSelect<false> | EventsNewsSelect<true>;
+    'hse-documents': HseDocumentsSelect<false> | HseDocumentsSelect<true>;
+    media: MediaSelect<false> | MediaSelect<true>;
+    documents: DocumentsSelect<false> | DocumentsSelect<true>;
+    users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -91,10 +95,24 @@ export interface Config {
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('en' | 'es' | 'no') | ('en' | 'es' | 'no')[];
   globals: {
     'homepage-copy': HomepageCopy;
+    'about-page': AboutPage;
+    'concepts-page': ConceptsPage;
+    'fish-page': FishPage;
+    'shrimp-page': ShrimpPage;
+    'systems-page': SystemsPage;
+    'rd-page': RdPage;
+    'contact-page': ContactPage;
     'events-news-copy': EventsNewsCopy;
   };
   globalsSelect: {
     'homepage-copy': HomepageCopySelect<false> | HomepageCopySelect<true>;
+    'about-page': AboutPageSelect<false> | AboutPageSelect<true>;
+    'concepts-page': ConceptsPageSelect<false> | ConceptsPageSelect<true>;
+    'fish-page': FishPageSelect<false> | FishPageSelect<true>;
+    'shrimp-page': ShrimpPageSelect<false> | ShrimpPageSelect<true>;
+    'systems-page': SystemsPageSelect<false> | SystemsPageSelect<true>;
+    'rd-page': RdPageSelect<false> | RdPageSelect<true>;
+    'contact-page': ContactPageSelect<false> | ContactPageSelect<true>;
     'events-news-copy': EventsNewsCopySelect<false> | EventsNewsCopySelect<true>;
   };
   locale: 'en' | 'es' | 'no';
@@ -126,6 +144,104 @@ export interface UserAuthOperations {
   };
 }
 /**
+ * Shown on Home (next event and the three latest items) and on About → Events & News. Upcoming events are highlighted automatically and move to the archive when the date has passed.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events-news".
+ */
+export interface EventsNew {
+  id: number;
+  title: string;
+  /**
+   * Two or three sentences shown on the card.
+   */
+  excerpt: string;
+  image?: (number | null) | Media;
+  type: 'event' | 'rd' | 'press';
+  startsAt: string;
+  /**
+   * Only for events that last several days.
+   */
+  endsAt?: string | null;
+  /**
+   * City and country, e.g. Trondheim, Norway.
+   */
+  location?: string | null;
+  organizer?: string | null;
+  organizerUrl?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Images used on Events & News.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: number;
+  /**
+   * Describe the image for people who cannot see it.
+   */
+  alt: string;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * Safety Data Sheets, safety guides and manuals shown on the Fish, Shrimp and Systems & Services pages. Add one entry per language; entries with the same title and market get an EN/ES toggle.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "hse-documents".
+ */
+export interface HseDocument {
+  id: number;
+  /**
+   * Use the same title for the English and Spanish version.
+   */
+  title: string;
+  file: number | Document;
+  documentType: 'sds' | 'safety-guide' | 'manual';
+  language: 'en' | 'es';
+  sectors: ('fish' | 'shrimp' | 'systems')[];
+  /**
+   * Optional, e.g. Norway, Chile, Asia.
+   */
+  market?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Uploaded PDFs. Attach them to an HSE document to show them on the site.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "documents".
+ */
+export interface Document {
+  id: number;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
@@ -153,44 +269,6 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media".
- */
-export interface Media {
-  id: number;
-  alt: string;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "events-news".
- */
-export interface EventsNew {
-  id: number;
-  title: string;
-  excerpt: string;
-  type: 'event' | 'rd' | 'press';
-  status: 'draft' | 'published';
-  startsAt: string;
-  endsAt?: string | null;
-  location?: string | null;
-  organizer?: string | null;
-  organizerUrl?: string | null;
-  image?: (number | null) | Media;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -214,16 +292,24 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
-        relationTo: 'users';
-        value: number | User;
+        relationTo: 'events-news';
+        value: number | EventsNew;
+      } | null)
+    | ({
+        relationTo: 'hse-documents';
+        value: number | HseDocument;
       } | null)
     | ({
         relationTo: 'media';
         value: number | Media;
       } | null)
     | ({
-        relationTo: 'events-news';
-        value: number | EventsNew;
+        relationTo: 'documents';
+        value: number | Document;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: number | User;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -269,26 +355,36 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users_select".
+ * via the `definition` "events-news_select".
  */
-export interface UsersSelect<T extends boolean = true> {
+export interface EventsNewsSelect<T extends boolean = true> {
+  title?: T;
+  excerpt?: T;
+  image?: T;
+  type?: T;
+  startsAt?: T;
+  endsAt?: T;
+  location?: T;
+  organizer?: T;
+  organizerUrl?: T;
   updatedAt?: T;
   createdAt?: T;
-  email?: T;
-  resetPasswordToken?: T;
-  resetPasswordExpiration?: T;
-  salt?: T;
-  hash?: T;
-  resetPasswordRequestedAt?: T;
-  loginAttempts?: T;
-  lockUntil?: T;
-  sessions?:
-    | T
-    | {
-        id?: T;
-        createdAt?: T;
-        expiresAt?: T;
-      };
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "hse-documents_select".
+ */
+export interface HseDocumentsSelect<T extends boolean = true> {
+  title?: T;
+  file?: T;
+  documentType?: T;
+  language?: T;
+  sectors?: T;
+  market?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -310,21 +406,43 @@ export interface MediaSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "events-news_select".
+ * via the `definition` "documents_select".
  */
-export interface EventsNewsSelect<T extends boolean = true> {
-  title?: T;
-  excerpt?: T;
-  type?: T;
-  status?: T;
-  startsAt?: T;
-  endsAt?: T;
-  location?: T;
-  organizer?: T;
-  organizerUrl?: T;
-  image?: T;
+export interface DocumentsSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users_select".
+ */
+export interface UsersSelect<T extends boolean = true> {
+  updatedAt?: T;
+  createdAt?: T;
+  email?: T;
+  resetPasswordToken?: T;
+  resetPasswordExpiration?: T;
+  salt?: T;
+  hash?: T;
+  resetPasswordRequestedAt?: T;
+  loginAttempts?: T;
+  lockUntil?: T;
+  sessions?:
+    | T
+    | {
+        id?: T;
+        createdAt?: T;
+        expiresAt?: T;
+      };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -367,17 +485,437 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * Text in the hero on the home page.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "homepage-copy".
  */
 export interface HomepageCopy {
   id: number;
+  /**
+   * Leave empty to keep the current website text.
+   */
   heroMission?: string | null;
+  /**
+   * Leave empty to keep the current website text.
+   */
   heroIntroduction?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
 /**
+ * Text on /about.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "about-page".
+ */
+export interface AboutPage {
+  id: number;
+  /**
+   * Leave empty to keep the current website text.
+   */
+  heroKicker?: string | null;
+  /**
+   * Leave empty to keep the current website text.
+   */
+  heroTitle?: string | null;
+  /**
+   * Leave empty to keep the current website text.
+   */
+  heroDescription?: string | null;
+  /**
+   * Leave empty to keep the current website text.
+   */
+  whoWeAre?: string | null;
+  /**
+   * Leave empty to keep the current website text.
+   */
+  valuesIntro?: string | null;
+  /**
+   * Leave empty to keep the current website text.
+   */
+  valuesBody?: string | null;
+  /**
+   * Leave empty to keep the current website text.
+   */
+  valuesAmbition?: string | null;
+  /**
+   * Leave empty to keep the current website text.
+   */
+  valuesHumanRights?: string | null;
+  /**
+   * Leave empty to keep the current website text.
+   */
+  certificationsTitle?: string | null;
+  /**
+   * Leave empty to keep the current website text.
+   */
+  certificationsBody?: string | null;
+  /**
+   * Leave empty to keep the current website text.
+   */
+  teamKicker?: string | null;
+  /**
+   * Leave empty to keep the current website text.
+   */
+  teamTitle?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Text on /concepts: the page that leads to Fish and Shrimp.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "concepts-page".
+ */
+export interface ConceptsPage {
+  id: number;
+  /**
+   * Leave empty to keep the current website text.
+   */
+  title?: string | null;
+  /**
+   * Leave empty to keep the current website text.
+   */
+  lead?: string | null;
+  /**
+   * Leave empty to keep the current website text.
+   */
+  fishTitle?: string | null;
+  /**
+   * Leave empty to keep the current website text.
+   */
+  fishDescription?: string | null;
+  /**
+   * Leave empty to keep the current website text.
+   */
+  fishCta?: string | null;
+  /**
+   * Leave empty to keep the current website text.
+   */
+  shrimpTitle?: string | null;
+  /**
+   * Leave empty to keep the current website text.
+   */
+  shrimpDescription?: string | null;
+  /**
+   * Leave empty to keep the current website text.
+   */
+  shrimpCta?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Text on /concepts/fish. Images, links and layout are managed in code.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "fish-page".
+ */
+export interface FishPage {
+  id: number;
+  /**
+   * Leave empty to keep the current website text.
+   */
+  eyebrow?: string | null;
+  /**
+   * Leave empty to keep the current website text.
+   */
+  title?: string | null;
+  /**
+   * Leave empty to keep the current website text.
+   */
+  intro?: string | null;
+  /**
+   * One row per section, in the order they appear on the page. Open a row to edit its text. Do not add or remove rows — new sections need a developer.
+   */
+  sections?:
+    | {
+        /**
+         * Links this row to its place on the page.
+         */
+        sectionId: string;
+        title?: string | null;
+        /**
+         * Short highlighted line under the heading.
+         */
+        lead?: string | null;
+        body?: string | null;
+        points?:
+          | {
+              text: string;
+              id?: string | null;
+            }[]
+          | null;
+        /**
+         * The 'Our offer' cards: use case, treatment basis, application and so on.
+         */
+        offers?:
+          | {
+              title: string;
+              lead?: string | null;
+              fields?:
+                | {
+                    label: string;
+                    value: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              id?: string | null;
+            }[]
+          | null;
+        /**
+         * Only used when the section has a button.
+         */
+        linkLabel?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Text on /concepts/shrimp. Images, links and layout are managed in code.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "shrimp-page".
+ */
+export interface ShrimpPage {
+  id: number;
+  /**
+   * Leave empty to keep the current website text.
+   */
+  eyebrow?: string | null;
+  /**
+   * Leave empty to keep the current website text.
+   */
+  title?: string | null;
+  /**
+   * Leave empty to keep the current website text.
+   */
+  intro?: string | null;
+  /**
+   * One row per section, in the order they appear on the page. Open a row to edit its text. Do not add or remove rows — new sections need a developer.
+   */
+  sections?:
+    | {
+        /**
+         * Links this row to its place on the page.
+         */
+        sectionId: string;
+        title?: string | null;
+        /**
+         * Short highlighted line under the heading.
+         */
+        lead?: string | null;
+        body?: string | null;
+        points?:
+          | {
+              text: string;
+              id?: string | null;
+            }[]
+          | null;
+        /**
+         * The 'Our offer' cards: use case, treatment basis, application and so on.
+         */
+        offers?:
+          | {
+              title: string;
+              lead?: string | null;
+              fields?:
+                | {
+                    label: string;
+                    value: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              id?: string | null;
+            }[]
+          | null;
+        /**
+         * Only used when the section has a button.
+         */
+        linkLabel?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Text on /systems-services.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "systems-page".
+ */
+export interface SystemsPage {
+  id: number;
+  /**
+   * Leave empty to keep the current website text.
+   */
+  title?: string | null;
+  /**
+   * Leave empty to keep the current website text.
+   */
+  intro?: string | null;
+  /**
+   * Text for the S, N and W units. The unit letter is fixed; the equipment selector uses the figures in code.
+   */
+  units?:
+    | {
+        unit: string;
+        kind?: string | null;
+        capacity?: string | null;
+        notes?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Bullet list under the comparison table.
+   */
+  highlights?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Leave empty to keep the current website text.
+   */
+  protocolsBody?: string | null;
+  /**
+   * Leave empty to keep the current website text.
+   */
+  onSiteBody?: string | null;
+  /**
+   * Leave empty to keep the current website text.
+   */
+  hseBody?: string | null;
+  /**
+   * Leave empty to keep the current website text.
+   */
+  safetyGuidesIntro?: string | null;
+  /**
+   * Names of the guides. Upload the PDFs under HSE documents.
+   */
+  safetyGuides?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Leave empty to keep the current website text.
+   */
+  hseCta?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Text on /rd. Images, links and layout are managed in code.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "rd-page".
+ */
+export interface RdPage {
+  id: number;
+  /**
+   * Leave empty to keep the current website text.
+   */
+  eyebrow?: string | null;
+  /**
+   * Leave empty to keep the current website text.
+   */
+  title?: string | null;
+  /**
+   * Leave empty to keep the current website text.
+   */
+  intro?: string | null;
+  /**
+   * One row per section, in the order they appear on the page. Open a row to edit its text. Do not add or remove rows — new sections need a developer.
+   */
+  sections?:
+    | {
+        /**
+         * Links this row to its place on the page.
+         */
+        sectionId: string;
+        title?: string | null;
+        /**
+         * Short highlighted line under the heading.
+         */
+        lead?: string | null;
+        body?: string | null;
+        points?:
+          | {
+              text: string;
+              id?: string | null;
+            }[]
+          | null;
+        /**
+         * The 'Our offer' cards: use case, treatment basis, application and so on.
+         */
+        offers?:
+          | {
+              title: string;
+              lead?: string | null;
+              fields?:
+                | {
+                    label: string;
+                    value: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              id?: string | null;
+            }[]
+          | null;
+        /**
+         * Only used when the section has a button.
+         */
+        linkLabel?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Text on /contact. E-mail addresses are managed in code.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contact-page".
+ */
+export interface ContactPage {
+  id: number;
+  /**
+   * Leave empty to keep the current website text.
+   */
+  title?: string | null;
+  /**
+   * Shown under the title. Leave empty to show no intro.
+   */
+  description?: string | null;
+  /**
+   * Leave empty to keep the current website text.
+   */
+  localExpertsTitle?: string | null;
+  /**
+   * Leave empty to keep the current website text.
+   */
+  localExpertsIntro?: string | null;
+  /**
+   * Leave empty to keep the current website text.
+   */
+  hseTitle?: string | null;
+  /**
+   * Leave empty to keep the current website text.
+   */
+  hseCta?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Heading, intro and empty message of the Events & News block.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "events-news-copy".
  */
@@ -396,6 +934,222 @@ export interface EventsNewsCopy {
 export interface HomepageCopySelect<T extends boolean = true> {
   heroMission?: T;
   heroIntroduction?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "about-page_select".
+ */
+export interface AboutPageSelect<T extends boolean = true> {
+  heroKicker?: T;
+  heroTitle?: T;
+  heroDescription?: T;
+  whoWeAre?: T;
+  valuesIntro?: T;
+  valuesBody?: T;
+  valuesAmbition?: T;
+  valuesHumanRights?: T;
+  certificationsTitle?: T;
+  certificationsBody?: T;
+  teamKicker?: T;
+  teamTitle?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "concepts-page_select".
+ */
+export interface ConceptsPageSelect<T extends boolean = true> {
+  title?: T;
+  lead?: T;
+  fishTitle?: T;
+  fishDescription?: T;
+  fishCta?: T;
+  shrimpTitle?: T;
+  shrimpDescription?: T;
+  shrimpCta?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "fish-page_select".
+ */
+export interface FishPageSelect<T extends boolean = true> {
+  eyebrow?: T;
+  title?: T;
+  intro?: T;
+  sections?:
+    | T
+    | {
+        sectionId?: T;
+        title?: T;
+        lead?: T;
+        body?: T;
+        points?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        offers?:
+          | T
+          | {
+              title?: T;
+              lead?: T;
+              fields?:
+                | T
+                | {
+                    label?: T;
+                    value?: T;
+                    id?: T;
+                  };
+              id?: T;
+            };
+        linkLabel?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "shrimp-page_select".
+ */
+export interface ShrimpPageSelect<T extends boolean = true> {
+  eyebrow?: T;
+  title?: T;
+  intro?: T;
+  sections?:
+    | T
+    | {
+        sectionId?: T;
+        title?: T;
+        lead?: T;
+        body?: T;
+        points?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        offers?:
+          | T
+          | {
+              title?: T;
+              lead?: T;
+              fields?:
+                | T
+                | {
+                    label?: T;
+                    value?: T;
+                    id?: T;
+                  };
+              id?: T;
+            };
+        linkLabel?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "systems-page_select".
+ */
+export interface SystemsPageSelect<T extends boolean = true> {
+  title?: T;
+  intro?: T;
+  units?:
+    | T
+    | {
+        unit?: T;
+        kind?: T;
+        capacity?: T;
+        notes?: T;
+        id?: T;
+      };
+  highlights?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  protocolsBody?: T;
+  onSiteBody?: T;
+  hseBody?: T;
+  safetyGuidesIntro?: T;
+  safetyGuides?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  hseCta?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "rd-page_select".
+ */
+export interface RdPageSelect<T extends boolean = true> {
+  eyebrow?: T;
+  title?: T;
+  intro?: T;
+  sections?:
+    | T
+    | {
+        sectionId?: T;
+        title?: T;
+        lead?: T;
+        body?: T;
+        points?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        offers?:
+          | T
+          | {
+              title?: T;
+              lead?: T;
+              fields?:
+                | T
+                | {
+                    label?: T;
+                    value?: T;
+                    id?: T;
+                  };
+              id?: T;
+            };
+        linkLabel?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contact-page_select".
+ */
+export interface ContactPageSelect<T extends boolean = true> {
+  title?: T;
+  description?: T;
+  localExpertsTitle?: T;
+  localExpertsIntro?: T;
+  hseTitle?: T;
+  hseCta?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

@@ -40,6 +40,12 @@ export type SiteContent = {
 		brand: string;
 		menuLabel: string;
 		closeLabel: string;
+		offerHeading: string;
+		companyHeading: string;
+		aboutLabel: string;
+		contactHeading: string;
+		salesContactsLabel: string;
+		skipToContent: string;
 		intro: string;
 		description: string;
 		contactLabel: string;
@@ -813,6 +819,12 @@ const siteContentByLocale: Record<Locale, SiteContent> = {
 			brand: "Aqua Pharma",
 			menuLabel: "Menu",
 			closeLabel: "Close navigation",
+			offerHeading: "What We Offer",
+			companyHeading: "Who We Are",
+			aboutLabel: "About Us",
+			contactHeading: "Contact",
+			salesContactsLabel: "Sales Contacts by Country",
+			skipToContent: "Skip to content",
 			intro: "Aqua Pharma",
 			description: "Prevention and control of disease in aquaculture.",
 			contactLabel: "Contact Us",
@@ -820,7 +832,7 @@ const siteContentByLocale: Record<Locale, SiteContent> = {
 			sections: sharedNavigation.en,
 		},
 		footer: {
-			copyright: "Copyright © 2025 Aqua Pharma",
+			copyright: "Copyright © {year} Aqua Pharma",
 			navigationLabel: "Footer Navigation",
 			contact: "Contact us",
 			findLocalExpert: "Find a local expert",
@@ -837,9 +849,8 @@ const siteContentByLocale: Record<Locale, SiteContent> = {
 			linkedin: "LinkedIn",
 		},
 		contact: {
-			title: "Contact Us",
-			description:
-				"We’re happy to answer any questions and get you introduced to Aqua Pharma. Send us an e-mail, call one of our regional managers or fill out the form.",
+			title: "Contact us",
+			description: "",
 			headquartersLabel: "Headquarters",
 			directions: "Directions at Google Maps",
 			form: {
@@ -861,13 +872,13 @@ const siteContentByLocale: Record<Locale, SiteContent> = {
 				line2: "We only dose what's needed.",
 			},
 			hero: {
-				kicker: "Chapter 01 / Welfare systems at sea",
+				kicker: "",
 				titleLines: ["WELFARE BELOW WATER"],
 				mission: "We provide Concepts and Products for Disease Prevention and Control in Fish and Shrimp Farming",
 				description:
 					"Aqua Pharma is an aquaculture health company focused on disease prevention and control in fish and shrimp farming. Founded in Norway in 2009, we bring high-quality, evidence-based health concepts to salmon and shrimp farmers worldwide.",
-				explore: "Explore Solutions",
-				contact: "Contact Us",
+				explore: "Find a local expert",
+				contact: "Contact us",
 				backdropAlt:
 					"Aerial view of aquaculture treatment operations at dusk",
 				brandAlt: "Aqua Pharma",
@@ -971,7 +982,7 @@ const siteContentByLocale: Record<Locale, SiteContent> = {
 				companySummary:
 					"Aqua Pharma operates in 9 countries (Australia, Belgium, Canada, Chile, Ecuador, Greece, Indonesia, Norway and Scotland), with 40 employees worldwide.",
 				parentSummary:
-					"Aqua Pharma Group is structurally backed by two innovative parent companies, Solvay (a global leader in sustainable materials and solutions) and Aquatiq (a Norwegian reference in Food Safety).",
+					"Aqua Pharma is a 50/50 Joint Venture between Solvay & Aquatiq.",
 				marketsSuffix: "markets",
 				dragHint: "Drag to explore · Hover or click a market",
 				resetSelection: "Reset selection",
@@ -1018,6 +1029,12 @@ const siteContentByLocale: Record<Locale, SiteContent> = {
 			brand: "Aqua Pharma",
 			menuLabel: "Menú",
 			closeLabel: "Cerrar navegación",
+			offerHeading: "Lo que ofrecemos",
+			companyHeading: "Quiénes somos",
+			aboutLabel: "Nosotros",
+			contactHeading: "Contacto",
+			salesContactsLabel: "Contactos comerciales por país",
+			skipToContent: "Ir al contenido",
 			intro: "Aqua Pharma",
 			description: "Prevención y control de enfermedades en acuicultura.",
 			contactLabel: "Contáctanos",
@@ -1025,7 +1042,7 @@ const siteContentByLocale: Record<Locale, SiteContent> = {
 			sections: sharedNavigation.es,
 		},
 		footer: {
-			copyright: "Copyright © 2025 Aqua Pharma",
+			copyright: "Copyright © {year} Aqua Pharma",
 			navigationLabel: "Navegación de pie de página",
 			contact: "Contáctanos",
 			findLocalExpert: "Encuentra un experto local",
@@ -1043,8 +1060,7 @@ const siteContentByLocale: Record<Locale, SiteContent> = {
 		},
 		contact: {
 			title: "Contáctanos",
-			description:
-				"Con gusto responderemos tus preguntas y te conectaremos con Aqua Pharma. Envíanos un correo, llama a uno de nuestros responsables regionales o completa el formulario.",
+			description: "",
 			headquartersLabel: "Oficina central",
 			directions: "Cómo llegar en Google Maps",
 			form: {
@@ -1066,12 +1082,12 @@ const siteContentByLocale: Record<Locale, SiteContent> = {
 				line2: "Solo dosificamos lo necesario.",
 			},
 			hero: {
-				kicker: "Capítulo 01 / Sistemas de bienestar en el mar",
+				kicker: "",
 				titleLines: ["WELFARE BELOW WATER"],
 				mission: "Ofrecemos conceptos y productos para la prevención y el control de enfermedades en la acuicultura de peces y camarones.",
 				description:
 					"Aqua Pharma es una empresa de salud acuícola centrada en la prevención y el control de enfermedades en la acuicultura de peces y camarones. Fundada en Noruega en 2009, aportamos conceptos de salud de alta calidad y basados en evidencia a productores de salmón y camarón de todo el mundo.",
-				explore: "Explorar soluciones",
+				explore: "Encuentre un experto local",
 				contact: "Contáctanos",
 				backdropAlt:
 					"Vista aérea de operaciones de tratamiento acuícola al atardecer",
@@ -1176,7 +1192,7 @@ const siteContentByLocale: Record<Locale, SiteContent> = {
 				companySummary:
 					"Aqua Pharma opera en 9 países (Australia, Bélgica, Canadá, Chile, Ecuador, Grecia, Indonesia, Noruega y Escocia), con 40 empleados en todo el mundo.",
 				parentSummary:
-					"Aqua Pharma Group cuenta con el respaldo estructural de dos empresas matrices innovadoras: Solvay (líder global en materiales y soluciones sostenibles) y Aquatiq (referente noruego en seguridad alimentaria).",
+					"Aqua Pharma es una joint venture 50/50 entre Solvay y Aquatiq.",
 				marketsSuffix: "mercados",
 				dragHint:
 					"Arrastra para explorar · Pasa el cursor o haz clic en un mercado",
@@ -1225,6 +1241,12 @@ const siteContentByLocale: Record<Locale, SiteContent> = {
 			brand: "Aqua Pharma",
 			menuLabel: "Meny",
 			closeLabel: "Lukk navigasjon",
+			offerHeading: "Hva vi tilbyr",
+			companyHeading: "Hvem vi er",
+			aboutLabel: "Om oss",
+			contactHeading: "Kontakt",
+			salesContactsLabel: "Salgskontakter per land",
+			skipToContent: "Hopp til innhold",
 			intro: "Aqua Pharma",
 			description: "Forebygging og kontroll av sykdom i akvakultur.",
 			contactLabel: "Kontakt oss",
@@ -1232,7 +1254,7 @@ const siteContentByLocale: Record<Locale, SiteContent> = {
 			sections: sharedNavigation.no,
 		},
 		footer: {
-			copyright: "Copyright © 2025 Aqua Pharma",
+			copyright: "Copyright © {year} Aqua Pharma",
 			navigationLabel: "Bunnmeny",
 			contact: "Kontakt oss",
 			findLocalExpert: "Finn en lokal ekspert",
@@ -1250,8 +1272,7 @@ const siteContentByLocale: Record<Locale, SiteContent> = {
 		},
 		contact: {
 			title: "Kontakt oss",
-			description:
-				"Vi svarer gjerne på spørsmål og introduserer deg for Aqua Pharma. Send oss en e-post, ring en av våre regionale ledere eller fyll ut skjemaet.",
+			description: "",
 			headquartersLabel: "Hovedkontor",
 			directions: "Veibeskrivelse i Google Maps",
 			form: {
@@ -1273,12 +1294,12 @@ const siteContentByLocale: Record<Locale, SiteContent> = {
 				line2: "Vi doserer bare det som trengs.",
 			},
 			hero: {
-				kicker: "Kapittel 01 / Velferdssystemer til sjøs",
+				kicker: "",
 				titleLines: ["WELFARE BELOW WATER"],
 				mission: "Vi tilbyr konsepter og produkter for forebygging og kontroll av sykdom i oppdrett av fisk og reker.",
 				description:
 					"Aqua Pharma er et selskap innen akvakulturhelse med fokus på forebygging og kontroll av sykdom i oppdrett av fisk og reker. Selskapet ble grunnlagt i Norge i 2009 og leverer helsekonsepter av høy kvalitet, basert på dokumentert kunnskap, til lakse- og rekeprodusenter over hele verden.",
-				explore: "Utforsk løsninger",
+				explore: "Finn en lokal ekspert",
 				contact: "Kontakt oss",
 				backdropAlt: "Luftfoto av akvakulturbehandling i skumringen",
 				brandAlt: "Aqua Pharma",
@@ -1382,7 +1403,7 @@ const siteContentByLocale: Record<Locale, SiteContent> = {
 				companySummary:
 					"Aqua Pharma opererer i 9 land (Australia, Belgia, Canada, Chile, Ecuador, Hellas, Indonesia, Norge og Skottland), med 40 ansatte verden over.",
 				parentSummary:
-					"Aqua Pharma Group er strukturelt støttet av to innovative morselskaper, Solvay (en global leder innen bærekraftige materialer og løsninger) og Aquatiq (en norsk referanse innen mattrygghet).",
+					"Aqua Pharma er et 50/50 joint venture mellom Solvay og Aquatiq.",
 				marketsSuffix: "markeder",
 				dragHint:
 					"Dra for å utforske · Hold over eller klikk på et marked",

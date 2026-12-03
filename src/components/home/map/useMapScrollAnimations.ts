@@ -37,19 +37,24 @@ export function useMapScrollAnimations({
             }
         });
 
-        gsap.to('.map-section__map-shell', {
-            yPercent: -1.5,
-            ease: 'none',
-            scrollTrigger: {
-                trigger: sectionRef.current,
-                start: 'top bottom',
-                end: 'bottom top',
-                scrub: true,
-            }
+        // Subtle parallax on the map frame, only when the visitor allows motion.
+        const motion = gsap.matchMedia();
+        motion.add('(prefers-reduced-motion: no-preference)', () => {
+            gsap.to('.map-section__map-shell', {
+                yPercent: -1.5,
+                ease: 'none',
+                scrollTrigger: {
+                    trigger: sectionRef.current,
+                    start: 'top bottom',
+                    end: 'bottom top',
+                    scrub: true,
+                }
+            });
         });
 
         return () => {
             trigger.kill();
+            motion.revert();
         };
     }, { dependencies: [isMapReady], scope: sectionRef });
 }

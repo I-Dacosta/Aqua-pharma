@@ -11,36 +11,53 @@ import { useSiteLocale } from "@/components/core/SiteLocaleProvider";
 import { AquaPharmaCircleMark } from "@/components/ui/AquaPharmaCircleMark";
 import { AquaPharmaWordmark } from "@/components/ui/AquaPharmaWordmark";
 import { NavDropdownPanel } from "@/components/core/NavDropdownPanel";
+import { navDropdownId } from "@/components/core/nav-ids";
 import type { NavigationSection } from "@/i18n/site-content";
+
+const submenuLabel = { en: "submenu", es: "submenú", no: "undermeny" } as const;
 
 function PrimaryNavigation({
     sections,
     activeKey,
     onActivate,
+    onToggle,
 }: {
     sections: NavigationSection[];
     activeKey: string | null;
     onActivate: (key: string) => void;
+    onToggle: (key: string, trigger: HTMLButtonElement) => void;
 }) {
+    const { locale } = useSiteLocale();
     return (
         <div className="hidden flex-1 items-center justify-end pl-8 pr-10 xl:flex">
-            <div className="flex items-center gap-1 text-current" aria-label="Primary navigation">
+            <ul className="flex items-center gap-1 text-current">
                 {sections.map((section) => (
-                    <Link
-                        key={section.key}
-                        href={section.href}
-                        onMouseEnter={() => onActivate(section.key)}
-                        onFocus={() => onActivate(section.key)}
-                        aria-expanded={activeKey === section.key}
-                        className={`inline-flex min-h-10 items-center whitespace-nowrap rounded-full px-4 text-[0.975rem] font-light leading-none tracking-[0.06em] transition-[background-color,color,opacity] duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current ${activeKey === section.key ? "bg-(--brand-blue) text-white" : activeKey ? "opacity-55" : ""}`}
-                    >
-                        {section.title}
-                    </Link>
+                    <li key={section.key} className="flex items-center" onMouseEnter={() => onActivate(section.key)}>
+                        <Link
+                            href={section.href}
+                            className={`inline-flex min-h-10 items-center whitespace-nowrap rounded-full pl-4 pr-1 text-[0.975rem] font-light leading-none tracking-[0.06em] transition-[background-color,color,opacity] duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current ${activeKey === section.key ? "bg-(--brand-blue) text-white" : activeKey ? "opacity-55" : ""}`}
+                        >
+                            {section.title}
+                        </Link>
+                        <button
+                            type="button"
+                            data-nav-trigger={section.key}
+                            aria-expanded={activeKey === section.key}
+                            aria-controls={navDropdownId}
+                            aria-label={`${section.title} ${submenuLabel[locale]}`}
+                            onClick={(event) => onToggle(section.key, event.currentTarget)}
+                            className="-ml-1 inline-flex size-8 items-center justify-center rounded-full opacity-60 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-current"
+                        >
+                            <svg aria-hidden="true" viewBox="0 0 12 12" className={`size-3 transition-transform duration-200 motion-reduce:transition-none ${activeKey === section.key ? "rotate-180" : ""}`}><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                        </button>
+                    </li>
                 ))}
-            </div>
+            </ul>
         </div>
     );
 }
+
+const focusableSelector = 'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
 export function Navbar() {
     const { content } = useSiteLocale();
@@ -52,6 +69,10 @@ export function Navbar() {
     const burgerMiddleRef = useRef<HTMLSpanElement>(null);
     const burgerBottomRef = useRef<HTMLSpanElement>(null);
     const navbarRef = useRef<HTMLElement>(null);
+    const burgerRef = useRef<HTMLButtonElement>(null);
+    const dropdownTriggerRef = useRef<HTMLButtonElement | null>(null);
+    const focusPanelOnOpen = useRef(false);
+    const wasMenuOpen = useRef(false);
 
     useEffect(() => {
         const navbar = navbarRef.current;
@@ -92,6 +113,46 @@ export function Navbar() {
         setMobileMenuOpen(false);
     };
 
+    // Desktop dropdown opened from the keyboard: toggle, then move focus into the panel.
+    const toggleDropdown = (key: string, trigger: HTMLButtonElement) => {
+        dropdownTriggerRef.current = trigger;
+        if (activeKey === key) { closeDropdown(); return; }
+        focusPanelOnOpen.current = true;
+        activateSection(key);
+    };
+
+    // After the panel has rendered open, move keyboard focus to its first link.
+    useEffect(() => {
+        if (!activeKey || !focusPanelOnOpen.current) return;
+        focusPanelOnOpen.current = false;
+        document.getElementById(navDropdownId)?.querySelector<HTMLElement>("a[href]")?.focus();
+    }, [activeKey, shownKey]);
+
+    // Mega-menu dialog: focus the first link on open, trap Tab, close on Escape, return focus to the burger.
+    useEffect(() => {
+        if (!mobileMenuOpen) {
+            if (wasMenuOpen.current) burgerRef.current?.focus();
+            wasMenuOpen.current = false;
+            return;
+        }
+        wasMenuOpen.current = true;
+        // useGSAP (a layout effect) has already made the menu visible, so it can take focus now.
+        mobileMenuRef.current?.querySelector<HTMLElement>("a[href]")?.focus();
+        const onKey = (event: KeyboardEvent) => {
+            if (event.key === "Escape") { event.preventDefault(); setMobileMenuOpen(false); return; }
+            if (event.key !== "Tab" || !mobileMenuRef.current) return;
+            const items = [burgerRef.current, ...mobileMenuRef.current.querySelectorAll<HTMLElement>(focusableSelector)].filter((el): el is HTMLElement => Boolean(el) && el!.offsetParent !== null);
+            if (!items.length) return;
+            const first = items[0];
+            const last = items[items.length - 1];
+            if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+            else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+            else if (!items.includes(document.activeElement as HTMLElement)) { event.preventDefault(); first.focus(); }
+        };
+        window.addEventListener("keydown", onKey);
+        return () => window.removeEventListener("keydown", onKey);
+    }, [mobileMenuOpen]);
+
     useEffect(() => {
         document.body.style.overflow = mobileMenuOpen ? "hidden" : "";
 
@@ -105,10 +166,11 @@ export function Navbar() {
             return;
         }
 
-        const timeline = gsap.timeline({ defaults: { duration: 0.35, ease: "power3.out" } });
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const timeline = gsap.timeline({ defaults: { duration: reduceMotion ? 0 : 0.35, ease: "power3.out" } });
 
         if (mobileMenuOpen) {
-            gsap.set(mobileMenuRef.current, { pointerEvents: "auto" });
+            gsap.set(mobileMenuRef.current, { pointerEvents: "auto", visibility: "visible" });
 
             timeline
                 .to(mobileMenuRef.current, { autoAlpha: 1, x: 0 }, 0)
@@ -125,7 +187,7 @@ export function Navbar() {
             .to(burgerBottomRef.current, { rotate: 0, y: 0 }, 0)
             .to(mobileMenuRef.current, {
                 autoAlpha: 0,
-                x: "100%",
+                x: reduceMotion ? 0 : "100%",
                 onComplete: () => {
                     gsap.set(mobileMenuRef.current, { pointerEvents: "none" });
                 }
@@ -134,11 +196,21 @@ export function Navbar() {
 
     return (
         <>
+            <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-[4px] focus:bg-white focus:px-4 focus:py-2 focus:text-(--brand-blue) focus:shadow-lg">
+                {content.nav.skipToContent}
+            </a>
             <nav
                 ref={navbarRef}
                 className="fixed inset-x-0 top-0 z-50 bg-white px-6 py-3 md:px-12 md:py-4 lg:px-20"
+                aria-label={content.nav.brand}
                 onMouseLeave={scheduleClose}
                 onMouseEnter={cancelClose}
+                onKeyDown={(event) => {
+                    if (event.key === "Escape" && activeKey) { closeDropdown(); dropdownTriggerRef.current?.focus(); }
+                }}
+                onBlur={(event) => {
+                    if (activeKey && !event.currentTarget.contains(event.relatedTarget as Node | null)) closeDropdown();
+                }}
             >
                 <div
                     className={`${EDGE_WIDE} flex items-center justify-between py-0 text-(--brand-blue)`}
@@ -162,14 +234,15 @@ export function Navbar() {
                     {mobileMenuOpen ? (
                         <div className="hidden flex-1 xl:block" aria-hidden="true" />
                     ) : (
-                        <PrimaryNavigation sections={content.nav.sections} activeKey={activeKey} onActivate={activateSection} />
+                        <PrimaryNavigation sections={content.nav.sections} activeKey={activeKey} onActivate={activateSection} onToggle={toggleDropdown} />
                     )}
 
                     <div className="flex items-center gap-4" onMouseEnter={closeDropdown}>
                         <LanguageSwitcher className="hidden md:block" tone="overlay" />
                         <button
+                            ref={burgerRef}
                             type="button"
-                            className="group flex h-8 w-8 shrink-0 items-center justify-center bg-transparent text-current"
+                            className="group -mr-1.5 flex h-11 w-11 shrink-0 items-center justify-center bg-transparent text-current"
                             onClick={() => {
                                 closeDropdown();
                                 setMobileMenuOpen((open) => !open);
@@ -204,6 +277,7 @@ export function Navbar() {
                 closeLabel={content.nav.closeLabel}
                 sections={content.nav.sections}
             />
+            <span id="main-content" tabIndex={-1} className="block outline-none" />
         </>
     );
 }

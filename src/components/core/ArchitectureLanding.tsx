@@ -19,23 +19,23 @@ export function ArchitectureLanding({ page, sector, locale = defaultLocale, show
                 <Image src={page.image} alt={page.imageAlt} fill priority sizes="100vw" className="object-cover opacity-65" />
                 <div className="absolute inset-0 bg-black/35" />
                 <div className="relative mx-auto w-full max-w-[100rem]">
-                    <p className="text-[0.8rem] uppercase text-white/80">{page.eyebrow}</p>
+                    {page.eyebrow ? <p className="eyebrow text-white/80">{page.eyebrow}</p> : null}
                     <h1 className="mt-5 max-w-[15ch] font-heading text-[clamp(3rem,7vw,7rem)] font-light leading-[0.98]">{page.title}</h1>
                     <p className="mt-7 max-w-[44rem] text-[clamp(1rem,1.4vw,1.3rem)] font-light leading-relaxed text-white/90">{page.intro}</p>
                 </div>
             </header>
 
-            <nav aria-label={conceptUi[locale].onThisPage} className="sticky top-(--navbar-height) z-30 overflow-x-auto border-b border-(--brand-blue)/15 bg-(--brand-paper)/95 px-6 backdrop-blur-sm md:px-12 lg:px-20">
-                <div className="mx-auto flex w-max max-w-[100rem] gap-7 py-5 text-[0.82rem] text-(--brand-blue) lg:mx-0">
-                    {page.sections.map((section) => <a key={section.id} href={`#${section.id}`} className="whitespace-nowrap hover:underline">{section.title}</a>)}
+            <nav aria-label={conceptUi[locale].onThisPage} className="sticky top-(--navbar-height) z-30 overflow-x-auto border-b border-(--brand-blue)/15 bg-(--brand-paper)/95 px-6 backdrop-blur-sm [mask-image:linear-gradient(90deg,#000_85%,transparent)] md:px-12 md:[mask-image:none] lg:px-20">
+                <div className="mx-auto flex w-max max-w-[100rem] gap-6 text-[0.85rem] text-(--brand-blue) lg:mx-0">
+                    {page.sections.map((section) => <a key={section.id} href={`#${section.id}`} className="inline-flex min-h-11 items-center whitespace-nowrap py-2 underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-(--brand-blue) md:py-3">{section.title}</a>)}
                 </div>
             </nav>
 
             {page.sections.map((section, index) => (
                 <Fragment key={section.id}>
-                <section id={section.id} className={`scroll-mt-44 border-b border-(--brand-blue)/10 px-6 py-20 md:scroll-mt-52 md:px-12 lg:px-20 ${index % 2 ? "bg-white" : "bg-(--brand-paper)"}`}>
+                <section id={section.id} className={`scroll-mt-44 border-b border-(--brand-blue)/10 px-6 py-20 md:scroll-mt-52 md:px-12 lg:px-20 ${index % 2 ? "bg-(--brand-paper-mist)" : "bg-(--brand-paper)"}`}>
                     <div className="mx-auto grid max-w-[100rem] gap-8 lg:grid-cols-[minmax(16rem,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
-                        <h2 className="max-w-[16ch] font-heading text-[clamp(2rem,3.2vw,3.5rem)] font-light leading-[1.08] text-(--brand-blue)">{section.title}</h2>
+                        <h2 className="max-w-[16ch] font-heading text-[clamp(2rem,3.2vw,3.5rem)] font-light leading-[1.08] text-(--brand-blue) lg:sticky lg:top-[calc(var(--navbar-height)+5.5rem)] lg:self-start">{section.title}</h2>
                         <div className="max-w-[48rem]">
                             {section.lead ? <p className="text-[1.08rem] font-medium leading-[1.8] text-(--brand-blue)">{section.lead}</p> : null}
                             {section.body ? <p className="text-[1.08rem] font-light leading-[1.8] text-(--brand-dark)/75">{section.body}</p> : null}

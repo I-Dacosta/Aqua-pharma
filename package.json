@@ -7,7 +7,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "vercel-build": "sh scripts/vercel-build.sh"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
@@ -15,6 +16,8 @@
     "@payloadcms/next": "3.94.2",
     "@payloadcms/richtext-lexical": "3.94.2",
     "@payloadcms/storage-vercel-blob": "3.94.2",
+    "@payloadcms/translations": "3.94.2",
+    "@payloadcms/ui": "3.94.2",
     "@unseenco/taxi": "^1.9.1",
     "clsx": "^2.1.1",
     "framer-motion": "^12.35.2",

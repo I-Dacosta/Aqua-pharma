@@ -1,0 +1,44 @@
+/* Aqua Pharma admin styling. Scoped to our own components so Payload's light
+   and dark themes keep working. */
+:root {
+    --ap-blue: rgb(38, 45, 98);
+    --ap-blue-dark: rgb(29, 34, 74);
+    --ap-cyan: rgb(0, 158, 224);
+    --ap-border: var(--theme-elevation-150);
+    --ap-muted: var(--theme-elevation-600);
+}
+
+.ap-admin-logo { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; padding: 1.5rem 2rem; border-radius: 12px; background: var(--ap-blue); }
+.ap-admin-logo img { display: block; width: 180px; height: auto; }
+.ap-admin-logo span { color: rgba(255, 255, 255, 0.72); font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.ap-admin-icon { width: 30px; height: auto; color: var(--ap-cyan); }
+
+.ap-dashboard { margin-bottom: 2.5rem; }
+.ap-dashboard__header { padding: 1.75rem 2rem; border-radius: 12px; background: linear-gradient(120deg, var(--ap-blue-dark), var(--ap-blue)); color: #fff; }
+.ap-dashboard__header h1 { margin: 0; font-size: 1.6rem; line-height: 1.2; color: #fff; text-wrap: balance; }
+.ap-dashboard__header p { margin: 0.6rem 0 0; max-width: 46rem; line-height: 1.55; color: rgba(255, 255, 255, 0.82); }
+.ap-dashboard__title { margin: 2rem 0 0.9rem; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ap-muted); }
+.ap-dashboard__pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 0.9rem; margin: 0; padding: 0; list-style: none; }
+.ap-dashboard__columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 2rem; }
+.ap-dashboard__actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.ap-dashboard__tips { margin: 0; padding-left: 1.2rem; line-height: 1.6; color: var(--theme-elevation-800); }
+.ap-dashboard__tips li + li { margin-top: 0.5rem; }
+
+.ap-card { display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; padding: 1.1rem 1.2rem; border: 1px solid var(--ap-border); border-radius: 10px; background: var(--theme-elevation-0); transition: border-color 150ms ease, box-shadow 150ms ease; }
+.ap-card:hover { border-color: var(--ap-cyan); box-shadow: 0 6px 20px -12px rgba(0, 0, 0, 0.35); }
+.ap-card__title { margin: 0; font-size: 1rem; font-weight: 600; }
+.ap-card__hint { margin: 0.25rem 0 0; font-size: 0.85rem; color: var(--ap-muted); }
+.ap-card__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+.ap-button { display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0 0.9rem; border: 1px solid var(--ap-border); border-radius: 999px; font-size: 0.85rem; font-weight: 500; color: var(--theme-elevation-900); text-decoration: none; transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease; }
+.ap-button:hover { border-color: var(--ap-cyan); }
+.ap-button:active { transform: scale(0.97); }
+.ap-button:focus-visible { outline: 2px solid var(--ap-cyan); outline-offset: 2px; }
+.ap-button--primary { border-color: var(--ap-blue); background: var(--ap-blue); color: #fff; }
+.ap-button--primary:hover { background: var(--ap-blue-dark); color: #fff; }
+html[data-theme="dark"] .ap-button--primary { border-color: var(--ap-cyan); background: var(--ap-cyan); color: #04121c; }
+
+@media (prefers-reduced-motion: reduce) {
+    .ap-card, .ap-button { transition: none; }
+    .ap-button:active { transform: none; }
+}
