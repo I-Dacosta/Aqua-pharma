@@ -11,7 +11,7 @@ export async function getHseDocuments(sector: HseSector): Promise<HseDocumentGro
     if (!process.env.DATABASE_URL || !process.env.PAYLOAD_SECRET) return [];
     try {
         const payload = await getPayload({ config });
-        const result = await payload.find({ collection: "hse-documents", where: { and: [{ status: { equals: "published" } }, { sectors: { contains: sector } }] }, sort: "title", limit: 200, depth: 1, overrideAccess: false });
+        const result = await payload.find({ collection: "hse-documents", where: { and: [{ _status: { equals: "published" } }, { sectors: { contains: sector } }] }, sort: "title", limit: 200, depth: 1, overrideAccess: false });
         const groups = new Map<string, HseDocumentGroup>();
         for (const raw of result.docs) {
             const doc = raw as unknown as Record<string, unknown>;

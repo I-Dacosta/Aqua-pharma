@@ -22,7 +22,7 @@ export async function getNewsContent(locale: Locale): Promise<NewsContent> {
     try {
         const payload = await getPayload({ config });
         const [entries, copy] = await Promise.all([
-            payload.find({ collection: "events-news", locale, where: { status: { equals: "published" } }, sort: "-startsAt", limit: 100, depth: 1, overrideAccess: false }),
+            payload.find({ collection: "events-news", locale, where: { _status: { equals: "published" } }, sort: "-startsAt", limit: 100, depth: 1, overrideAccess: false }),
             payload.findGlobal({ slug: "events-news-copy", locale, overrideAccess: false }),
         ]);
         const items = entries.docs.map((raw) => {

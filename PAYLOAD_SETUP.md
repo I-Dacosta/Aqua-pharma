@@ -30,3 +30,13 @@ All pages from the architecture brief have a global under **Pages** in the admin
 - Images, links, the dosing figures used by the selector and the page structure stay in code.
 - `scripts/seed-page-content.ts` fills the globals with the current source copy. It only writes a language that has no text yet:
   `set -a; source .env.local; set +a; PAYLOAD_CONFIG_PATH=src/payload.config.ts pnpm exec payload run scripts/seed-page-content.ts`
+
+## Admin for editors (added December 2026)
+
+- **Start page:** one card per website page with "Edit text" and "View on site", quick actions (new event or news, upload HSE document, image library) and short tips. Code: `src/payload/admin/Dashboard.tsx`.
+- **Branding:** Aqua Pharma logo on the login screen, mark in the navigation, tab titles end with "· Aqua Pharma admin". Styles: `src/app/(payload)/custom.css`.
+- **Admin language:** English or Norwegian (bokmål), chosen from the browser language or under Account. Labels and help texts are written in both.
+- **Forms:** page globals are split into tabs; every field says where it appears; section rows are collapsed and show their own title. Each page has a Preview button that opens it on the site.
+- **Drafts and publishing:** Events & News and HSE documents use Payload's draft/publish flow (`Save draft` / `Publish changes`). Only published entries appear on the site. The old custom `status` field was migrated to `_status` (migrations `drafts_step1` and `drafts_step2_remove_status`).
+- After pulling these migrations on an existing database, run `scripts/backfill-versions.ts` once so entries created before drafts appear in the admin lists:
+  `set -a; source .env.local; set +a; PAYLOAD_CONFIG_PATH=src/payload.config.ts pnpm exec payload run scripts/backfill-versions.ts`

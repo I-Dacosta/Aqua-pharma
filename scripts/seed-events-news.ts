@@ -38,7 +38,7 @@ for (const [index, release] of en.entries()) {
     const doc = await payload.create({
         collection: "events-news",
         locale: "en",
-        data: { title: release.title, excerpt: release.description, type: typeByCategory[release.category] ?? "press", status: "published", startsAt: toIsoDate(release.date), image: imageId },
+        data: { title: release.title, excerpt: release.description, type: typeByCategory[release.category] ?? "press", _status: "published", startsAt: toIsoDate(release.date), image: imageId },
     });
     if (es[index]) await payload.update({ collection: "events-news", id: doc.id, locale: "es", data: { title: es[index].title, excerpt: es[index].description } });
     if (no[index]) await payload.update({ collection: "events-news", id: doc.id, locale: "no", data: { title: no[index].title, excerpt: no[index].description } });
