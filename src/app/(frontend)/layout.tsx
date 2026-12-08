@@ -1,3 +1,5 @@
+import { ActionLabelsProvider } from "@/components/core/ActionLabels";
+import { getPageGlobal } from "@/lib/page-content";
 import type { Metadata } from "next";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./globals.css";
@@ -20,16 +22,17 @@ export default async function RootLayout({
 }>) {
   const locale = await getRequestLocale();
   const content = getSiteContent(locale);
+  const actions = await getPageGlobal('interface-copy', locale);
 
   return (
     <html lang={locale} className="motion-safe:scroll-smooth">
       <body className="antialiased">
         <SiteLocaleProvider locale={locale} content={content}>
-          <CookieConsentProvider>
+          <ActionLabelsProvider value={actions}><CookieConsentProvider>
             <SmoothScrollProvider>
               <ProductTransitionProvider>{children}</ProductTransitionProvider>
             </SmoothScrollProvider>
-          </CookieConsentProvider>
+          </CookieConsentProvider></ActionLabelsProvider>
         </SiteLocaleProvider>
       </body>
     </html>

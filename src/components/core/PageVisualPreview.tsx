@@ -4,7 +4,15 @@ import { useLivePreview } from "@payloadcms/live-preview-react";
 import { useEffect, useRef, type ReactNode } from "react";
 
 const initialData: Record<string, unknown> = {};
-const previewData = async ({ data }: { data: { data?: Record<string, unknown> } }) => Response.json(data.data ?? {});
+const previewData = async ({ data }: { data: { data?: Record<string, unknown> } }) => {
+    const value = { ...data.data };
+    await Promise.all(["heroImage", "teamImage"].map(async name => {
+        if (typeof value[name] !== "number" && typeof value[name] !== "string") return;
+        const response = await fetch(`/api/media/${encodeURIComponent(String(value[name]))}`, { credentials: "same-origin" });
+        if (response.ok) value[name] = await response.json();
+    }));
+    return Response.json(value);
+};
 
 const fields: Record<"about" | "systems" | "contact", Record<string, string>> = {
     about: {
@@ -29,14 +37,15 @@ function valueAt(data: Record<string, unknown>, path: string): unknown {
     return path.split(".").reduce<unknown>((current, key) => current && typeof current === "object" ? (current as Record<string, unknown>)[key] : undefined, data);
 }
 
-export function PageVisualPreview({ kind, children }: { kind: "about" | "systems" | "contact"; children: ReactNode }) {
+export function PageVisualPreview({ kind, children }: { kind: "about" | "systems" | "contact" | "secondary" | "news-copy"; children: ReactNode }) {
     const { data } = useLivePreview({ initialData, serverURL: typeof window === "undefined" ? "" : window.location.origin, depth: 0, requestHandler: previewData });
     const root = useRef<HTMLDivElement>(null);
     const originals = useRef(new WeakMap<HTMLElement, string>());
+    const originalImages = useRef(new WeakMap<HTMLImageElement, { src: string; srcset: string | null; alt: string }>());
 
     useEffect(() => {
         if (!root.current) return;
-        const mappings = { ...fields[kind] };
+        const mappings: Record<string,string> = kind === "secondary" ? { h1: "heading" } : kind === "news-copy" ? { "#events-news h2":"title","#events-news h2 + p":"intro","#events-news > div > p":"empty" } : { ...fields[kind] };
         if (kind === "systems") {
             const units = Array.isArray(data.units) ? data.units as Record<string, unknown>[] : [];
             for (let index = 0; index < 3; index++) {
@@ -53,6 +62,32 @@ export function PageVisualPreview({ kind, children }: { kind: "about" | "systems
             }
         }
         const marked: HTMLElement[] = [];
+        const imageMappings = kind === "about" ? { "#about-hero > div.absolute": "heroImage", "#team div.relative:has(img)": "teamImage" } : kind === "systems" ? { "main > header > div.absolute": "heroImage" } : {};
+        for (const [selector, path] of Object.entries(imageMappings)) {
+            root.current.querySelectorAll<HTMLElement>(selector).forEach(element => {
+                const image = element.querySelector("img") ?? element.closest("header")?.querySelector("img");
+                if (!image) return;
+                if (!originalImages.current.has(image)) originalImages.current.set(image, { src: image.getAttribute("src") ?? "", srcset: image.getAttribute("srcset"), alt: image.alt });
+                const original = originalImages.current.get(image)!;
+                const value = valueAt(data, path);
+                const media = typeof value === "object" && value ? value as { url?: unknown; alt?: unknown } : null;
+                if (typeof media?.url === "string" && media.url) {
+                    image.src = media.url;
+                    image.removeAttribute("srcset");
+                    image.alt = typeof media.alt === "string" && media.alt ? media.alt : original.alt;
+                } else if (value == null) {
+                    image.setAttribute("src", original.src);
+                    if (original.srcset) image.setAttribute("srcset", original.srcset);
+                    else image.removeAttribute("srcset");
+                    image.alt = original.alt;
+                }
+                element.dataset.visualField = path;
+                element.setAttribute("role", "button");
+                element.setAttribute("aria-label", path === "teamImage" ? "Edit team image" : "Edit header image");
+                element.tabIndex = 0;
+                marked.push(element);
+            });
+        }
         for (const [selector, path] of Object.entries(mappings)) {
             root.current.querySelectorAll<HTMLElement>(selector).forEach(element => {
                 if (!originals.current.has(element)) originals.current.set(element, element.textContent ?? "");

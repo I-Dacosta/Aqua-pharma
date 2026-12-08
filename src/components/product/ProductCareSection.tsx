@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionLabel } from "@/components/core/ActionLabels";
 import { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -85,7 +86,7 @@ export function ProductCareSection({ product, relatedProducts }: ProductCareSect
                 className="brand-button brand-button--on-dark mt-10"
                 motionClassName="!translate-x-0"
               >
-                {content.productsUi.backToHome}
+                <ActionLabel name="backHome">{content.productsUi.backToHome}</ActionLabel>
               </AnimatedArrowLink>
             </div>
           </ScrollReveal>

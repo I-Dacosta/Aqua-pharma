@@ -17,7 +17,7 @@ export function ArchitectureLanding({ page, hseBlock, locale = defaultLocale, sh
         <main className="bg-(--brand-paper) text-(--brand-dark)">
             <Navbar />
             <header className="relative flex min-h-[70svh] items-end overflow-hidden bg-(--brand-blue) px-6 pb-16 pt-36 text-white md:px-12 lg:px-20">
-                <Image src={page.image} alt={page.imageAlt} fill priority sizes="100vw" className="object-cover opacity-65" />
+                <Image src={page.image} alt={page.imageAlt} fill priority unoptimized={page.image.startsWith("http") || page.image.startsWith("/api/media/")} sizes="100vw" className="object-cover opacity-65" />
                 <div className="absolute inset-0 bg-black/35" />
                 <div className="relative mx-auto w-full max-w-[100rem]">
                     {page.eyebrow ? <p className="eyebrow text-white/80">{page.eyebrow}</p> : null}
@@ -47,9 +47,7 @@ export function ArchitectureLanding({ page, hseBlock, locale = defaultLocale, sh
 
                             {section.video ? (
                                 <figure className="mt-8">
-                                    <video className="w-full rounded-lg" controls preload="metadata" poster={section.video.poster} aria-label={section.video.label}>
-                                        <source src={section.video.src} type="video/mp4" />
-                                    </video>
+                                    <video key={section.video.src} data-preview-field={section.id === "bath-treatments" ? "treatmentVideo" : undefined} src={section.video.src} className="w-full rounded-lg" controls preload="metadata" poster={section.video.poster} aria-label={section.video.label} />
                                 </figure>
                             ) : null}
 

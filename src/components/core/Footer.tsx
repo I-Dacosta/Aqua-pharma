@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionLabel } from "@/components/core/ActionLabels";
 import Link from "next/link";
 import { useConsent } from "@/components/core/CookieConsent";
 import { useSiteLocale } from "@/components/core/SiteLocaleProvider";
@@ -22,7 +23,7 @@ export function Footer() {
                     <a className={utilityLinkClass} href={linkedInUrl} rel="noopener noreferrer" target="_blank">{footer.linkedin}</a>
                     <Link className={utilityLinkClass} href="/privacy">{footer.privacyPolicy}</Link>
                     <Link className={utilityLinkClass} href="/legal-notice">{footer.legalNotice}</Link>
-                    <button className={utilityLinkClass} onClick={openSettings} type="button">{footer.cookieSettings}</button>
+                    <button className={utilityLinkClass} onClick={openSettings} type="button"><ActionLabel name="cookieSettings">{footer.cookieSettings}</ActionLabel></button>
                 </nav>
             </div>
         </footer>

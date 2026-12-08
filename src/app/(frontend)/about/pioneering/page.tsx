@@ -1,3 +1,5 @@
+import { ActionLabel } from "@/components/core/ActionLabels";
+import { pageLocale, pageHeading, type PageLanguage } from "@/lib/secondary-page";
 import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
@@ -15,13 +17,16 @@ export async function generateMetadata(): Promise<Metadata> {
   return { ...getEditorialPagesContent(locale).pioneering.metadata, robots: { index: false, follow: false } };
 }
 
-export default async function PioneeringPage() {
-  const locale = await getRequestLocale();
+export default async function PioneeringPage(props: PageLanguage) {
+  const locale = await pageLocale(props);
   const page = getEditorialPagesContent(locale).pioneering;
 
+  const heading = await pageHeading("/about/pioneering", locale, page.hero.title);
+
   return (
-    <div className="min-h-[90vh] bg-(--brand-paper) text-(--brand-dark)">
+    <>
       <Navbar />
+      <main className="min-h-[90vh] bg-(--brand-paper) text-(--brand-dark)">
 
       {/* ── Hero ── */}
       <section className="relative flex min-h-[90vh] w-full flex-col justify-end overflow-hidden bg-(--brand-blue)">
@@ -40,9 +45,7 @@ export default async function PioneeringPage() {
           <p className="mb-6 text-[0.65rem] font-medium uppercase tracking-[0.35em] text-white/60">
             {page.hero.kicker}
           </p>
-          <h1 className="font-heading text-[clamp(3.5rem,8vw,8rem)] font-light leading-[0.9] tracking-tight text-white mb-6 whitespace-pre-line">
-            {page.hero.title}
-          </h1>
+          <h1 className="font-heading text-[clamp(3.5rem,8vw,8rem)] font-light leading-[0.9] tracking-tight text-white mb-6 whitespace-pre-line">{heading}</h1>
           <p className="mt-8 max-w-xl text-[1.15rem] font-light leading-[1.8] text-white/70">
             {page.hero.description}
           </p>
@@ -176,13 +179,13 @@ export default async function PioneeringPage() {
                 href="/about"
                 className="brand-button brand-button--on-dark"
               >
-                {page.forward.aboutCta}
+                <ActionLabel name="about">{page.forward.aboutCta}</ActionLabel>
               </Link>
               <Link
                 href="/about/team"
                 className="inline-flex min-h-11 items-center border-b-2 border-(--brand-mint) text-[0.875rem] font-semibold text-white transition-colors hover:text-(--brand-mint)"
               >
-                {page.forward.teamCta}
+                <ActionLabel name="team">{page.forward.teamCta}</ActionLabel>
               </Link>
             </div>
           </div>
@@ -190,7 +193,8 @@ export default async function PioneeringPage() {
       </section>
 
       <ContactSection />
+      </main>
       <Footer />
-    </div>
+    </>
   );
 }

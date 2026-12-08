@@ -43,7 +43,7 @@ function PrimaryNavigation({
                             type="button"
                             data-nav-trigger={section.key}
                             aria-expanded={activeKey === section.key}
-                            aria-controls={navDropdownId}
+                            aria-controls={activeKey === section.key ? navDropdownId : undefined}
                             aria-label={`${section.title} ${submenuLabel[locale]}`}
                             onClick={(event) => onToggle(section.key, event.currentTarget)}
                             className="-ml-1 inline-flex size-8 items-center justify-center rounded-full opacity-60 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-current"
@@ -70,7 +70,6 @@ export function Navbar() {
     const burgerBottomRef = useRef<HTMLSpanElement>(null);
     const navbarRef = useRef<HTMLElement>(null);
     const burgerRef = useRef<HTMLButtonElement>(null);
-    const dropdownTriggerRef = useRef<HTMLButtonElement | null>(null);
     const focusPanelOnOpen = useRef(false);
     const wasMenuOpen = useRef(false);
 
@@ -115,7 +114,7 @@ export function Navbar() {
 
     // Desktop dropdown opened from the keyboard: toggle, then move focus into the panel.
     const toggleDropdown = (key: string, trigger: HTMLButtonElement) => {
-        dropdownTriggerRef.current = trigger;
+        trigger.focus({ preventScroll: true });
         if (activeKey === key) { closeDropdown(); return; }
         focusPanelOnOpen.current = true;
         activateSection(key);
@@ -202,11 +201,15 @@ export function Navbar() {
             <nav
                 ref={navbarRef}
                 className="fixed inset-x-0 top-0 z-50 bg-white px-6 py-3 md:px-12 md:py-4 lg:px-20"
-                aria-label={content.nav.brand}
+                aria-label={content.nav.primaryLabel}
                 onMouseLeave={scheduleClose}
                 onMouseEnter={cancelClose}
                 onKeyDown={(event) => {
-                    if (event.key === "Escape" && activeKey) { closeDropdown(); dropdownTriggerRef.current?.focus(); }
+                    if (event.key === "Escape" && activeKey) {
+                        const trigger = navbarRef.current?.querySelector<HTMLButtonElement>(`[data-nav-trigger="${activeKey}"]`);
+                        closeDropdown();
+                        trigger?.focus();
+                    }
                 }}
                 onBlur={(event) => {
                     if (activeKey && !event.currentTarget.contains(event.relatedTarget as Node | null)) closeDropdown();
@@ -247,6 +250,8 @@ export function Navbar() {
                                 closeDropdown();
                                 setMobileMenuOpen((open) => !open);
                             }}
+                            aria-haspopup="dialog"
+                            aria-controls="site-menu-dialog"
                             aria-expanded={mobileMenuOpen}
                             aria-label={mobileMenuOpen ? content.nav.closeLabel : content.nav.menuLabel}
                         >

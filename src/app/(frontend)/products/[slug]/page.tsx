@@ -1,3 +1,4 @@
+import { pageLocale, pageHeading, type PageLanguage } from "@/lib/secondary-page";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ProductStoryPage } from "@/components/product/ProductStoryPage";
@@ -33,9 +34,9 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   };
 }
 
-export default async function ProductPage({ params }: ProductPageProps) {
+export default async function ProductPage({ params, searchParams }: ProductPageProps & PageLanguage) {
   const { slug } = await params;
-  const locale = await getRequestLocale();
+  const locale = await pageLocale({searchParams});
   const product = getProductBySlug(slug, locale);
 
   if (!product) {
@@ -44,5 +45,5 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
   const relatedProducts = getProducts(locale).filter((entry) => entry.slug !== product.slug);
 
-  return <ProductStoryPage product={product} relatedProducts={relatedProducts} />;
+  return <ProductStoryPage product={{ ...product, title: await pageHeading("/products/" + slug, locale, product.title) }} relatedProducts={relatedProducts} />;
 }

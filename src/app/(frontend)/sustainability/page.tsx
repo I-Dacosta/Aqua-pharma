@@ -1,3 +1,5 @@
+import { ActionLabel } from "@/components/core/ActionLabels";
+import { pageLocale, pageHeading, type PageLanguage } from "@/lib/secondary-page";
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -14,9 +16,11 @@ export async function generateMetadata(): Promise<Metadata> {
   return { ...getEditorialPagesContent(locale).sustainability.metadata, robots: { index: false, follow: false } };
 }
 
-export default async function SustainabilityPage() {
-  const locale = await getRequestLocale();
+export default async function SustainabilityPage(props: PageLanguage) {
+  const locale = await pageLocale(props);
   const page = getEditorialPagesContent(locale).sustainability;
+
+  const heading = await pageHeading("/sustainability", locale, page.hero.title);
 
   return (
     <main className="min-h-[90vh] bg-(--brand-paper) text-(--brand-dark) selection:bg-(--brand-blue) selection:text-white">
@@ -43,9 +47,7 @@ export default async function SustainabilityPage() {
               <p className="mb-6 text-[0.65rem] font-medium uppercase tracking-[0.35em] text-white/60">
                 {page.hero.kicker}
               </p>
-              <h1 className="font-heading text-[clamp(3.5rem,8vw,8rem)] font-light leading-[0.9] tracking-tight text-white mb-6 whitespace-pre-line">
-                {page.hero.title}
-              </h1>
+              <h1 className="font-heading text-[clamp(3.5rem,8vw,8rem)] font-light leading-[0.9] tracking-tight text-white mb-6 whitespace-pre-line">{heading}</h1>
             </div>
             <div className="lg:max-w-md pb-4">
               <p className="type-body font-light text-white/80">
@@ -203,7 +205,7 @@ export default async function SustainabilityPage() {
                     rel="noopener noreferrer"
                     className="mt-10 inline-flex items-center text-[0.65rem] font-medium uppercase tracking-[0.35em] text-(--brand-blue) hover:text-(--brand-glaucous) transition-colors"
                   >
-                    {page.sections.recognition.solarCta} <span className="ml-3 text-lg leading-none">→</span>
+                    <ActionLabel name="solar">{page.sections.recognition.solarCta}</ActionLabel> <span className="ml-3 text-lg leading-none">→</span>
                   </a>
                 </ScrollReveal>
               </div>
@@ -257,13 +259,13 @@ export default async function SustainabilityPage() {
                 href="/about/pioneering"
                 className="brand-button brand-button--on-dark"
               >
-                {page.forward.innovationCta}
+                <ActionLabel name="innovation">{page.forward.innovationCta}</ActionLabel>
               </Link>
               <Link
                 href="/about"
                 className="group inline-flex min-h-11 items-center border-b-2 border-(--brand-mint) text-[0.875rem] font-semibold text-white transition-colors hover:text-(--brand-mint)"
               >
-                {page.forward.aboutCta}
+                <ActionLabel name="about">{page.forward.aboutCta}</ActionLabel>
                 <span className="ml-3 text-lg leading-none transform transition-transform group-hover:translate-x-2">→</span>
               </Link>
             </div>

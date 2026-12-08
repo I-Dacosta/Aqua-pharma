@@ -156,21 +156,23 @@ export const COUNTRIES: CountryItem[] = [
     }
 ];
 
-export const MAP_STYLE = 'https://demotiles.maplibre.org/style.json';
+export const MAP_STYLE: maplibregl.StyleSpecification = {
+    version: 8,
+    sources: {},
+    layers: [{ id: 'background', type: 'background', paint: { 'background-color': '#ffffff' } }]
+};
 // Turbopack cannot infer MapLibre's worker URL from its ESM bundle, so ship the
 // matching worker as a first-party public asset.
 export const MAPLIBRE_WORKER_URL = '/maplibre-gl-worker.mjs';
-export const LOCAL_COUNTRY_GEOJSON_URL = '/data/map-countries.geojson';
-export const INITIAL_CENTER: [number, number] = [18, 32];
-export const OVERVIEW_CENTER: [number, number] = [18, 32];
+// Natural Earth 1:50m Admin 0 countries v5.1.2, simplified at 5 km, excluding Antarctica.
+export const LOCAL_COUNTRY_GEOJSON_URL = '/data/map-world.geojson';
+export const INITIAL_CENTER: [number, number] = [0, 30];
 export const OVERVIEW_PITCH = 0;
 export const OVERVIEW_BEARING = 0;
-export const ACTIVE_FILL = '#edf1f5';
+export const ACTIVE_FILL = '#d9eaf2';
 export const MARKET_FILL = '#edf1f5';
 export const BASE_FILL = '#edf1f5';
 export const BASE_LINE = '#d9e1ea';
-export const BASE_WATER = '#ffffff';
-export const BASE_BACKGROUND = '#ffffff';
 export const COUNTRY_SOURCE_ID = 'countries-geojson';
 export const COUNTRY_BASE_FILL_LAYER = 'countries-base-fill';
 export const COUNTRY_BASE_STROKE_LAYER = 'countries-base-stroke';

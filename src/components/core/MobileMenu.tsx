@@ -177,6 +177,7 @@ export function MobileMenu({
 }: MobileMenuProps) {
     return (
         <div
+            id="site-menu-dialog"
             ref={overlayRef}
             role="dialog"
             aria-modal="true"

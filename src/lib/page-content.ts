@@ -11,11 +11,11 @@ type Doc = Record<string, unknown>;
 // Reads one page global in one language, without Payload's locale fallback, so
 // an empty Spanish or Norwegian field falls back to the source copy in that
 // language rather than to English. Returns {} when Payload is unavailable.
-export const getPageGlobal = cache(async (slug: PageGlobalSlug, locale: Locale): Promise<Doc> => {
+export const getPageGlobal = cache(async (slug: import('payload').GlobalSlug, locale: Locale): Promise<Doc> => {
     if (!process.env.DATABASE_URL || !process.env.PAYLOAD_SECRET) return {};
     try {
         const payload = await getPayload({ config });
-        return (await payload.findGlobal({ slug, locale, fallbackLocale: false, depth: 0, overrideAccess: false })) as unknown as Doc;
+        return (await payload.findGlobal({ slug, locale, fallbackLocale: false, depth: 1, overrideAccess: false })) as unknown as Doc;
     } catch (error) {
         console.error(`Unable to load ${slug} from Payload`, error);
         return {};
@@ -47,13 +47,18 @@ function pickOffers(value: unknown, fallback: Offer[] | undefined): Offer[] | un
 export function mergeArchitecturePage(page: ArchitecturePage, doc: Doc): ArchitecturePage {
     const rows = new Map<string, Doc>();
     if (Array.isArray(doc.sections)) for (const raw of doc.sections) { const row = raw as Doc; if (typeof row.sectionId === "string") rows.set(row.sectionId, row); }
+    const image = typeof doc.heroImage === "object" && doc.heroImage ? doc.heroImage as Doc : {};
     return {
         ...page,
+        image: pickText(image.url, page.image),
+        imageAlt: pickText(image.alt, page.imageAlt),
         eyebrow: pickText(doc.eyebrow, page.eyebrow),
         title: pickText(doc.title, page.title),
         intro: pickText(doc.intro, page.intro),
         sections: page.sections.map((section) => {
             const row = rows.get(section.id);
+            const video = doc.treatmentVideo as {url?: string} | null;
+            if (section.id === "bath-treatments" && section.video && video?.url) section = { ...section, video: { ...section.video, src: video.url } };
             if (!row) return section;
             return {
                 ...section,

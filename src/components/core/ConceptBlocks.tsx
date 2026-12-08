@@ -1,3 +1,4 @@
+import { ActionLabel } from "@/components/core/ActionLabels";
 import Link from "next/link";
 import { conceptUi } from "@/data/concept-ui";
 import { defaultLocale, type Locale } from "@/i18n/config";
@@ -21,5 +22,5 @@ export function SustainabilityNote({ locale = defaultLocale }: { locale?: Locale
 
 export function DosingSummary({ locale = defaultLocale }: { locale?: Locale }) {
     const ui = conceptUi[locale];
-    return <div className="mt-7"><ul className="grid gap-3 sm:grid-cols-3">{ui.dosingUnits.map(unit => <li key={unit} className="border-t border-(--brand-blue)/20 pt-3 text-(--brand-blue)">{unit}</li>)}</ul><Link href="/systems-services#dosing-systems" className="brand-button mt-6">{ui.dosingReadMore} →</Link></div>;
+    return <div className="mt-7"><ul className="grid gap-3 sm:grid-cols-3">{ui.dosingUnits.map(unit => <li key={unit} className="border-t border-(--brand-blue)/20 pt-3 text-(--brand-blue)">{unit}</li>)}</ul><Link href="/systems-services#dosing-systems" className="brand-button mt-6"><ActionLabel name="dosing">{ui.dosingReadMore}</ActionLabel> →</Link></div>;
 }

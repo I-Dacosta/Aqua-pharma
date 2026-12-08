@@ -219,7 +219,7 @@ export const architecturePages = {
                     { src: "/images/wp/products/water-chapter-oxygenation.jpg", alt: "Shrimp pond oxygenation trial" },
                     { src: "/images/wp/products/water-chapter-preparation.jpg", alt: "Preparing a pond treatment" },
                 ],
-                link: { label: "See our R&D", href: "/rd" },
+                link: { label: "See our R&D", href: "/rd#seatru-research-facilities" },
                 map: true,
             },
         ],

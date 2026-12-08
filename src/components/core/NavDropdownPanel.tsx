@@ -46,6 +46,7 @@ export function NavDropdownPanel({
         <div
             id={navDropdownId}
             aria-hidden={!open}
+            inert={!open}
             className={`absolute inset-x-0 top-full hidden bg-white px-6 text-(--brand-blue) shadow-[0_40px_60px_-30px_rgba(20,26,66,0.18)] transition-[opacity,visibility] duration-200 ease-out md:px-12 lg:px-20 xl:block ${open ? "visible opacity-100" : "invisible opacity-0"}`}
         >
             <div className={`${EDGE_WIDE} grid grid-cols-12 gap-10 pb-14 pt-12`}>

@@ -1,11 +1,10 @@
 import { useEffect, type RefObject } from 'react';
 import * as maplibregl from 'maplibre-gl';
+import { OVERVIEW_BOUNDS, projectOverviewGeometry, projectOverviewPoint } from './overviewProjection';
 import {
     ACTIVE_FILL,
-    BASE_BACKGROUND,
     BASE_FILL,
     BASE_LINE,
-    BASE_WATER,
     COUNTRIES,
     COUNTRY_ACTIVE_FILL_LAYER,
     COUNTRY_ACTIVE_STROKE_LAYER,
@@ -19,7 +18,6 @@ import {
     MAPLIBRE_WORKER_URL,
     MARKET_FILL,
     OVERVIEW_BEARING,
-    OVERVIEW_CENTER,
     OVERVIEW_PITCH,
     type CountryItem,
     type MapLayerDefinition
@@ -28,7 +26,6 @@ import {
     browserSupportsWebGL,
     buildActiveCountryFilter,
     buildCountryFilter,
-    buildExcludedCountryFilter,
     getOverviewZoom
 } from './mapHelpers';
 
@@ -42,6 +39,11 @@ type MapErrors = {
 type FocusOptions = { openModal?: boolean };
 type FocusFn = (country: CountryItem | null, options?: FocusOptions) => void;
 type PreviewFn = (country: CountryItem | null) => void;
+
+// MapLibre clamps zoom-based paint stops at zero on phone-sized world views.
+// Size zones against the overview itself so Chile stays fully in frame.
+const coverageRadius = (width: number): maplibregl.ExpressionSpecification =>
+    ['*', ['get', 'scale'], width * 0.039];
 
 type UseMapInitializationParams = {
     mapContainerRef: RefObject<HTMLDivElement | null>;
@@ -95,7 +97,7 @@ export function useMapInitialization(params: UseMapInitializationParams) {
             map = new maplibregl.Map({
                 container,
                 style: MAP_STYLE,
-                center: INITIAL_CENTER,
+                center: projectOverviewPoint(INITIAL_CENTER),
                 zoom: initialZoom,
                 pitch: OVERVIEW_PITCH,
                 bearing: OVERVIEW_BEARING,
@@ -103,6 +105,8 @@ export function useMapInitialization(params: UseMapInitializationParams) {
                 dragRotate: false,
                 pitchWithRotate: false,
                 renderWorldCopies: false,
+                // The overview must be allowed to fit inside the canvas without repeating the world.
+                transformConstrain: (center, zoom) => ({ center, zoom: Math.max(-2, Math.min(zoom, 5.4)) }),
                 minZoom: -2,
                 maxZoom: 5.4
             });
@@ -135,9 +139,10 @@ export function useMapInitialization(params: UseMapInitializationParams) {
                 return;
             }
 
+            const [southwest, northeast] = OVERVIEW_BOUNDS;
+            const fitted = map.cameraForBounds([projectOverviewPoint(southwest), projectOverviewPoint(northeast)]);
             const cameraOptions = {
-                center: OVERVIEW_CENTER,
-                zoom: getOverviewZoom(overviewContainer),
+                ...fitted,
                 pitch: OVERVIEW_PITCH,
                 bearing: OVERVIEW_BEARING,
                 essential: false
@@ -182,6 +187,7 @@ export function useMapInitialization(params: UseMapInitializationParams) {
                 ...data,
                 features: filteredFeatures.map((feature) => ({
                     ...feature,
+                    geometry: projectOverviewGeometry(feature.geometry),
                     properties: {
                         ...feature.properties,
                         aquaColor: MARKET_FILL,
@@ -206,14 +212,40 @@ export function useMapInitialization(params: UseMapInitializationParams) {
                 .filter((iso): iso is string => Boolean(iso));
             const countryFilter = buildCountryFilter(highlightedIsos);
 
-            if (!map.getLayer(COUNTRY_FILL_LAYER)) {
+            if (!map.getSource('market-coverage')) {
+                map.addSource('market-coverage', {
+                    type: 'geojson',
+                    data: {
+                        type: 'FeatureCollection',
+                        features: COUNTRIES.map((country) => ({
+                            type: 'Feature',
+                            properties: { scale: country.iso === 'CHL' ? 1.35 : country.iso === 'AUS' ? 1.05 : 1 },
+                            geometry: { type: 'Point', coordinates: projectOverviewPoint(country.markerCoordinates) }
+                        }))
+                    }
+                });
+            }
+            if (!map.getLayer('market-coverage-circles')) {
+                map.addLayer({
+                    id: 'market-coverage-circles',
+                    type: 'circle',
+                    source: 'market-coverage',
+                    paint: {
+                        'circle-color': '#6dc6e0',
+                        'circle-opacity': 0.42,
+                        'circle-radius': coverageRadius(container.clientWidth)
+                    }
+                });
+            }
+
+            if (!map.getLayer(COUNTRY_BASE_FILL_LAYER)) {
                 const baseFillLayer = {
                     id: COUNTRY_BASE_FILL_LAYER,
                     type: 'fill',
                     source: COUNTRY_SOURCE_ID,
                     paint: {
                         'fill-color': BASE_FILL,
-                        'fill-opacity': 0.68
+                        'fill-opacity': 1
                     }
                 } as unknown as MapLayerDefinition;
 
@@ -382,11 +414,7 @@ export function useMapInitialization(params: UseMapInitializationParams) {
                 nameElement.className = 'map-section__country-marker-name';
                 nameElement.textContent = country.name;
 
-                const typeElement = document.createElement('span');
-                typeElement.className = 'map-section__country-marker-type';
-                typeElement.textContent = country.aquacultureLabel;
-
-                copyElement.append(nameElement, typeElement);
+                copyElement.append(nameElement);
                 markerElement.append(symbolElement, copyElement);
 
                 markerElement.addEventListener('mouseenter', () => previewMarketRef.current?.(country));
@@ -400,7 +428,7 @@ export function useMapInitialization(params: UseMapInitializationParams) {
                 });
 
                 const marker = new maplibregl.Marker({ element: markerElement, anchor: 'center' })
-                    .setLngLat(country.markerCoordinates)
+                    .setLngLat(projectOverviewPoint(country.markerCoordinates))
                     .addTo(map);
 
                 countryMarkers.push(marker);
@@ -426,72 +454,7 @@ export function useMapInitialization(params: UseMapInitializationParams) {
             }
         };
 
-        map.on('style.load', () => {
-            try {
-                map.setProjection({ type: 'mercator' });
-            } catch {
-                // Ignore optional projection APIs if the current engine does not expose them.
-            }
-        });
-
         map.on('load', () => {
-            const hiddenLayers = ['poi-label', 'transit-label', 'road-label', 'road-number-shield', 'geolines', 'geolines-label'];
-            const excludedCountryFilter = buildExcludedCountryFilter();
-
-            hiddenLayers.forEach((layerId) => {
-                if (map.getLayer(layerId)) {
-                    map.setLayoutProperty(layerId, 'visibility', 'none');
-                }
-            });
-
-            ['countries', 'countries-fill', 'country-fill', 'country', 'country-outline', 'countries-boundary', 'coastline'].forEach((layerId) => {
-                if (map.getLayer(layerId)) {
-                    try {
-                        map.setFilter(layerId, excludedCountryFilter as unknown as maplibregl.FilterSpecification);
-                    } catch {
-                        // Ignore style-specific filter differences.
-                    }
-                }
-            });
-
-            ['water', 'waterway'].forEach((layerId) => {
-                if (map.getLayer(layerId)) {
-                    try {
-                        map.setPaintProperty(layerId, 'fill-color', BASE_WATER);
-                    } catch {
-                        // Ignore style-specific paint differences.
-                    }
-                }
-            });
-
-            ['background'].forEach((layerId) => {
-                if (map.getLayer(layerId)) {
-                    try {
-                        map.setPaintProperty(layerId, 'background-color', BASE_BACKGROUND);
-                    } catch {
-                        // Ignore style-specific paint differences.
-                    }
-                }
-            });
-
-            ([
-                ['countries', 'fill-color', BASE_FILL],
-                ['countries', 'fill-outline-color', BASE_LINE],
-                ['countries-fill', 'fill-color', BASE_FILL],
-                ['countries-boundary', 'line-color', BASE_LINE],
-                ['coastline', 'line-color', '#ffffff'],
-                ['geolines', 'line-color', 'rgba(38,45,98,0.12)'],
-                ['crimea-fill', 'fill-color', BASE_FILL]
-            ] as const).forEach(([layerId, property, value]) => {
-                if (map.getLayer(layerId)) {
-                    try {
-                        map.setPaintProperty(layerId, property, value);
-                    } catch {
-                        // Ignore style-specific paint differences.
-                    }
-                }
-            });
-
             onGeoJsonReadyRef.current = (data) => {
                 onGeoJsonReadyRef.current = null;
                 applyGeoJsonToMap(data);
@@ -510,19 +473,15 @@ export function useMapInitialization(params: UseMapInitializationParams) {
             }
 
             map.resize();
+            if (map.getLayer('market-coverage-circles')) {
+                map.setPaintProperty('market-coverage-circles', 'circle-radius', coverageRadius(container.clientWidth));
+            }
 
             applyOverviewCamera(false);
         };
 
         const resizeObserver = typeof ResizeObserver !== 'undefined'
-            ? new ResizeObserver(() => {
-                if (!mapRef.current || !mapContainerRef.current) {
-                    return;
-                }
-
-                map.resize();
-                applyOverviewCamera(false);
-            })
+            ? new ResizeObserver(handleResize)
             : null;
 
         resizeObserver?.observe(container);

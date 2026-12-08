@@ -4,6 +4,7 @@ import { useLivePreview } from "@payloadcms/live-preview-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { PencilLine } from "lucide-react";
 import { Navbar } from "@/components/core/Navbar";
+import { NewsStory } from "./NewsStory";
 import { Footer } from "@/components/core/Footer";
 import { Hero } from "@/components/home/Hero";
 import { News } from "@/components/home/News";
@@ -17,31 +18,30 @@ import { getArchitecturePages, type ArchitecturePage } from "@/data/architecture
 import type { NewsContent, NewsItem } from "@/lib/events-content";
 
 const initialData: Record<string, unknown> = {};
-const fieldLabels: Record<string, string> = { heroMission: "Mission line", heroIntroduction: "Introduction", marketTitle: "Markets heading", marketEmployeeCount: "Employee count", marketEmployees: "Employees label", marketCountries: "Countries label", marketJointShare: "Joint venture share", marketJointVenture: "Joint venture label", marketPartners: "Partners", marketFish: "Fish legend", marketShrimp: "Shrimp legend", marketSummary: "Markets summary", quickNavTitle: "Section heading", quickNavIntro: "Section introduction", quickNavFishTitle: "Fish heading", quickNavFishCta: "Fish button", quickNavShrimpTitle: "Shrimp heading", quickNavShrimpCta: "Shrimp button", quickNavSystemsTitle: "Systems heading", quickNavSystemsCta: "Systems button", title: "Title", lead: "Lead", fishTitle: "Fish title", fishDescription: "Fish description", fishCta: "Fish button", shrimpTitle: "Shrimp title", shrimpDescription: "Shrimp description", shrimpCta: "Shrimp button", excerpt: "Short text", intro: "Introduction", empty: "Empty message" };
+const fieldLabels: Record<string, string> = { heroImage: "Hero image", fishImage: "Fish image", shrimpImage: "Shrimp image", quickNavFishImage: "Fish image", quickNavShrimpImage: "Shrimp image", quickNavSystemsImage: "Systems image", image: "Image", heroMission: "Mission line", heroIntroduction: "Introduction", marketTitle: "Markets heading", marketEmployeeCount: "Employee count", marketEmployees: "Employees label", marketCountries: "Countries label", marketJointShare: "Joint venture share", marketJointVenture: "Joint venture label", marketPartners: "Partners", marketFish: "Fish legend", marketShrimp: "Shrimp legend", marketSummary: "Markets summary", quickNavTitle: "Section heading", quickNavIntro: "Section introduction", quickNavFishTitle: "Fish heading", quickNavFishCta: "Fish button", quickNavShrimpTitle: "Shrimp heading", quickNavShrimpCta: "Shrimp button", quickNavSystemsTitle: "Systems heading", quickNavSystemsCta: "Systems button", title: "Title", lead: "Lead", fishTitle: "Fish title", fishDescription: "Fish description", fishCta: "Fish button", shrimpTitle: "Shrimp title", shrimpDescription: "Shrimp description", shrimpCta: "Shrimp button", excerpt: "Short text", intro: "Introduction", empty: "Empty message" };
 const previewData = async ({ data }: { data: { data?: Record<string, unknown> } }) => {
     const value = { ...data.data };
-    if (typeof value.image === "number" || typeof value.image === "string") {
-        const response = await fetch(`/api/media/${encodeURIComponent(String(value.image))}`, { credentials: "same-origin" });
-        if (response.ok) value.image = await response.json();
-    }
+    await Promise.all(["treatmentVideo", "image", "heroImage", "fishImage", "shrimpImage", "quickNavFishImage", "quickNavShrimpImage", "quickNavSystemsImage"].map(async field => {
+        if (typeof value[field] !== "number" && typeof value[field] !== "string") return;
+        const response = await fetch(`/api/${field === "treatmentVideo" ? "videos" : "media"}/${encodeURIComponent(String(value[field]))}`, { credentials: "same-origin" });
+        if (response.ok) value[field] = await response.json();
+    }));
     return Response.json(value);
 };
 
-export function EditorPreview({ kind, news, hseBlock }: { kind: "events-news" | "homepage" | "news-copy" | "concepts" | "fish" | "shrimp" | "rd"; news?: NewsContent; hseBlock?: ReactNode }) {
+export function EditorPreview({ kind, news, hseBlock }: { kind: "events-news" | "homepage" | "concepts" | "fish" | "shrimp" | "rd"; news?: NewsContent; hseBlock?: ReactNode }) {
     const { data } = useLivePreview({ initialData, serverURL: typeof window === "undefined" ? "" : window.location.origin, depth: 1, requestHandler: previewData });
     const { locale } = useSiteLocale();
     const [selectedField, setSelectedField] = useState<string | null>(null);
     useEffect(() => {
         if (window.parent === window) return;
         const selectors = kind === "homepage"
-            ? { ".hero-reference-mission": "heroMission", ".hero-reference-copy": "heroIntroduction", "#quick-nav h2": "quickNavTitle", "#quick-nav h2 + p": "quickNavIntro", "#quick-nav article:nth-child(1) h3": "quickNavFishTitle", "#quick-nav article:nth-child(1) .brand-button": "quickNavFishCta", "#quick-nav article:nth-child(2) h3": "quickNavShrimpTitle", "#quick-nav article:nth-child(2) .brand-button": "quickNavShrimpCta", "#quick-nav article:nth-child(3) h3": "quickNavSystemsTitle", "#quick-nav article:nth-child(3) .brand-button": "quickNavSystemsCta" }
+            ? { ".hero-panel": "heroImage", ".hero-reference-mission": "heroMission", ".hero-reference-copy": "heroIntroduction", "#quick-nav h2": "quickNavTitle", "#quick-nav h2 + p": "quickNavIntro", "#quick-nav article:nth-child(1) .aspect-square": "quickNavFishImage", "#quick-nav article:nth-child(1) h3": "quickNavFishTitle", "#quick-nav article:nth-child(1) .brand-button": "quickNavFishCta", "#quick-nav article:nth-child(2) .aspect-square": "quickNavShrimpImage", "#quick-nav article:nth-child(2) h3": "quickNavShrimpTitle", "#quick-nav article:nth-child(2) .brand-button": "quickNavShrimpCta", "#quick-nav article:nth-child(3) .aspect-square": "quickNavSystemsImage", "#quick-nav article:nth-child(3) h3": "quickNavSystemsTitle", "#quick-nav article:nth-child(3) .brand-button": "quickNavSystemsCta" }
             : kind === "fish" || kind === "shrimp" || kind === "rd"
-                ? { "main > header h1": "title", "main > header .eyebrow": "eyebrow", "main > header h1 + p": "intro" }
+                ? { "main > header > div.absolute": "heroImage", "main > header h1": "title", "main > header .eyebrow": "eyebrow", "main > header h1 + p": "intro" }
             : kind === "concepts"
-                ? { "#products h1": "title", "#products h1 + p": "lead", "#products article:nth-child(1) h3": "fishTitle", "#products article:nth-child(1) h3 + p": "fishDescription", "#products article:nth-child(1) .brand-button": "fishCta", "#products article:nth-child(2) h3": "shrimpTitle", "#products article:nth-child(2) h3 + p": "shrimpDescription", "#products article:nth-child(2) .brand-button": "shrimpCta" }
-            : kind === "news-copy"
-                ? { "#events-news h2": "title", "#events-news h2 + p": "intro", "#events-news > div > p": "empty" }
-                : { "#events-news article h3": "title", "#events-news article h4 a": "title", "#events-news article h3 + p": "excerpt", "#events-news article h4 + p": "excerpt" };
+                ? { "#products h1": "title", "#products h1 + p": "lead", "#products article:nth-child(1) a > div:first-child": "fishImage", "#products article:nth-child(1) h3": "fishTitle", "#products article:nth-child(1) h3 + p": "fishDescription", "#products article:nth-child(1) .brand-button": "fishCta", "#products article:nth-child(2) a > div:first-child": "shrimpImage", "#products article:nth-child(2) h3": "shrimpTitle", "#products article:nth-child(2) h3 + p": "shrimpDescription", "#products article:nth-child(2) .brand-button": "shrimpCta" }
+            : { "main > article img": "image", "main > article h1": "title", "main > article > p.mt-8": "excerpt" };
         const elements: HTMLElement[] = [];
         if (kind === "fish" || kind === "shrimp" || kind === "rd") {
             document.querySelectorAll<HTMLElement>("[data-preview-field]").forEach(element => {
@@ -113,15 +113,14 @@ export function EditorPreview({ kind, news, hseBlock }: { kind: "events-news" | 
             elements.forEach((element) => { element.removeAttribute("role"); element.removeAttribute("tabindex"); element.removeAttribute("aria-label"); element.removeAttribute("title"); delete element.dataset.visualField; });
         };
     }, [kind, data]);
-    const editStyle = <><style>{`[aria-labelledby="cookie-banner-title"] { display: none; } [data-visual-field] { cursor: text; outline: 2px solid transparent; outline-offset: 5px; border-radius: 2px; transition: outline-color 120ms, background-color 120ms; } [data-visual-field]:hover { outline-color: #178ea5; background-color: rgba(109,198,224,.12); } [data-visual-field]:focus { outline-color: #007c93; background-color: rgba(109,198,224,.15); } .ap-preview-selection { position: fixed; z-index: 100; left: 16px; bottom: 16px; display: flex; align-items: center; gap: 8px; max-width: calc(100% - 32px); padding: 9px 12px; border: 1px solid #455064; border-radius: 6px; background: #1d224a; color: white; font: 500 13px/1.3 Avenir, Calibri, sans-serif; box-shadow: 0 3px 14px #0003; pointer-events: none; } @media (prefers-reduced-motion: reduce) { [data-visual-field] { transition: none; } }`}</style>{selectedField && <div className="ap-preview-selection" role="status"><PencilLine size={15} aria-hidden="true" />{fieldLabels[selectedField] ?? "Section text"}</div>}</>;
-    if (kind === "homepage") return <main>{editStyle}<Navbar /><Hero mission={typeof data.heroMission === "string" ? data.heroMission : undefined} introduction={typeof data.heroIntroduction === "string" ? data.heroIntroduction : undefined} /><MapSection id="markets-snapshot" overrides={data as MarketOverrides} /><QuickNavBlocks overrides={data as QuickNavOverrides} /><News today={new Date().toISOString().slice(0, 10)} data={news ?? { items: [] }} /><Footer /></main>;
+    const editStyle = <><style>{`[aria-labelledby="cookie-banner-title"] { display: none; } [data-visual-field] { cursor: text; outline: 2px solid transparent; outline-offset: 5px; border-radius: 2px; transition: outline-color 120ms, background-color 120ms; } [data-visual-field$=Image], [data-visual-field=image] { cursor: pointer; } [data-visual-field]:hover { outline-color: #178ea5; background-color: rgba(109,198,224,.12); } [data-visual-field]:focus { outline-color: #007c93; background-color: rgba(109,198,224,.15); } .ap-preview-selection { position: fixed; z-index: 100; left: 16px; bottom: 16px; display: flex; align-items: center; gap: 8px; max-width: calc(100% - 32px); padding: 9px 12px; border: 1px solid #455064; border-radius: 6px; background: #1d224a; color: white; font: 500 13px/1.3 Avenir, Calibri, sans-serif; box-shadow: 0 3px 14px #0003; pointer-events: none; } @media (prefers-reduced-motion: reduce) { [data-visual-field] { transition: none; } }`}</style>{selectedField && <div className="ap-preview-selection" role="status"><PencilLine size={15} aria-hidden="true" />{fieldLabels[selectedField] ?? "Section text"}</div>}</>;
+    if (kind === "homepage") return <main>{editStyle}<Navbar /><Hero mission={typeof data.heroMission === "string" ? data.heroMission : undefined} introduction={typeof data.heroIntroduction === "string" ? data.heroIntroduction : undefined} image={typeof data.heroImage === "object" ? data.heroImage as { url?: string | null; alt?: string | null } : undefined} /><MapSection id="markets-snapshot" overrides={data as MarketOverrides} /><QuickNavBlocks overrides={data as QuickNavOverrides} /><News today={new Date().toISOString().slice(0, 10)} data={news ?? { items: [] }} /><Footer /></main>;
 
-    if (kind === "news-copy") return <main>{editStyle}<Navbar /><div className="pt-24"><News today={new Date().toISOString().slice(0, 10)} data={{ items: [], title: typeof data.title === "string" ? data.title : undefined, intro: typeof data.intro === "string" ? data.intro : undefined, empty: typeof data.empty === "string" ? data.empty : undefined }} onAbout /></div><Footer /></main>;
 
     if (kind === "concepts") {
         const source = conceptsHub[locale];
         const value = (name: string, fallback: string) => typeof data[name] === "string" && data[name].trim() ? data[name] as string : fallback;
-        const content = { ...source, title: value("title", source.title), subtitle: value("lead", source.subtitle), cards: source.cards.map((card, index) => ({ ...card, title: value(index ? "shrimpTitle" : "fishTitle", card.title), description: value(index ? "shrimpDescription" : "fishDescription", card.description), cta: value(index ? "shrimpCta" : "fishCta", card.cta) })) };
+        const content = { ...source, title: value("title", source.title), subtitle: value("lead", source.subtitle), cards: source.cards.map((card, index) => { const image = data[index ? "shrimpImage" : "fishImage"]; const media = typeof image === "object" && image ? image as Record<string, unknown> : {}; return { ...card, image: typeof media.url === "string" && media.url ? media.url : card.image, alt: typeof media.alt === "string" && media.alt ? media.alt : card.alt, title: value(index ? "shrimpTitle" : "fishTitle", card.title), description: value(index ? "shrimpDescription" : "fishDescription", card.description), cta: value(index ? "shrimpCta" : "fishCta", card.cta) }; }) };
         return <main>{editStyle}<Navbar /><ProductSectionV2 asPage content={content} /><Footer /></main>;
     }
 
@@ -129,8 +128,11 @@ export function EditorPreview({ kind, news, hseBlock }: { kind: "events-news" | 
         const source: ArchitecturePage = getArchitecturePages(locale)[kind];
         const value = (input: unknown, fallback: string) => typeof input === "string" && input.trim() ? input : fallback;
         const rows = Array.isArray(data.sections) ? data.sections as Record<string, unknown>[] : [];
-        const page = { ...source, eyebrow: value(data.eyebrow, source.eyebrow), title: value(data.title, source.title), intro: value(data.intro, source.intro), sections: source.sections.map(section => {
+        const media = typeof data.heroImage === "object" && data.heroImage ? data.heroImage as Record<string, unknown> : {};
+        const page = { ...source, image: value(media.url, source.image), imageAlt: value(media.alt, source.imageAlt), eyebrow: value(data.eyebrow, source.eyebrow), title: value(data.title, source.title), intro: value(data.intro, source.intro), sections: source.sections.map(section => {
             const row = rows.find(item => item.sectionId === section.id);
+            const video = data.treatmentVideo as { url?: string } | null;
+            if (section.id === "bath-treatments" && section.video && video?.url) section = { ...section, video: { ...section.video, src: video.url } };
             if (!row) return section;
             const points = Array.isArray(row.points) ? row.points.map(item => typeof item?.text === "string" ? item.text : "").filter(text => text.trim()) : [];
             const offers = Array.isArray(row.offers) && row.offers.length ? row.offers.map(offer => ({ title: String(offer.title ?? ""), lead: typeof offer.lead === "string" ? offer.lead : undefined, fields: Array.isArray(offer.fields) ? offer.fields.map((field: { label?: string; value?: string }) => ({ label: String(field.label ?? ""), value: String(field.value ?? "") })).filter((field: { label: string; value: string }) => field.label && field.value) : [] })) : section.offers;
@@ -147,5 +149,5 @@ export function EditorPreview({ kind, news, hseBlock }: { kind: "events-news" | 
     const media = typeof data.image === "object" && data.image ? data.image as Record<string, unknown> : undefined;
     const date = typeof data.startsAt === "string" && !Number.isNaN(Date.parse(data.startsAt)) ? data.startsAt : new Date().toISOString();
     const item: NewsItem = { id: String(data.id ?? "preview"), title: typeof data.title === "string" ? data.title : "", excerpt: typeof data.excerpt === "string" ? data.excerpt : "", type: typeof data.type === "string" ? data.type : "event", startsAt: date, endsAt: typeof data.endsAt === "string" ? data.endsAt : undefined, location: typeof data.location === "string" ? data.location : undefined, organizerUrl: typeof data.organizerUrl === "string" ? data.organizerUrl : undefined, image: typeof media?.url === "string" ? media.url : undefined, imageAlt: typeof media?.alt === "string" ? media.alt : undefined };
-    return <main>{editStyle}<Navbar /><div className="pt-24"><News today={new Date().toISOString().slice(0, 10)} data={{ items: [item] }} onAbout /></div><Footer /></main>;
+    return <>{editStyle}<NewsStory item={item} share={"https://www.linkedin.com/sharing/share-offsite/?url=" + encodeURIComponent((typeof window !== "undefined" ? location.origin : "") + "/events-news/" + item.id)} /></>;
 }

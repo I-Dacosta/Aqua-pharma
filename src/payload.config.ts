@@ -5,6 +5,8 @@ import { vercelBlobStorage } from "@payloadcms/storage-vercel-blob";
 import { en } from "@payloadcms/translations/languages/en";
 import sharp from "sharp";
 import path from "node:path";
+import { secondaryPages, bridgeField } from "./payload/site-pages";
+import { actionLabels } from "./payload/action-labels";
 import { pageGlobals } from "./payload/page-globals";
 import { previewURL } from "./payload/preview-url";
 
@@ -33,7 +35,7 @@ export default buildConfig({
         meta: { titleSuffix: " · Aqua Pharma admin", icons: [{ rel: "icon", url: "/favicon.ico" }] },
         components: {
             graphics: { Logo: "/payload/admin/Logo#Logo", Icon: "/payload/admin/Icon#Icon" },
-            beforeDashboard: ["/payload/admin/Dashboard#Dashboard"],
+            views: { dashboard: { Component: "/payload/admin/Dashboard#Dashboard" } },
         },
     },
     localization: {
@@ -42,6 +44,10 @@ export default buildConfig({
         fallback: true,
     },
     collections: [
+        { slug: "design-notes", admin: { group: "Editorial", useAsTitle: "target", defaultColumns: ["page", "target", "note", "status", "createdAt"] }, access: { read: authenticated, create: authenticated, update: authenticated, delete: authenticated }, fields: [
+            { name: "page", type: "text", required: true, maxLength: 160 }, { name: "target", type: "text", required: true, maxLength: 200 }, { name: "locale", type: "text", required: true, maxLength: 12 }, { name: "note", type: "textarea", required: true, maxLength: 4000 }, { name: "status", type: "select", options: ["open", "resolved"], defaultValue: "open", required: true },
+        ] },
+        { slug: "videos", admin: { group: groups.library, useAsTitle: "filename" }, access: { read: () => true, create: authenticated, update: authenticated, delete: authenticated }, upload: { staticDir: "media/videos", mimeTypes: ["video/mp4", "video/webm"] }, fields: [] },
         {
             slug: "events-news",
             labels: { singular: t("Event or news", "Arrangement eller nyhet"), plural: t("Events & News", "Arrangementer og nyheter") },
@@ -55,7 +61,7 @@ export default buildConfig({
                     "Vises på forsiden (neste arrangement og de tre siste sakene) og på Om oss → Arrangementer og nyheter. Kommende arrangementer fremheves automatisk og flyttes til arkivet når datoen er passert.",
                 ),
                 preview: () => "/about#events-news",
-                livePreview: { url: previewURL("events-news"), openByDefault: true },
+                livePreview: { url: previewURL("events-news"), openByDefault: false },
             },
             defaultSort: "-startsAt",
             versions: { drafts: true },
@@ -129,10 +135,11 @@ export default buildConfig({
         {
             slug: "homepage-copy",
             label: t("Home", "Forside"),
-            admin: { group: groups.pages, preview: () => "/", livePreview: { url: previewURL("homepage"), openByDefault: true }, description: t("Text in the hero on the home page.", "Tekst øverst på forsiden.") },
+            admin: { group: groups.pages, preview: () => "/", livePreview: { url: previewURL("homepage"), openByDefault: false }, description: t("Homepage content and media.", "Tekst øverst på forsiden.") },
             access: { read: () => true, update: authenticated },
             fields: [
                 visualPreviewBridge,
+                { name: "heroImage", label: "Hero image", type: "upload", relationTo: "media", admin: { description: "Used on the home page in all languages. Leave empty to use the default image." } },
                 { name: "heroMission", label: t("Mission line", "Misjonslinje"), type: "textarea", localized: true, admin: { rows: 2, description: t("Leave empty to keep the current website text.", "La stå tomt for å beholde teksten som står på nettstedet nå.") } },
                 { name: "heroIntroduction", label: t("Intro text", "Introduksjon"), type: "textarea", localized: true, admin: { rows: 3, description: t("Leave empty to keep the current website text.", "La stå tomt for å beholde teksten som står på nettstedet nå.") } },
                 { name: "marketTitle", label: "Markets heading", type: "text", localized: true },
@@ -147,19 +154,24 @@ export default buildConfig({
                 { name: "marketSummary", label: "Markets summary", type: "textarea", localized: true },
                 { name: "quickNavTitle", label: "Section heading", type: "text", localized: true },
                 { name: "quickNavIntro", label: "Section introduction", type: "textarea", localized: true },
+                { name: "quickNavFishImage", label: "Fish image", type: "upload", relationTo: "media" },
                 { name: "quickNavFishTitle", label: "Fish heading", type: "text", localized: true },
                 { name: "quickNavFishCta", label: "Fish button", type: "text", localized: true },
+                { name: "quickNavShrimpImage", label: "Shrimp image", type: "upload", relationTo: "media" },
                 { name: "quickNavShrimpTitle", label: "Shrimp heading", type: "text", localized: true },
                 { name: "quickNavShrimpCta", label: "Shrimp button", type: "text", localized: true },
+                { name: "quickNavSystemsImage", label: "Systems image", type: "upload", relationTo: "media" },
                 { name: "quickNavSystemsTitle", label: "Systems heading", type: "text", localized: true },
                 { name: "quickNavSystemsCta", label: "Systems button", type: "text", localized: true },
             ],
         },
         ...pageGlobals,
+        ...secondaryPages.map(page => ({ slug: page.slug, label: page.title, access: { read: () => true, update: authenticated }, admin: { group: groups.pages, preview: () => page.path, livePreview: { url: previewURL(page.slug) } }, fields: [bridgeField, { name: "heading", label: "Page heading", type: "text" as const, localized: true }] })),
+        { slug: "interface-copy", label: "Shared button labels", admin: { group: groups.pages }, access: { read: () => true, update: authenticated }, fields: Object.entries(actionLabels).map(([name,label]) => ({ name, label, type: "text", localized: true })) },
         {
             slug: "events-news-copy",
             label: t("Events & News headings", "Overskrifter for nyheter"),
-            admin: { group: groups.news, preview: () => "/about#events-news", livePreview: { url: previewURL("news-copy"), openByDefault: true }, description: t("Heading, intro and empty message of the Events & News block.", "Overskrift, intro og tom-melding for nyhetsblokken.") },
+            admin: { group: groups.news, preview: () => "/about#events-news", livePreview: { url: previewURL("news-copy"), openByDefault: false }, description: t("Heading, intro and empty message of the Events & News block.", "Overskrift, intro og tom-melding for nyhetsblokken.") },
             access: { read: () => true, update: authenticated },
             fields: [
                 visualPreviewBridge,
@@ -172,6 +184,6 @@ export default buildConfig({
     // On Vercel the file system is temporary, so images and PDFs go to Vercel Blob.
     // clientUploads sends files straight from the browser to Blob, which avoids
     // Vercel's 4.5 MB request limit for large PDFs. Locally (no token) files stay in /media.
-    plugins: [vercelBlobStorage({ enabled: Boolean(process.env.BLOB_READ_WRITE_TOKEN), collections: { media: true, documents: true }, clientUploads: true, token: process.env.BLOB_READ_WRITE_TOKEN || "" })],
+    plugins: [vercelBlobStorage({ enabled: Boolean(process.env.BLOB_READ_WRITE_TOKEN), collections: { media: true, documents: true, videos: true }, clientUploads: true, token: process.env.BLOB_READ_WRITE_TOKEN || "" })],
     typescript: { outputFile: path.resolve(process.cwd(), "src/payload-types.ts") },
 });

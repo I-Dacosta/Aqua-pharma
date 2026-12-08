@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionLabel } from "@/components/core/ActionLabels";
 import { X } from "lucide-react";
 import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
@@ -156,10 +157,10 @@ export function CookieSettingsPanel({ onSaved, onClose }: { onSaved?: () => void
                 ))}
             </ul>
             <div className="mt-6 flex flex-wrap gap-3">
-                <button className="brand-button" onClick={() => save(choices)} type="button">{text.save}</button>
-                <button className={buttonOutline} onClick={() => save({ analytics: true, marketing: true })} type="button">{text.acceptAll}</button>
-                <button className={buttonOutline} onClick={() => save({ analytics: false, marketing: false })} type="button">{text.necessaryOnly}</button>
-                {onClose ? <button className={buttonOutline} onClick={onClose} type="button">{text.close}</button> : null}
+                <button className="brand-button" onClick={() => save(choices)} type="button"><ActionLabel name="saveCookies">{text.save}</ActionLabel></button>
+                <button className={buttonOutline} onClick={() => save({ analytics: true, marketing: true })} type="button"><ActionLabel name="acceptCookies">{text.acceptAll}</ActionLabel></button>
+                <button className={buttonOutline} onClick={() => save({ analytics: false, marketing: false })} type="button"><ActionLabel name="necessaryCookies">{text.necessaryOnly}</ActionLabel></button>
+                {onClose ? <button className={buttonOutline} onClick={onClose} type="button"><ActionLabel name="close">{text.close}</ActionLabel></button> : null}
             </div>
             <Link className="mt-5 inline-block text-sm text-white/70 underline underline-offset-4 hover:text-white" href="/privacy">{text.privacyLink}</Link>
         </div>
@@ -222,9 +223,9 @@ export function CookieConsentProvider({ children }: { children: ReactNode }) {
                     <h2 id="cookie-banner-title" className="font-heading text-[1.25rem] font-light leading-tight md:text-[1.5rem]">{text.bannerTitle}</h2>
                     <p className="mt-2 max-w-[44rem] text-[0.9rem] font-light leading-6 text-white/80 md:mt-3 md:text-[0.95rem] md:leading-7">{text.bannerBody}</p>
                     <div className="mt-4 flex flex-wrap gap-2 md:mt-5 md:gap-3">
-                        <button className={buttonOutline} onClick={() => choose({ analytics: false, marketing: false })} type="button">{text.necessaryOnly}</button>
-                        <button className={buttonOutline} onClick={() => choose({ analytics: true, marketing: true })} type="button">{text.acceptAll}</button>
-                        <button className={buttonOutline} onClick={openSettings} type="button">{text.customise}</button>
+                        <button className={buttonOutline} onClick={() => choose({ analytics: false, marketing: false })} type="button"><ActionLabel name="necessaryCookies">{text.necessaryOnly}</ActionLabel></button>
+                        <button className={buttonOutline} onClick={() => choose({ analytics: true, marketing: true })} type="button"><ActionLabel name="acceptCookies">{text.acceptAll}</ActionLabel></button>
+                        <button className={buttonOutline} onClick={openSettings} type="button"><ActionLabel name="customiseCookies">{text.customise}</ActionLabel></button>
                     </div>
                 </section>
             ) : null}

@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionLabel } from "@/components/core/ActionLabels";
 import { useEffect, useRef } from "react";
 import Image from "next/image";
 import gsap from "gsap";
@@ -109,7 +110,7 @@ export function ProductIntroSection({ product }: ProductIntroSectionProps) {
                 className="brand-button mt-8"
                 motionClassName="!translate-x-0"
               >
-                {content.productsUi.continueChapter}
+                <ActionLabel name="chapter">{content.productsUi.continueChapter}</ActionLabel>
               </AnimatedArrowLink>
             </div>
           </ScrollReveal>

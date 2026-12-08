@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionLabel } from "@/components/core/ActionLabels";
 import { useState } from "react";
 
 export type SelectorCopy = {
@@ -32,13 +33,13 @@ export function DosingSelector({ copy, units, unitLabel }: { copy: SelectorCopy;
                 <fieldset>
                     <legend className="text-sm font-semibold text-(--brand-blue)">{copy.siteQuestion}</legend>
                     <div className="mt-3 flex flex-col gap-2">
-                        {(["cage", "wellboat"] as const).map((option) => <button key={option} aria-pressed={site === option} className={optionClass(site === option)} onClick={() => setSite(option)} type="button">{copy.sites[option]}</button>)}
+                        {(["cage", "wellboat"] as const).map((option) => <button key={option} aria-pressed={site === option} className={optionClass(site === option)} onClick={() => setSite(option)} type="button"><ActionLabel name={option}>{copy.sites[option]}</ActionLabel></button>)}
                     </div>
                 </fieldset>
                 <fieldset disabled={site === "wellboat"} className={site === "wellboat" ? "opacity-45" : ""}>
                     <legend className="text-sm font-semibold text-(--brand-blue)">{copy.flowQuestion}</legend>
                     <div className="mt-3 flex flex-col gap-2">
-                        {(["standard", "high"] as const).map((option) => <button key={option} aria-pressed={flow === option} className={optionClass(flow === option && site !== "wellboat")} onClick={() => setFlow(option)} type="button">{copy.flows[option]}</button>)}
+                        {(["standard", "high"] as const).map((option) => <button key={option} aria-pressed={flow === option} className={optionClass(flow === option && site !== "wellboat")} onClick={() => setFlow(option)} type="button"><ActionLabel name={option}>{copy.flows[option]}</ActionLabel></button>)}
                     </div>
                 </fieldset>
                 <div aria-live="polite" className="self-start rounded-[8px] bg-(--brand-blue-soft) p-6 lg:p-8">

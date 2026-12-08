@@ -1,3 +1,5 @@
+import { ActionLabel } from "@/components/core/ActionLabels";
+import { pageLocale, pageHeading, type PageLanguage } from "@/lib/secondary-page";
 import Image from "next/image";
 import type { Metadata } from "next";
 import { Navbar } from "@/components/core/Navbar";
@@ -13,13 +15,16 @@ export async function generateMetadata(): Promise<Metadata> {
   return { ...getEditorialPagesContent(locale).media.metadata, robots: { index: false, follow: false } };
 }
 
-export default async function MediaPage() {
-  const locale = await getRequestLocale();
+export default async function MediaPage(props: PageLanguage) {
+  const locale = await pageLocale(props);
   const page = getEditorialPagesContent(locale).media;
 
+  const heading = await pageHeading("/about/media", locale, page.hero.title);
+
   return (
-    <div className="min-h-[90vh] bg-(--brand-paper)">
+    <>
       <Navbar />
+      <main className="min-h-[90vh] bg-(--brand-paper)">
 
       {/* ── Hero ── */}
       <section className="relative flex min-h-[60vh] w-full flex-col justify-end overflow-hidden bg-(--brand-blue)">
@@ -42,9 +47,7 @@ export default async function MediaPage() {
           <p className="mb-6 text-[0.65rem] font-medium uppercase tracking-[0.35em] text-white/60">
             {page.hero.kicker}
           </p>
-          <h1 className="font-heading text-[clamp(3.5rem,8vw,8rem)] font-light leading-[0.9] tracking-tight text-white mb-6">
-            {page.hero.title}
-          </h1>
+          <h1 className="font-heading text-[clamp(3.5rem,8vw,8rem)] font-light leading-[0.9] tracking-tight text-white mb-6">{heading}</h1>
           <p className="mt-8 max-w-xl text-[1.15rem] font-light leading-[1.8] text-white/70">
             {page.hero.description}
           </p>
@@ -105,7 +108,7 @@ export default async function MediaPage() {
                     className="text-[0.72rem] font-medium uppercase tracking-[0.15em] text-(--brand-glaucous) transition-colors hover:text-(--brand-blue)"
                     aria-label={`Read story: ${release.title}`}
                   >
-                    {page.readLabel}
+                    <ActionLabel name="release">{page.readLabel}</ActionLabel>
                   </a>
                 </div>
                 </article>
@@ -184,7 +187,8 @@ export default async function MediaPage() {
       </section>
 
       <ContactSection />
+      </main>
       <Footer />
-    </div>
+    </>
   );
 }

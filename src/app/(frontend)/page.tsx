@@ -20,7 +20,7 @@ export default async function Home() {
 	return (
 		<main className="min-h-screen bg-(--brand-paper) text-(--brand-dark)">
 			<Navbar />
-			<Hero mission={homepage.heroMission} introduction={homepage.heroIntroduction} />
+			<Hero mission={homepage.heroMission} introduction={homepage.heroIntroduction} image={homepage.heroImage} />
 			<MapSection id="markets-snapshot" overrides={homepage} />
 			<QuickNavBlocks overrides={homepage} />
 			<News today={today} data={news} />

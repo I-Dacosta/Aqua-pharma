@@ -1,3 +1,5 @@
+import { ActionLabel } from "@/components/core/ActionLabels";
+import { pageLocale, pageHeading, type PageLanguage } from "@/lib/secondary-page";
 import Image from "next/image";
 import type { Metadata } from "next";
 import { Navbar } from "@/components/core/Navbar";
@@ -126,13 +128,16 @@ const teamSections: TeamSection[] = [
   },
 ];
 
-export default async function TeamPage() {
-  const locale = await getRequestLocale();
+export default async function TeamPage(props: PageLanguage) {
+  const locale = await pageLocale(props);
   const page = getEditorialPagesContent(locale).team;
 
+  const heading = await pageHeading("/about/team", locale, page.hero.title);
+
   return (
-    <div className="min-h-screen bg-(--brand-paper)">
+    <>
       <Navbar />
+      <main className="min-h-screen bg-(--brand-paper)">
 
       {/* ── Hero ── */}
       <section className="relative flex min-h-[62vh] w-full flex-col justify-end overflow-hidden bg-(--brand-blue)">
@@ -156,9 +161,7 @@ export default async function TeamPage() {
           <p className="mb-6 text-[0.72rem] font-medium uppercase tracking-[0.28em] text-white/60">
             {page.hero.kicker}
           </p>
-          <h1 className="font-heading text-[clamp(2.6rem,5.5vw,5rem)] font-light leading-[1.05] tracking-wide text-white">
-            {page.hero.title.split("\n")[0]}<br />{page.hero.title.split("\n")[1]}
-          </h1>
+          <h1 className="font-heading text-[clamp(2.6rem,5.5vw,5rem)] font-light leading-[1.05] tracking-wide text-white">{heading}</h1>
           <p className="mt-8 max-w-xl text-[1.05rem] font-light leading-[1.8] text-white/70">
             {page.hero.description}
           </p>
@@ -267,13 +270,14 @@ export default async function TeamPage() {
             href="#contact"
             className="brand-button brand-button--on-dark shrink-0"
           >
-            {page.cta.button}
+            <ActionLabel name="teamContact">{page.cta.button}</ActionLabel>
           </a>
         </ScrollReveal>
       </section>
 
       <ContactSection />
+      </main>
       <Footer />
-    </div>
+    </>
   );
 }

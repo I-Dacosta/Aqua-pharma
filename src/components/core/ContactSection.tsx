@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionLabel } from "@/components/core/ActionLabels";
 import { AnimatedArrowButton } from "../ui/AnimatedArrowCta";
 import { SectionDivider } from "../ui/SectionDivider";
 import { useSiteLocale } from "@/components/core/SiteLocaleProvider";
@@ -77,7 +78,7 @@ export function ContactSection({ title, description, showEmptyDescription = fals
                             className="brand-button mt-12 w-full"
                             motionClassName="!translate-x-0"
                         >
-                            {content.contact.form.submit}
+                            <ActionLabel name="submit">{content.contact.form.submit}</ActionLabel>
                         </AnimatedArrowButton>
                     </form>
                 </div>

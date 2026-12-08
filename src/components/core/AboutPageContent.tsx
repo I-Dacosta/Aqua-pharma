@@ -1,3 +1,4 @@
+import { ActionLabel } from "@/components/core/ActionLabels";
 import type { Locale } from "@/i18n/config";
 import Image from "next/image";
 import Link from "next/link";
@@ -13,6 +14,9 @@ import { getNewsContent } from "@/lib/events-content";
 export async function AboutPageContent({ locale, sourceOnly = false }: { locale: Locale; sourceOnly?: boolean }) {
     const content = getEditorialPagesContent(locale);
     const doc = sourceOnly ? {} : await getPageGlobal("about-page", locale);
+    const media = (value: unknown) => typeof value === "object" && value ? value as { url?: string; alt?: string } : {};
+    const heroImage = media(doc.heroImage);
+    const teamImage = media(doc.teamImage);
     // Source copy overlaid with the Payload "about-page" global (empty fields keep the source text).
     const page = {
         ...content.about,
@@ -38,8 +42,9 @@ export async function AboutPageContent({ locale, sourceOnly = false }: { locale:
             <section id="about-hero" className="relative flex min-h-[90vh] w-full flex-col justify-end overflow-hidden bg-(--brand-blue)">
                 <div className="absolute inset-0">
                     <Image
-                        src="/images/wp/about/about-hero.jpg"
-                        alt={page.hero.imageAlt}
+                        src={heroImage.url || "/images/wp/about/about-hero.jpg"}
+                        alt={heroImage.alt || page.hero.imageAlt}
+                        unoptimized={Boolean(heroImage.url)}
                         fill
                         priority
                         sizes="100vw"
@@ -95,15 +100,15 @@ export async function AboutPageContent({ locale, sourceOnly = false }: { locale:
             <section id="team" className="bg-(--brand-paper) px-6 py-24 md:px-12 md:py-32 lg:px-20">
                 <ScrollReveal className="mx-auto grid max-w-[100rem] gap-12 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-28" duration={0.9} start="top 85%" yOffset={26}>
                     <div className="relative aspect-[16/10] overflow-hidden rounded-[8px] bg-(--brand-blue-soft)">
-                        <Image src="/images/wp/about/about-team.jpg" alt={team.hero.imageAlt} fill sizes="(max-width: 1023px) 100vw, 50vw" className="object-cover" />
+                        <Image src={teamImage.url || "/images/wp/about/about-team.jpg"} alt={teamImage.alt || team.hero.imageAlt} fill unoptimized={Boolean(teamImage.url)} sizes="(max-width: 1023px) 100vw, 50vw" className="object-cover" />
                     </div>
                     <div>
                         <p className="text-[0.75rem] font-medium uppercase tracking-[0.14em] text-(--brand-glaucous)">{team.intro.kicker}</p>
                         <h2 className="mt-6 max-w-[16ch] font-heading text-[clamp(2.25rem,4vw,4.25rem)] font-light leading-[1.05] text-(--brand-blue)">{team.intro.title}</h2>
                         {team.intro.body ? <p className="type-body mt-6 max-w-[38rem] font-light text-(--brand-dark)/80">{team.intro.body}</p> : null}
                         <div className="mt-8 flex flex-wrap gap-3">
-                            <Link href="/about/team" className="brand-button">{page.explore.teamCta}</Link>
-                            <Link href="/contact#local-experts" className="brand-button-outline">{page.explore.localExpertsCta}</Link>
+                            <Link href="/about/team" className="brand-button"><ActionLabel name="team">{page.explore.teamCta}</ActionLabel></Link>
+                            <Link href="/contact#local-experts" className="brand-button-outline"><ActionLabel name="localExpert">{page.explore.localExpertsCta}</ActionLabel></Link>
                         </div>
                     </div>
                 </ScrollReveal>

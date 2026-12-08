@@ -135,11 +135,11 @@ export function MapSection({ id = "map-section", titleMode = "snapshot", overrid
                     <div className="map-species-legend mt-5 flex gap-5 text-[0.82rem] font-medium uppercase text-(--brand-blue)/70 [&_.map-species-icon]:h-[1.32rem] [&_.map-species-icon]:w-[1.47rem]"><span className="inline-flex items-center gap-2"><span aria-hidden="true" className="map-species-icon map-species-icon--fish" /><span data-market-field="marketFish">{snapshot.fish}</span></span><span className="inline-flex items-center gap-2"><span aria-hidden="true" className="map-species-icon map-species-icon--shrimp" /><span data-market-field="marketShrimp">{snapshot.shrimp}</span></span></div>
                 </div>
 
-                <div className="map-section map-section__map-shell relative -mx-6 overflow-hidden bg-white sm:mx-0">
-                    <div className="relative aspect-[1.2/1] min-h-[14rem] overflow-hidden sm:aspect-[1.4/1]">
+                <div className="flex justify-center">
+                    <div className="map-section map-section__map-shell relative aspect-[1401/691] w-[min(110%,79.2rem,calc(100vw_-_1rem))] shrink-0 overflow-hidden bg-white">
                         <div
                             ref={mapContainerRef}
-                            className={`absolute inset-y-0 left-1/2 w-[90.8%] -translate-x-1/2 bg-white transition-opacity duration-500 sm:left-0 sm:w-full sm:translate-x-0 ${isMapReady ? 'opacity-100' : 'opacity-0'}`}
+                            className={`absolute inset-0 bg-white transition-opacity duration-500 ${isMapReady ? 'opacity-100' : 'opacity-0'}`}
                         />
 
                         {mapError ? (

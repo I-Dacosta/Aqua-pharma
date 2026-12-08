@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionLabel } from "@/components/core/ActionLabels";
 import Image from "next/image";
 import { useRef } from "react";
 import gsap from "gsap";
@@ -10,7 +11,7 @@ import { useSiteLocale } from "@/components/core/SiteLocaleProvider";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export function Hero({ mission, introduction }: { mission?: string; introduction?: string }) {
+export function Hero({ mission, introduction, image }: { mission?: string; introduction?: string; image?: { url?: string | null; alt?: string | null } | null }) {
     const { content } = useSiteLocale();
     const containerRef = useRef<HTMLElement>(null);
 
@@ -79,8 +80,9 @@ export function Hero({ mission, introduction }: { mission?: string; introduction
         >
             <div className="hero-panel premium-ink-surface absolute inset-0 overflow-hidden">
                 <Image
-                    src="/images/generated/home-hero-premium.png"
-                    alt={content.home.hero.backdropAlt}
+                    src={image?.url || "/images/generated/home-hero-premium.png"}
+                    alt={image?.alt || content.home.hero.backdropAlt}
+                    unoptimized={Boolean(image?.url)}
                     fill
                     priority
                     sizes="100vw"
@@ -110,13 +112,13 @@ export function Hero({ mission, introduction }: { mission?: string; introduction
                                 href="/contact"
                                 className="hero-pill hero-pill-solid"
                             >
-                                {content.home.hero.contact}
+                                <ActionLabel name="contact">{content.home.hero.contact}</ActionLabel>
                             </a>
                             <a
                                 href="/contact#local-experts"
                                 className="hero-pill hero-pill-ghost"
                             >
-                                {content.home.hero.explore}
+                                <ActionLabel name="localExpert">{content.home.hero.explore}</ActionLabel>
                             </a>
                         </div>
                     </div>

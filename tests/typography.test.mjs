@@ -9,6 +9,8 @@ test("homepage and navigation use one brand font stack", async () => {
     try {
         const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
         await page.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
+        await page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "About Us", exact: true }).hover();
+        await page.locator("#nav-dropdown-panel a").first().waitFor();
         const fonts = await page.evaluate(() => {
             const family = (selector) => getComputedStyle(document.querySelector(selector)).fontFamily;
             return {
@@ -17,8 +19,8 @@ test("homepage and navigation use one brand font stack", async () => {
                 heroCopy: family(".hero-reference-copy"),
                 heroButton: family(".hero-pill"),
                 navigation: family('[aria-label="Primary navigation"]'),
-                tab: family('#what-we-do [role="tab"]'),
-                dropdown: family("nav .absolute.top-full"),
+                quickNav: family('#quick-nav a'),
+                dropdown: family("#nav-dropdown-panel a"),
             };
         });
 
@@ -27,7 +29,7 @@ test("homepage and navigation use one brand font stack", async () => {
             assert.equal(family, fonts.body, `${surface} has a different font stack`);
         }
 
-        await page.getByRole("button", { name: "Menu" }).click();
+        await page.getByRole("button", { name: "Menu", exact: true }).click();
         const menuFont = await page.locator("#menu-offer-heading").evaluate((element) => getComputedStyle(element).fontFamily);
         assert.equal(menuFont, fonts.body);
     } finally {

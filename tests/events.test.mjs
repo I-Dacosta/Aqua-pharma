@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { getUpcomingEvents } from "../src/data/events.ts";
+import { groupNews } from "../src/data/events.ts";
 
-const event = (id, startsAt) => ({ id, startsAt });
+const event = (id, startsAt) => ({ id, startsAt, type: "event" });
+const today = "2026-10-06";
 
 test("selects the next three events by date", () => {
-    const today = new Date("2026-10-06T00:00:00Z");
     const items = [
         event("later", "2026-12-01"),
         event("past", "2026-10-05"),
@@ -14,12 +14,12 @@ test("selects the next three events by date", () => {
         event("fourth", "2027-01-01"),
     ];
 
-    assert.deepEqual(getUpcomingEvents(items, today).map((item) => item.id), ["first", "third", "later"]);
+    assert.deepEqual(groupNews(items, today).upcoming.slice(0, 3).map((item) => item.id), ["first", "third", "later"]);
     assert.deepEqual(items.map((item) => item.id)[0], "later");
 });
 
 test("returns an empty state when every event has passed", () => {
-    assert.deepEqual(getUpcomingEvents([event("past", "2026-01-01")], new Date("2026-10-06T00:00:00Z")), []);
+    assert.deepEqual(groupNews([event("past", "2026-01-01")], today).upcoming, []);
 });
 
 test("keeps an ongoing date-range event and ignores malformed dates", () => {
@@ -28,5 +28,14 @@ test("keeps an ongoing date-range event and ignores malformed dates", () => {
         event("invalid", "not-a-date"),
         event("future", "2026-10-10"),
     ];
-    assert.deepEqual(getUpcomingEvents(items, new Date("2026-10-06T00:00:00Z")).map((item) => item.id), ["ongoing", "future"]);
+    assert.deepEqual(groupNews(items, today).upcoming.map((item) => item.id), ["ongoing", "future"]);
+});
+
+test("published stories and past events form one newest-first archive", () => {
+    const ongoing = { ...event("ongoing", "2026-10-03T12:00:00Z"), endsAt: today + "T23:00:00Z" };
+    const news = { ...event("news", today), type: "rd" };
+    const past = event("past", "2026-10-02");
+    const { upcoming, archive } = groupNews([past, news, ongoing], today);
+    assert.deepEqual(upcoming, [ongoing]);
+    assert.deepEqual(archive, [news, past]);
 });

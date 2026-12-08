@@ -65,24 +65,25 @@ const preview = (path: string) => () => path;
 const conceptPage = (slug: string, label: Bilingual, path: string): GlobalConfig => ({
     slug,
     label,
-    admin: { group: pagesGroup, preview: preview(path), livePreview: { url: previewURL(slug.replace("-page", "")), openByDefault: true }, description: t(`Text on ${path}. Images, links and layout are managed in code.`, `Tekst på ${path}. Bilder, lenker og oppsett styres i koden.`) },
+    admin: { group: pagesGroup, preview: preview(path), livePreview: { url: previewURL(slug.replace("-page", "")), openByDefault: false }, description: t(`Page content and media for ${path}.`, `Tekst på ${path}. Bilder, lenker og oppsett styres i koden.`) },
     access,
     fields: [{ name: "visualPreviewBridge", type: "ui", admin: { components: { Field: "/payload/admin/VisualPreviewBridge#VisualPreviewBridge" } } }, { type: "tabs", tabs: [
         tab(t("Page header", "Toppen av siden"), [
+            { name: "heroImage", label: "Header image", type: "upload", relationTo: "media", admin: { description: "Shared across languages. Leave empty to use the default image." } },
             text("eyebrow", t("Small label above the title", "Liten etikett over tittelen")),
             text("title", t("Page title", "Sidetittel")),
             area("intro", t("Intro text", "Introduksjon"), undefined, 4),
         ]),
-        tab(t("Sections", "Seksjoner"), [sectionsField]),
+        tab(t("Sections", "Seksjoner"), [...(slug === "fish-page" ? [{ name: "treatmentVideo", label: "Tarpaulin treatment video", type: "upload" as const, relationTo: "videos" as const }] : []), sectionsField]),
     ] }],
 });
 
 export const pageGlobals: GlobalConfig[] = [
     {
         slug: "about-page", label: t("About Us", "Om oss"), access,
-        admin: { group: pagesGroup, preview: preview("/about"), livePreview: { url: previewURL("about"), openByDefault: true }, description: t("Text on /about.", "Tekst på /about.") },
+        admin: { group: pagesGroup, preview: preview("/about"), livePreview: { url: previewURL("about"), openByDefault: false }, description: t("Text on /about.", "Tekst på /about.") },
         fields: [{ name: "visualPreviewBridge", type: "ui", admin: { components: { Field: "/payload/admin/VisualPreviewBridge#VisualPreviewBridge" } } }, { type: "tabs", tabs: [
-            tab(t("Hero", "Toppen"), [text("heroKicker", t("Small label", "Liten etikett")), text("heroTitle", t("Title", "Tittel")), area("heroDescription", t("Text", "Tekst"))]),
+            tab(t("Hero", "Toppen"), [{ name: "heroImage", label: "Header image", type: "upload", relationTo: "media" }, text("heroKicker", t("Small label", "Liten etikett")), text("heroTitle", t("Title", "Tittel")), area("heroDescription", t("Text", "Tekst"))]),
             tab(t("Who We Are", "Hvem vi er"), [area("whoWeAre", t("Who We Are text", "Tekst om hvem vi er"), undefined, 4)]),
             tab(t("Mission and Values", "Misjon og verdier"), [
                 area("valuesIntro", t("Intro (large text)", "Introduksjon (stor tekst)")),
@@ -92,25 +93,25 @@ export const pageGlobals: GlobalConfig[] = [
                 text("certificationsTitle", t("Certifications heading", "Overskrift for sertifiseringer")),
                 area("certificationsBody", t("Certifications text", "Tekst om sertifiseringer"), undefined, 4),
             ]),
-            tab(t("Team", "Team"), [text("teamKicker", t("Small label", "Liten etikett")), text("teamTitle", t("Heading", "Overskrift"))]),
+            tab(t("Team", "Team"), [{ name: "teamImage", label: "Team image", type: "upload", relationTo: "media" }, text("teamKicker", t("Small label", "Liten etikett")), text("teamTitle", t("Heading", "Overskrift"))]),
         ] }],
     },
     {
         slug: "concepts-page", label: t("Aquaculture Health Concepts", "Helsekonsepter"), access,
-        admin: { group: pagesGroup, preview: preview("/concepts"), livePreview: { url: previewURL("concepts"), openByDefault: true }, description: t("Text on /concepts: the page that leads to Fish and Shrimp.", "Tekst på /concepts: siden som leder videre til Fisk og reker.") },
+        admin: { group: pagesGroup, preview: preview("/concepts"), livePreview: { url: previewURL("concepts"), openByDefault: false }, description: t("Text on /concepts: the page that leads to Fish and Shrimp.", "Tekst på /concepts: siden som leder videre til Fisk og reker.") },
         fields: [{ name: "visualPreviewBridge", type: "ui", admin: { components: { Field: "/payload/admin/VisualPreviewBridge#VisualPreviewBridge" } } }, { type: "tabs", tabs: [
             tab(t("Heading", "Overskrift"), [text("title", t("Title", "Tittel")), area("lead", t("Lead line", "Ingress"))]),
-            tab(t("Fish card", "Fiskekort"), [text("fishTitle", t("Title", "Tittel")), area("fishDescription", t("Text", "Tekst")), text("fishCta", t("Button label", "Knappetekst"))]),
-            tab(t("Shrimp card", "Rekekort"), [text("shrimpTitle", t("Title", "Tittel")), area("shrimpDescription", t("Text", "Tekst")), text("shrimpCta", t("Button label", "Knappetekst"))]),
+            tab(t("Fish card", "Fiskekort"), [{ name: "fishImage", label: "Fish image", type: "upload", relationTo: "media" }, text("fishTitle", t("Title", "Tittel")), area("fishDescription", t("Text", "Tekst")), text("fishCta", t("Button label", "Knappetekst"))]),
+            tab(t("Shrimp card", "Rekekort"), [{ name: "shrimpImage", label: "Shrimp image", type: "upload", relationTo: "media" }, text("shrimpTitle", t("Title", "Tittel")), area("shrimpDescription", t("Text", "Tekst")), text("shrimpCta", t("Button label", "Knappetekst"))]),
         ] }],
     },
     conceptPage("fish-page", t("Fish – Parasite Control", "Fisk – Parasittkontroll"), "/concepts/fish"),
     conceptPage("shrimp-page", t("Shrimp – Pond Health", "Reker – Dammehelse"), "/concepts/shrimp"),
     {
         slug: "systems-page", label: t("Systems & Services", "Systemer og tjenester"), access,
-        admin: { group: pagesGroup, preview: preview("/systems-services"), livePreview: { url: previewURL("systems"), openByDefault: true }, description: t("Text on /systems-services.", "Tekst på /systems-services.") },
+        admin: { group: pagesGroup, preview: preview("/systems-services"), livePreview: { url: previewURL("systems"), openByDefault: false }, description: t("Text on /systems-services.", "Tekst på /systems-services.") },
         fields: [{ name: "visualPreviewBridge", type: "ui", admin: { components: { Field: "/payload/admin/VisualPreviewBridge#VisualPreviewBridge" } } }, { type: "tabs", tabs: [
-            tab(t("Page header", "Toppen av siden"), [text("title", t("Page title", "Sidetittel")), area("intro", t("Intro text", "Introduksjon"), undefined, 4)]),
+            tab(t("Page header", "Toppen av siden"), [{ name: "heroImage", label: "Header image", type: "upload", relationTo: "media" }, text("title", t("Page title", "Sidetittel")), area("intro", t("Intro text", "Introduksjon"), undefined, 4)]),
             tab(t("Dosing systems", "Doseringssystemer"), [
                 { name: "units", label: t("Dosing units", "Doseringsenheter"), type: "array", localized: true, labels: { singular: t("Unit", "Enhet"), plural: t("Units", "Enheter") },
                     admin: { initCollapsed: true, description: t("Text for the S, N and W units. The unit letter is fixed; the equipment selector uses the figures in code.", "Tekst for enhetene S, N og W. Bokstaven er fast; utstyrsvelgeren bruker tallene i koden."), components: { RowLabel: "/payload/admin/SectionRowLabel#TextRowLabel" } },
@@ -136,7 +137,7 @@ export const pageGlobals: GlobalConfig[] = [
     conceptPage("rd-page", t("R&D", "FoU"), "/rd"),
     {
         slug: "contact-page", label: t("Contact", "Kontakt"), access,
-        admin: { group: pagesGroup, preview: preview("/contact"), livePreview: { url: previewURL("contact"), openByDefault: true }, description: t("Text on /contact. E-mail addresses are managed in code.", "Tekst på /contact. E-postadresser styres i koden.") },
+        admin: { group: pagesGroup, preview: preview("/contact"), livePreview: { url: previewURL("contact"), openByDefault: false }, description: t("Text on /contact. E-mail addresses are managed in code.", "Tekst på /contact. E-postadresser styres i koden.") },
         fields: [{ name: "visualPreviewBridge", type: "ui", admin: { components: { Field: "/payload/admin/VisualPreviewBridge#VisualPreviewBridge" } } }, { type: "tabs", tabs: [
             tab(t("Heading", "Overskrift"), [text("title", t("Title", "Tittel")), area("description", t("Intro (optional)", "Introduksjon (valgfri)"), t("Shown under the title. Leave empty to show no intro.", "Vises under tittelen. La stå tomt for ingen introduksjon."))]),
             tab(t("Local experts", "Lokale eksperter"), [text("localExpertsTitle", t("Heading", "Overskrift")), area("localExpertsIntro", t("Intro", "Introduksjon"))]),

@@ -38,6 +38,7 @@ export type SiteContent = {
 	};
 	nav: {
 		brand: string;
+		primaryLabel: string;
 		menuLabel: string;
 		closeLabel: string;
 		offerHeading: string;
@@ -817,6 +818,7 @@ const siteContentByLocale: Record<Locale, SiteContent> = {
 		},
 		nav: {
 			brand: "Aqua Pharma",
+			primaryLabel: "Primary navigation",
 			menuLabel: "Menu",
 			closeLabel: "Close navigation",
 			offerHeading: "What We Offer",
@@ -1027,6 +1029,7 @@ const siteContentByLocale: Record<Locale, SiteContent> = {
 		},
 		nav: {
 			brand: "Aqua Pharma",
+			primaryLabel: "Navegación principal",
 			menuLabel: "Menú",
 			closeLabel: "Cerrar navegación",
 			offerHeading: "Lo que ofrecemos",
@@ -1239,6 +1242,7 @@ const siteContentByLocale: Record<Locale, SiteContent> = {
 		},
 		nav: {
 			brand: "Aqua Pharma",
+			primaryLabel: "Hovednavigasjon",
 			menuLabel: "Meny",
 			closeLabel: "Lukk navigasjon",
 			offerHeading: "Hva vi tilbyr",

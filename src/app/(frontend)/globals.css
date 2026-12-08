@@ -143,7 +143,8 @@ body {
 	color: var(--brand-blue);
 	cursor: pointer;
 	display: inline-flex;
-	height: 2.5rem;
+	font-size: 1.1rem;
+	height: 2.5em;
 	isolation: isolate;
 	justify-content: center;
 	padding: 0;
@@ -152,7 +153,7 @@ body {
 	transition:
 		color 0.2s ease,
 		opacity 0.2s ease;
-	width: 2.5rem;
+	width: 2.5em;
 }
 
 .map-section__country-marker:focus-visible {
@@ -185,51 +186,21 @@ body {
 .map-section__country-marker-symbol {
 	align-items: center;
 	display: inline-flex;
-	height: 2.3rem;
+	height: 2.3em;
 	justify-content: center;
 	position: relative;
 	transition: transform 0.2s ease;
-	width: 2.3rem;
+	width: 2.3em;
 }
 
 .map-section__country-marker-symbol .map-species-icon {
-	height: 2rem;
-	width: 2rem;
+	height: 2em;
+	width: 2em;
 }
 
 .map-section__country-marker-symbol--mixed .map-species-icon {
-	height: 1.2rem;
-	width: 1.2rem;
-}
-
-.map-section__country-marker-symbol::before {
-	background: rgba(62, 171, 207, 0.26);
-	border-radius: 50%;
-	box-shadow: 0 0 1.8rem 0.6rem rgba(62, 171, 207, 0.09);
-	content: "";
-	height: var(--map-halo-size, 9rem);
-	left: 50%;
-	pointer-events: none;
-	position: absolute;
-	top: 50%;
-	transform: translate(-50%, -50%);
-	transition:
-		background-color 0.25s ease,
-		transform 0.25s ease;
-	width: var(--map-halo-size, 9rem);
-	z-index: -1;
-}
-
-.map-section__country-marker--chl {
-	--map-halo-size: 12rem;
-}
-
-.map-section__country-marker--idn {
-	--map-halo-size: 11rem;
-}
-
-.map-section__country-marker--aus {
-	--map-halo-size: 16rem;
+	height: 1.2em;
+	width: 1.2em;
 }
 
 .map-section__country-marker:hover .map-section__country-marker-symbol,
@@ -237,15 +208,8 @@ body {
 	transform: scale(1.12);
 }
 
-.map-section__country-marker:hover .map-section__country-marker-symbol::before,
-.map-section__country-marker:focus-visible
-	.map-section__country-marker-symbol::before {
-	background: rgba(62, 171, 207, 0.34);
-	transform: translate(-50%, -50%) scale(1.08);
-}
-
 .map-section__country-marker-name {
-	font-size: 0.74rem;
+	font-size: 0.74em;
 	font-weight: 700;
 	letter-spacing: 0.02em;
 	line-height: 1;
@@ -253,47 +217,25 @@ body {
 	white-space: nowrap;
 }
 
-.map-section__country-marker-type {
-	color: rgba(38, 45, 98, 0.55);
-	font-size: 0.54rem;
-	font-weight: 700;
-	letter-spacing: 0.12em;
-	line-height: 1;
-	text-transform: uppercase;
-	white-space: nowrap;
-}
-
-.map-section__country-marker:hover .map-section__country-marker-type,
-.map-section__country-marker:focus-visible .map-section__country-marker-type {
-	color: rgba(38, 45, 98, 0.8);
-}
-
 @media (max-width: 640px) {
 	.map-section__country-marker {
-		--map-halo-size: 3.5rem;
-		height: 1.75rem;
-		width: 1.75rem;
-	}
-
-	.map-section__country-marker--chl,
-	.map-section__country-marker--idn,
-	.map-section__country-marker--aus {
-		--map-halo-size: 5rem;
+		height: 1.75em;
+		width: 1.75em;
 	}
 
 	.map-section__country-marker-symbol {
-		height: 1.6rem;
-		width: 1.6rem;
+		height: 1.6em;
+		width: 1.6em;
 	}
 
 	.map-section__country-marker-symbol .map-species-icon {
-		height: 1.05rem;
-		width: 1.05rem;
+		height: 1.05em;
+		width: 1.05em;
 	}
 
 	.map-section__country-marker-symbol--mixed .map-species-icon {
-		height: 0.75rem;
-		width: 0.75rem;
+		height: 0.75em;
+		width: 0.75em;
 	}
 
 	.map-section__country-marker-name {
@@ -301,10 +243,6 @@ body {
 	}
 
 	.map-section__country-marker-copy {
-		display: none;
-	}
-
-	.map-section__country-marker-type {
 		display: none;
 	}
 

@@ -67,6 +67,8 @@ export interface Config {
   };
   blocks: {};
   collections: {
+    'design-notes': DesignNote;
+    videos: Video;
     'events-news': EventsNew;
     'hse-documents': HseDocument;
     media: Media;
@@ -79,6 +81,8 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
+    'design-notes': DesignNotesSelect<false> | DesignNotesSelect<true>;
+    videos: VideosSelect<false> | VideosSelect<true>;
     'events-news': EventsNewsSelect<false> | EventsNewsSelect<true>;
     'hse-documents': HseDocumentsSelect<false> | HseDocumentsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
@@ -102,6 +106,22 @@ export interface Config {
     'systems-page': SystemsPage;
     'rd-page': RdPage;
     'contact-page': ContactPage;
+    'team-page': TeamPage;
+    'media-page': MediaPage;
+    'pioneering-page': PioneeringPage;
+    'sustainability-page': SustainabilityPage;
+    'press-page': PressPage;
+    'cookies-page': CookiesPage;
+    'bath-product': BathProduct;
+    'water-product': WaterProduct;
+    'dosing-product': DosingProduct;
+    'release-trials-of-pioneering-new-ant': ReleaseTrialsOfPioneeringNewAnt;
+    'release-seatru-kicks-off-with-2-year': ReleaseSeatruKicksOffWith2Year;
+    'release-aqua-pharma-expands-opens-ne': ReleaseAquaPharmaExpandsOpensNe;
+    'release-breeze-concept-wins-european': ReleaseBreezeConceptWinsEuropean;
+    'release-aqua-pharma-invests-in-start': ReleaseAquaPharmaInvestsInStart;
+    'release-stronger-together-a-new-gove': ReleaseStrongerTogetherANewGove;
+    'interface-copy': InterfaceCopy;
     'events-news-copy': EventsNewsCopy;
   };
   globalsSelect: {
@@ -113,6 +133,22 @@ export interface Config {
     'systems-page': SystemsPageSelect<false> | SystemsPageSelect<true>;
     'rd-page': RdPageSelect<false> | RdPageSelect<true>;
     'contact-page': ContactPageSelect<false> | ContactPageSelect<true>;
+    'team-page': TeamPageSelect<false> | TeamPageSelect<true>;
+    'media-page': MediaPageSelect<false> | MediaPageSelect<true>;
+    'pioneering-page': PioneeringPageSelect<false> | PioneeringPageSelect<true>;
+    'sustainability-page': SustainabilityPageSelect<false> | SustainabilityPageSelect<true>;
+    'press-page': PressPageSelect<false> | PressPageSelect<true>;
+    'cookies-page': CookiesPageSelect<false> | CookiesPageSelect<true>;
+    'bath-product': BathProductSelect<false> | BathProductSelect<true>;
+    'water-product': WaterProductSelect<false> | WaterProductSelect<true>;
+    'dosing-product': DosingProductSelect<false> | DosingProductSelect<true>;
+    'release-trials-of-pioneering-new-ant': ReleaseTrialsOfPioneeringNewAntSelect<false> | ReleaseTrialsOfPioneeringNewAntSelect<true>;
+    'release-seatru-kicks-off-with-2-year': ReleaseSeatruKicksOffWith2YearSelect<false> | ReleaseSeatruKicksOffWith2YearSelect<true>;
+    'release-aqua-pharma-expands-opens-ne': ReleaseAquaPharmaExpandsOpensNeSelect<false> | ReleaseAquaPharmaExpandsOpensNeSelect<true>;
+    'release-breeze-concept-wins-european': ReleaseBreezeConceptWinsEuropeanSelect<false> | ReleaseBreezeConceptWinsEuropeanSelect<true>;
+    'release-aqua-pharma-invests-in-start': ReleaseAquaPharmaInvestsInStartSelect<false> | ReleaseAquaPharmaInvestsInStartSelect<true>;
+    'release-stronger-together-a-new-gove': ReleaseStrongerTogetherANewGoveSelect<false> | ReleaseStrongerTogetherANewGoveSelect<true>;
+    'interface-copy': InterfaceCopySelect<false> | InterfaceCopySelect<true>;
     'events-news-copy': EventsNewsCopySelect<false> | EventsNewsCopySelect<true>;
   };
   locale: 'en' | 'es' | 'no';
@@ -142,6 +178,38 @@ export interface UserAuthOperations {
     email: string;
     password: string;
   };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "design-notes".
+ */
+export interface DesignNote {
+  id: number;
+  page: string;
+  target: string;
+  locale: string;
+  note: string;
+  status: 'open' | 'resolved';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "videos".
+ */
+export interface Video {
+  id: number;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
 }
 /**
  * Shown on Home (next event and the three latest items) and on About → Events & News. Upcoming events are highlighted automatically and move to the archive when the date has passed.
@@ -185,7 +253,6 @@ export interface Media {
    * Describe the image for people who cannot see it.
    */
   alt: string;
-  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -230,7 +297,6 @@ export interface HseDocument {
  */
 export interface Document {
   id: number;
-  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -293,6 +359,14 @@ export interface PayloadKv {
 export interface PayloadLockedDocument {
   id: number;
   document?:
+    | ({
+        relationTo: 'design-notes';
+        value: number | DesignNote;
+      } | null)
+    | ({
+        relationTo: 'videos';
+        value: number | Video;
+      } | null)
     | ({
         relationTo: 'events-news';
         value: number | EventsNew;
@@ -357,6 +431,36 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "design-notes_select".
+ */
+export interface DesignNotesSelect<T extends boolean = true> {
+  page?: T;
+  target?: T;
+  locale?: T;
+  note?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "videos_select".
+ */
+export interface VideosSelect<T extends boolean = true> {
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "events-news_select".
  */
 export interface EventsNewsSelect<T extends boolean = true> {
@@ -394,7 +498,6 @@ export interface HseDocumentsSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
-  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -412,7 +515,6 @@ export interface MediaSelect<T extends boolean = true> {
  * via the `definition` "documents_select".
  */
 export interface DocumentsSelect<T extends boolean = true> {
-  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -489,13 +591,17 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
- * Text in the hero on the home page.
+ * Homepage content and media.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "homepage-copy".
  */
 export interface HomepageCopy {
   id: number;
+  /**
+   * Used on the home page in all languages. Leave empty to use the default image.
+   */
+  heroImage?: (number | null) | Media;
   /**
    * Leave empty to keep the current website text.
    */
@@ -519,10 +625,13 @@ export interface HomepageCopy {
   marketSummary?: string | null;
   quickNavTitle?: string | null;
   quickNavIntro?: string | null;
+  quickNavFishImage?: (number | null) | Media;
   quickNavFishTitle?: string | null;
   quickNavFishCta?: string | null;
+  quickNavShrimpImage?: (number | null) | Media;
   quickNavShrimpTitle?: string | null;
   quickNavShrimpCta?: string | null;
+  quickNavSystemsImage?: (number | null) | Media;
   quickNavSystemsTitle?: string | null;
   quickNavSystemsCta?: string | null;
   updatedAt?: string | null;
@@ -536,6 +645,7 @@ export interface HomepageCopy {
  */
 export interface AboutPage {
   id: number;
+  heroImage?: (number | null) | Media;
   /**
    * Leave empty to keep the current website text.
    */
@@ -576,6 +686,7 @@ export interface AboutPage {
    * Leave empty to keep the current website text.
    */
   certificationsBody?: string | null;
+  teamImage?: (number | null) | Media;
   /**
    * Leave empty to keep the current website text.
    */
@@ -603,6 +714,7 @@ export interface ConceptsPage {
    * Leave empty to keep the current website text.
    */
   lead?: string | null;
+  fishImage?: (number | null) | Media;
   /**
    * Leave empty to keep the current website text.
    */
@@ -615,6 +727,7 @@ export interface ConceptsPage {
    * Leave empty to keep the current website text.
    */
   fishCta?: string | null;
+  shrimpImage?: (number | null) | Media;
   /**
    * Leave empty to keep the current website text.
    */
@@ -631,13 +744,17 @@ export interface ConceptsPage {
   createdAt?: string | null;
 }
 /**
- * Text on /concepts/fish. Images, links and layout are managed in code.
+ * Page content and media for /concepts/fish.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "fish-page".
  */
 export interface FishPage {
   id: number;
+  /**
+   * Shared across languages. Leave empty to use the default image.
+   */
+  heroImage?: (number | null) | Media;
   /**
    * Leave empty to keep the current website text.
    */
@@ -650,6 +767,7 @@ export interface FishPage {
    * Leave empty to keep the current website text.
    */
   intro?: string | null;
+  treatmentVideo?: (number | null) | Video;
   /**
    * One row per section, in the order they appear on the page. Open a row to edit its text. Do not add or remove rows — new sections need a developer.
    */
@@ -699,13 +817,17 @@ export interface FishPage {
   createdAt?: string | null;
 }
 /**
- * Text on /concepts/shrimp. Images, links and layout are managed in code.
+ * Page content and media for /concepts/shrimp.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "shrimp-page".
  */
 export interface ShrimpPage {
   id: number;
+  /**
+   * Shared across languages. Leave empty to use the default image.
+   */
+  heroImage?: (number | null) | Media;
   /**
    * Leave empty to keep the current website text.
    */
@@ -774,6 +896,7 @@ export interface ShrimpPage {
  */
 export interface SystemsPage {
   id: number;
+  heroImage?: (number | null) | Media;
   /**
    * Leave empty to keep the current website text.
    */
@@ -836,13 +959,17 @@ export interface SystemsPage {
   createdAt?: string | null;
 }
 /**
- * Text on /rd. Images, links and layout are managed in code.
+ * Page content and media for /rd.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "rd-page".
  */
 export interface RdPage {
   id: number;
+  /**
+   * Shared across languages. Leave empty to use the default image.
+   */
+  heroImage?: (number | null) | Media;
   /**
    * Leave empty to keep the current website text.
    */
@@ -939,6 +1066,199 @@ export interface ContactPage {
   createdAt?: string | null;
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "team-page".
+ */
+export interface TeamPage {
+  id: number;
+  heading?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media-page".
+ */
+export interface MediaPage {
+  id: number;
+  heading?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pioneering-page".
+ */
+export interface PioneeringPage {
+  id: number;
+  heading?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sustainability-page".
+ */
+export interface SustainabilityPage {
+  id: number;
+  heading?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "press-page".
+ */
+export interface PressPage {
+  id: number;
+  heading?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cookies-page".
+ */
+export interface CookiesPage {
+  id: number;
+  heading?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bath-product".
+ */
+export interface BathProduct {
+  id: number;
+  heading?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "water-product".
+ */
+export interface WaterProduct {
+  id: number;
+  heading?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "dosing-product".
+ */
+export interface DosingProduct {
+  id: number;
+  heading?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "release-trials-of-pioneering-new-ant".
+ */
+export interface ReleaseTrialsOfPioneeringNewAnt {
+  id: number;
+  heading?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "release-seatru-kicks-off-with-2-year".
+ */
+export interface ReleaseSeatruKicksOffWith2Year {
+  id: number;
+  heading?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "release-aqua-pharma-expands-opens-ne".
+ */
+export interface ReleaseAquaPharmaExpandsOpensNe {
+  id: number;
+  heading?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "release-breeze-concept-wins-european".
+ */
+export interface ReleaseBreezeConceptWinsEuropean {
+  id: number;
+  heading?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "release-aqua-pharma-invests-in-start".
+ */
+export interface ReleaseAquaPharmaInvestsInStart {
+  id: number;
+  heading?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "release-stronger-together-a-new-gove".
+ */
+export interface ReleaseStrongerTogetherANewGove {
+  id: number;
+  heading?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "interface-copy".
+ */
+export interface InterfaceCopy {
+  id: number;
+  contact?: string | null;
+  localExpert?: string | null;
+  allNews?: string | null;
+  organiser?: string | null;
+  meet?: string | null;
+  readShare?: string | null;
+  team?: string | null;
+  factsheet?: string | null;
+  fish?: string | null;
+  shrimp?: string | null;
+  submit?: string | null;
+  dosing?: string | null;
+  hse?: string | null;
+  share?: string | null;
+  release?: string | null;
+  original?: string | null;
+  newsBack?: string | null;
+  pressBack?: string | null;
+  cookieSettings?: string | null;
+  saveCookies?: string | null;
+  acceptCookies?: string | null;
+  necessaryCookies?: string | null;
+  customiseCookies?: string | null;
+  close?: string | null;
+  cage?: string | null;
+  wellboat?: string | null;
+  standard?: string | null;
+  high?: string | null;
+  chapter?: string | null;
+  backHome?: string | null;
+  innovation?: string | null;
+  about?: string | null;
+  solar?: string | null;
+  teamContact?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * Heading, intro and empty message of the Events & News block.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -957,6 +1277,7 @@ export interface EventsNewsCopy {
  * via the `definition` "homepage-copy_select".
  */
 export interface HomepageCopySelect<T extends boolean = true> {
+  heroImage?: T;
   heroMission?: T;
   heroIntroduction?: T;
   marketTitle?: T;
@@ -971,10 +1292,13 @@ export interface HomepageCopySelect<T extends boolean = true> {
   marketSummary?: T;
   quickNavTitle?: T;
   quickNavIntro?: T;
+  quickNavFishImage?: T;
   quickNavFishTitle?: T;
   quickNavFishCta?: T;
+  quickNavShrimpImage?: T;
   quickNavShrimpTitle?: T;
   quickNavShrimpCta?: T;
+  quickNavSystemsImage?: T;
   quickNavSystemsTitle?: T;
   quickNavSystemsCta?: T;
   updatedAt?: T;
@@ -986,6 +1310,7 @@ export interface HomepageCopySelect<T extends boolean = true> {
  * via the `definition` "about-page_select".
  */
 export interface AboutPageSelect<T extends boolean = true> {
+  heroImage?: T;
   heroKicker?: T;
   heroTitle?: T;
   heroDescription?: T;
@@ -996,6 +1321,7 @@ export interface AboutPageSelect<T extends boolean = true> {
   valuesHumanRights?: T;
   certificationsTitle?: T;
   certificationsBody?: T;
+  teamImage?: T;
   teamKicker?: T;
   teamTitle?: T;
   updatedAt?: T;
@@ -1009,9 +1335,11 @@ export interface AboutPageSelect<T extends boolean = true> {
 export interface ConceptsPageSelect<T extends boolean = true> {
   title?: T;
   lead?: T;
+  fishImage?: T;
   fishTitle?: T;
   fishDescription?: T;
   fishCta?: T;
+  shrimpImage?: T;
   shrimpTitle?: T;
   shrimpDescription?: T;
   shrimpCta?: T;
@@ -1024,9 +1352,11 @@ export interface ConceptsPageSelect<T extends boolean = true> {
  * via the `definition` "fish-page_select".
  */
 export interface FishPageSelect<T extends boolean = true> {
+  heroImage?: T;
   eyebrow?: T;
   title?: T;
   intro?: T;
+  treatmentVideo?: T;
   sections?:
     | T
     | {
@@ -1066,6 +1396,7 @@ export interface FishPageSelect<T extends boolean = true> {
  * via the `definition` "shrimp-page_select".
  */
 export interface ShrimpPageSelect<T extends boolean = true> {
+  heroImage?: T;
   eyebrow?: T;
   title?: T;
   intro?: T;
@@ -1108,6 +1439,7 @@ export interface ShrimpPageSelect<T extends boolean = true> {
  * via the `definition` "systems-page_select".
  */
 export interface SystemsPageSelect<T extends boolean = true> {
+  heroImage?: T;
   title?: T;
   intro?: T;
   units?:
@@ -1145,6 +1477,7 @@ export interface SystemsPageSelect<T extends boolean = true> {
  * via the `definition` "rd-page_select".
  */
 export interface RdPageSelect<T extends boolean = true> {
+  heroImage?: T;
   eyebrow?: T;
   title?: T;
   intro?: T;
@@ -1193,6 +1526,199 @@ export interface ContactPageSelect<T extends boolean = true> {
   localExpertsIntro?: T;
   hseTitle?: T;
   hseCta?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "team-page_select".
+ */
+export interface TeamPageSelect<T extends boolean = true> {
+  heading?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media-page_select".
+ */
+export interface MediaPageSelect<T extends boolean = true> {
+  heading?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pioneering-page_select".
+ */
+export interface PioneeringPageSelect<T extends boolean = true> {
+  heading?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sustainability-page_select".
+ */
+export interface SustainabilityPageSelect<T extends boolean = true> {
+  heading?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "press-page_select".
+ */
+export interface PressPageSelect<T extends boolean = true> {
+  heading?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cookies-page_select".
+ */
+export interface CookiesPageSelect<T extends boolean = true> {
+  heading?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bath-product_select".
+ */
+export interface BathProductSelect<T extends boolean = true> {
+  heading?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "water-product_select".
+ */
+export interface WaterProductSelect<T extends boolean = true> {
+  heading?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "dosing-product_select".
+ */
+export interface DosingProductSelect<T extends boolean = true> {
+  heading?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "release-trials-of-pioneering-new-ant_select".
+ */
+export interface ReleaseTrialsOfPioneeringNewAntSelect<T extends boolean = true> {
+  heading?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "release-seatru-kicks-off-with-2-year_select".
+ */
+export interface ReleaseSeatruKicksOffWith2YearSelect<T extends boolean = true> {
+  heading?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "release-aqua-pharma-expands-opens-ne_select".
+ */
+export interface ReleaseAquaPharmaExpandsOpensNeSelect<T extends boolean = true> {
+  heading?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "release-breeze-concept-wins-european_select".
+ */
+export interface ReleaseBreezeConceptWinsEuropeanSelect<T extends boolean = true> {
+  heading?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "release-aqua-pharma-invests-in-start_select".
+ */
+export interface ReleaseAquaPharmaInvestsInStartSelect<T extends boolean = true> {
+  heading?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "release-stronger-together-a-new-gove_select".
+ */
+export interface ReleaseStrongerTogetherANewGoveSelect<T extends boolean = true> {
+  heading?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "interface-copy_select".
+ */
+export interface InterfaceCopySelect<T extends boolean = true> {
+  contact?: T;
+  localExpert?: T;
+  allNews?: T;
+  organiser?: T;
+  meet?: T;
+  readShare?: T;
+  team?: T;
+  factsheet?: T;
+  fish?: T;
+  shrimp?: T;
+  submit?: T;
+  dosing?: T;
+  hse?: T;
+  share?: T;
+  release?: T;
+  original?: T;
+  newsBack?: T;
+  pressBack?: T;
+  cookieSettings?: T;
+  saveCookies?: T;
+  acceptCookies?: T;
+  necessaryCookies?: T;
+  customiseCookies?: T;
+  close?: T;
+  cage?: T;
+  wellboat?: T;
+  standard?: T;
+  high?: T;
+  chapter?: T;
+  backHome?: T;
+  innovation?: T;
+  about?: T;
+  solar?: T;
+  teamContact?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

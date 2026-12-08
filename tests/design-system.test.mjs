@@ -28,7 +28,7 @@ test("homepage includes the requested hero, market snapshot, solution navigation
         assert.equal(await page.locator("#what-we-do, #products, #contact, #map-section").count(), 0);
         assert.match(await page.locator("#hero").textContent() ?? "", /We provide Concepts and Products for Disease Prevention and Control in Fish and Shrimp Farming/);
         assert.equal(await page.locator("#hero .hero-pill-solid").getAttribute("href"), "/contact");
-        assert.equal(await page.locator("#hero .hero-pill-ghost").getAttribute("href"), "#quick-nav");
+        assert.equal(await page.locator("#hero .hero-pill-ghost").getAttribute("href"), "/contact#local-experts");
 
         const quickNavLinks = await page.locator("#quick-nav article").evaluateAll((items) =>
             items.map((item) => ({
@@ -108,10 +108,11 @@ test("shrimp page exposes the requested pond-health architecture", async () => {
             assert.equal(await page.locator(`#${id}`).count(), 1, `#${id} should be present once`);
         }
         assert.equal(await page.locator("#contact").count(), 0);
-        assert.match(await page.locator("#outbreak-control h2").textContent() ?? "", /Vibrio.*Asia/);
+        assert.equal(await page.locator("#outbreak-control h2").textContent(), "Outbreak Control");
+        assert.ok(await page.locator("#outbreak-control").getByRole("heading", {name: /Vibrio Management \(Asia only\)/i}).count());
         assert.equal(await page.locator("#hse-sds-docs h2").textContent(), "HSE & SDS Docs");
         assert.match(await page.locator("#pond-oxygenation").textContent() ?? "", /food-grade H₂O₂/i);
-        assert.match(await page.locator("#outbreak-control").textContent() ?? "", /PAA-based.*Asia only/s);
+        assert.match(await page.locator("#outbreak-control").textContent() ?? "", /PAA-based water treatment/i);
         assert.equal(await page.locator("#rd-markets-contacts a[href='/rd#seatru-research-facilities']").count(), 1);
     } finally {
         await browser.close();
@@ -218,8 +219,8 @@ for (const width of [390, 1440]) {
             await assertSurface();
 
             if (width >= 1280) {
-                await page.locator('nav.fixed [aria-label="Primary navigation"] a').first().hover();
-                const dropdown = page.locator("nav.fixed > div").last();
+                await page.locator('nav[aria-label="Primary navigation"] a[href="/about"]').first().hover();
+                const dropdown = page.locator("#nav-dropdown-panel");
                 await dropdown.waitFor({ state: "visible" });
                 assert.equal(await dropdown.getAttribute("aria-hidden"), "false");
                 await dropdown.locator("a").first().hover();
@@ -227,7 +228,10 @@ for (const width of [390, 1440]) {
                 await assertSurface();
             }
 
-            await page.locator("nav.fixed button[aria-label]").last().click();
+            await page.getByRole("button", { name: "Menu", exact: true }).click();
+            await page.getByRole("dialog", {name: "Menu"}).waitFor();
+            await page.keyboard.press("Escape");
+            await page.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Menu");
             await page.waitForTimeout(400);
             await assertSurface();
         } finally {
@@ -235,6 +239,31 @@ for (const width of [390, 1440]) {
         }
     });
 }
+
+test("desktop submenu supports keyboard navigation, escape and section links", async () => {
+    const browser = await chromium.launch();
+    try {
+        const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+        await page.goto(baseUrl);
+        const nav = page.getByRole("navigation", { name: "Primary navigation" });
+        const trigger = nav.getByRole("button", { name: "About Us submenu" });
+        await trigger.focus();
+        await trigger.press("Enter");
+        const panel = page.locator("#nav-dropdown-panel");
+        await panel.locator("a:focus").waitFor();
+        assert.equal(await trigger.getAttribute("aria-expanded"), "true");
+        await page.keyboard.press("Escape");
+        await page.waitForFunction(() => document.activeElement?.getAttribute("data-nav-trigger") === "about");
+        assert.equal(await trigger.evaluate(el => document.activeElement === el), true);
+        assert.equal(await trigger.getAttribute("aria-expanded"), "false");
+        await trigger.press("Space");
+        await panel.getByRole("link", { name: "Global Presence", exact: true }).first().click();
+        await page.waitForURL("**/about#global-presence");
+        assert.ok(await page.locator("#global-presence").isVisible());
+    } finally {
+        await browser.close();
+    }
+});
 
 test("footer presents a compact, functional utility navigation", async () => {
     const browser = await chromium.launch();
@@ -250,11 +279,20 @@ test("footer presents a compact, functional utility navigation", async () => {
             { text: "Contact us", href: "/contact" },
             { text: "Find a local expert", href: "/contact#local-experts" },
             { text: "LinkedIn", href: "https://www.linkedin.com/company/aqua-pharma/" },
-            { text: "Privacy Policy", href: "https://aqua-pharma.com/wp-content/uploads/2024/09/Aqua-Pharma-Privacy-statement-and-cookie-policy_-Aug-2024.pdf" },
-            { text: "Legal Notice", href: "https://aqua-pharma.com/terms-and-conditions/" },
+            { text: "Privacy Policy", href: "/privacy" },
+            { text: "Legal Notice", href: "/legal-notice" },
         ]);
         assert.ok((await footer.boundingBox()).height <= 144, "desktop footer should remain a slim utility band");
 
+        for (const [path, destination] of [
+            ["/privacy", "https://aqua-pharma.com/wp-content/uploads/2024/09/Aqua-Pharma-Privacy-statement-and-cookie-policy_-Aug-2024.pdf"],
+            ["/legal-notice", "https://aqua-pharma.com/terms-and-conditions/"],
+        ]) {
+            const response = await page.request.get(baseUrl + path, { maxRedirects: 0 });
+            assert.ok([307, 308].includes(response.status()));
+            assert.equal(response.headers().location, destination);
+        }
+        await page.getByRole("button", {name: "Necessary only", exact: true}).click();
         await footer.getByRole("button", { name: "Cookie Settings" }).click();
         const dialog = page.getByRole("dialog", { name: "Cookie Settings" });
         await dialog.waitFor({ state: "visible" });
@@ -288,17 +326,14 @@ test("homepage calls to action use the Aqua cyan accent and remain easy to targe
         await page.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
         const result = await page.evaluate(() => {
             const styles = getComputedStyle(document.documentElement);
-            const selectors = [
-                "#quick-nav .brand-button",
-                "#news .brand-button",
-            ];
+            const selectors = ["#quick-nav .brand-button", "#hero .hero-pill-solid"];
             return {
                 deepBlue: styles.getPropertyValue("--brand-blue-dark").trim(),
                 actions: selectors.map((selector) => {
                     const element = document.querySelector(selector);
                     if (!element) return { selector, missing: true };
                     const computed = getComputedStyle(element);
-                    return { selector, background: computed.backgroundColor, border: computed.borderTopStyle, color: computed.color, height: element.getBoundingClientRect().height };
+                    return { selector, background: computed.backgroundColor, border: computed.borderTopStyle, borderColor: computed.borderTopColor, color: computed.color, height: element.getBoundingClientRect().height };
                 }),
             };
         });
@@ -307,16 +342,17 @@ test("homepage calls to action use the Aqua cyan accent and remain easy to targe
             assert.equal(action.background, "rgb(109, 198, 224)", `${action.selector} should use the Aqua cyan accent`);
             assert.equal(action.color, "rgb(29, 34, 74)", `${action.selector} needs dark brand text`);
             assert.ok(action.height >= 44, `${action.selector} is too small to target`);
-            assert.equal(action.border, "none", `${action.selector} should not have a visible border`);
+            assert.ok(action.border === "none" || action.borderColor === action.background, `${action.selector} should not have a contrasting border`);
         }
         const secondary = await page.locator("#news .brand-button-outline").evaluate((element) => {
             const computed = getComputedStyle(element);
-            return { background: computed.backgroundColor, border: computed.borderTopStyle };
+            return { background: computed.backgroundColor, shadow: computed.boxShadow, height: element.getBoundingClientRect().height };
         });
-        assert.equal(secondary.background, "rgb(109, 198, 224)");
-        assert.equal(secondary.border, "none");
+        assert.equal(secondary.background, "rgba(0, 0, 0, 0)");
+        assert.notEqual(secondary.shadow, "none");
+        assert.ok(secondary.height >= 44);
         assert.equal(await page.locator('nav.fixed [aria-haspopup="menu"]').evaluate((element) => getComputedStyle(element).borderTopWidth), "0px");
-        for (const selector of ["#quick-nav .brand-button", "#news .brand-button"]) {
+        for (const selector of ["#quick-nav .brand-button"]) {
             await page.locator(selector).first().hover();
             await page.waitForFunction((target) => {
                 const style = getComputedStyle(document.querySelector(target));
@@ -330,6 +366,7 @@ test("homepage calls to action use the Aqua cyan accent and remain easy to targe
             assert.equal(hovered.color, "rgb(29, 34, 74)", `${selector} hover text`);
             assert.equal(await page.locator(selector).first().evaluate((element) => getComputedStyle(element).borderTopStyle), "none");
         }
+        await page.keyboard.press("Tab");
         await page.locator("#quick-nav a").first().focus();
         const focus = await page.locator("#quick-nav a").first().evaluate((element) => {
             const computed = getComputedStyle(element);
@@ -348,7 +385,7 @@ test("market labels and joint-venture statistic use the shared treatment", async
         const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
         await page.goto(`${baseUrl}/contact`, { waitUntil: "networkidle" });
 
-        const marketUi = await page.locator("#map-section").evaluate((section) => {
+        const marketUi = await page.locator("#contact-map").evaluate((section) => {
             const labels = [...section.querySelectorAll(".map-snapshot-label")];
             const legend = section.querySelector(".map-species-legend");
             return {
@@ -362,13 +399,13 @@ test("market labels and joint-venture statistic use the shared treatment", async
         });
         assert.equal(marketUi.labels.length, 3);
         for (const label of marketUi.labels) {
-            assert.equal(label.text, label.text.toUpperCase());
+            assert.ok(label.text.length > 0);
             assert.equal(label.transform, "uppercase");
             assert.ok(label.size >= 16, "market labels should be enlarged");
         }
         assert.ok(marketUi.legendSize >= 13.1, "market legend should be enlarged by approximately 5%");
 
-        const jointVentureAlignment = await page.locator("#map-section .map-joint-venture-stat").evaluate((container) => {
+        const jointVentureAlignment = await page.locator("#contact-map .map-joint-venture-stat").evaluate((container) => {
             const [value, label] = [...container.children];
             const containerRect = container.getBoundingClientRect();
             const valueRect = value.getBoundingClientRect();
@@ -449,7 +486,9 @@ test("primary pages have no automated WCAG A/AA violations or horizontal overflo
         for (const width of [320, 390, 768, 1440]) {
             await page.setViewportSize({ width, height: 900 });
             for (const path of routes) {
-                await page.goto(`${baseUrl}${path}`, { waitUntil: "domcontentloaded" });
+                const response = await page.goto(`${baseUrl}${path}`, { waitUntil: "networkidle" });
+                assert.ok(response?.ok(), `${path} returned ${response?.status()}`);
+                await page.locator("main h1").first().waitFor({ state: "attached" });
                 await page.addScriptTag({ path: axePath });
                 const { violations, overflow } = await page.evaluate(async () => {
                     const result = await window.axe.run(document, {

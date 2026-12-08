@@ -1,0 +1,17 @@
+.ap-preview-page :is(a, button):has([data-action-label]):hover,
+.ap-preview-page [data-visual-field]:focus-visible {
+    outline: 2px solid #00859b;
+    outline-offset: 3px;
+}
+.ap-preview-page [data-visual-field$="Image"],
+.ap-preview-page [data-visual-field="image"],
+.ap-preview-page [data-visual-field="treatmentVideo"] {
+    cursor: pointer;
+}
+html[data-ap-note-mode] .ap-preview-page * {
+    cursor: crosshair !important;
+}
+html[data-ap-note-mode] .ap-preview-page :hover:not(:has(:hover)) {
+    outline: 2px dashed #00859b;
+    outline-offset: 2px;
+}

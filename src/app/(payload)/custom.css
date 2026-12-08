@@ -54,3 +54,34 @@ html[data-theme="dark"] .ap-button--primary { border-color: var(--ap-cyan); back
     .ap-card, .ap-button { transition: none; }
     .ap-button:active { transform: none; }
 }
+
+.ap-dashboard {padding-top:1.5rem}
+.ap-dashboard__pages {grid-template-columns: repeat(5,minmax(0,1fr))}
+.ap-card {min-height:10.5rem;padding:1.35rem;border-radius:6px}
+.ap-card__actions {align-items:center}
+.ap-card__actions .ap-button,.ap-workspace button,.ap-restore,.ap-back {display:inline-flex;align-items:center;justify-content:center;gap:.45rem}
+.ap-card__actions > a:last-child {font-size:.8rem;color:var(--ap-muted)}
+.ap-workspace {margin-bottom:1.25rem}
+.ap-workspace .ap-visual-editor-label {margin:0 0 .65rem}
+.ap-workspace label {display:block;width:100%}
+.ap-workspace select,.ap-workspace textarea {display:block;width:100%;margin-top:.35rem;padding:.5rem;background:var(--theme-input-bg);color:var(--theme-text);border:1px solid var(--ap-border);border-radius:4px}
+.ap-workspace__tools {display:flex;flex-wrap:wrap;gap:.4rem}
+.ap-workspace button,.ap-restore {padding:.45rem .65rem;border-radius:4px;border:1px solid var(--ap-border);background:var(--theme-elevation-50);color:var(--theme-text);cursor:pointer}
+.ap-workspace button[aria-pressed=true] {background:#6dc6e0;color:#1d224a}
+.ap-panel-size {margin-top:.8rem;font-size:.85rem}
+.ap-panel-size input {width:100%;accent-color:#6dc6e0}
+.ap-selection {padding:1rem 0}
+.ap-selection textarea {min-height:5rem;margin-bottom:.6rem}
+.ap-back {margin:.5rem 0;order:-1;align-self:flex-start}
+.ap-restore {position:fixed;z-index:100;right:1rem;bottom:1rem}
+.ap-workspace [role=status]:not(:empty) {display:block;margin-top:.6rem}
+@media(min-width:1024px) {
+ .collection-edit__main-wrapper:has(.ap-workspace) {flex-direction:row-reverse}
+ .collection-edit__main-wrapper:has(.ap-workspace) .live-preview-window {width:var(--ap-preview-width,64%)}
+ .collection-edit__main-wrapper:has(.ap-workspace) .collection-edit__main {min-width:0;width:auto;flex:1}
+}
+.collection-edit__main-wrapper[data-ap-expanded] .collection-edit__main {display:none}
+.collection-edit__main-wrapper[data-ap-expanded] .live-preview-window {width:100%}
+@media(max-width:1199px){.ap-dashboard__pages{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:799px){.ap-dashboard__pages{grid-template-columns:repeat(2,minmax(0,1fr))}.ap-panel-size{display:none!important}}
+@media(max-width:479px){.ap-dashboard__pages{grid-template-columns:1fr}}

@@ -54,12 +54,13 @@ const copy: Record<Locale, QuickNavCopy> = {
     },
 };
 
-export type QuickNavOverrides = { quickNavTitle?: string; quickNavIntro?: string; quickNavFishTitle?: string; quickNavFishCta?: string; quickNavShrimpTitle?: string; quickNavShrimpCta?: string; quickNavSystemsTitle?: string; quickNavSystemsCta?: string };
+type ImageOverride = { url?: string | null; alt?: string | null } | null;
+export type QuickNavOverrides = { quickNavTitle?: string; quickNavIntro?: string; quickNavFishTitle?: string; quickNavFishCta?: string; quickNavShrimpTitle?: string; quickNavShrimpCta?: string; quickNavSystemsTitle?: string; quickNavSystemsCta?: string; quickNavFishImage?: ImageOverride; quickNavShrimpImage?: ImageOverride; quickNavSystemsImage?: ImageOverride };
 
 export function QuickNavBlocks({ overrides }: { overrides?: QuickNavOverrides }) {
     const { locale } = useSiteLocale();
     const defaults = copy[locale];
-    const section = { ...defaults, title: overrides?.quickNavTitle || defaults.title, intro: overrides?.quickNavIntro || defaults.intro, solutions: defaults.solutions.map((solution, index) => ({ ...solution, title: [overrides?.quickNavFishTitle, overrides?.quickNavShrimpTitle, overrides?.quickNavSystemsTitle][index] || solution.title, cta: [overrides?.quickNavFishCta, overrides?.quickNavShrimpCta, overrides?.quickNavSystemsCta][index] || solution.cta })) };
+    const section = { ...defaults, title: overrides?.quickNavTitle || defaults.title, intro: overrides?.quickNavIntro || defaults.intro, solutions: defaults.solutions.map((solution, index) => { const image = [overrides?.quickNavFishImage, overrides?.quickNavShrimpImage, overrides?.quickNavSystemsImage][index]; return { ...solution, title: [overrides?.quickNavFishTitle, overrides?.quickNavShrimpTitle, overrides?.quickNavSystemsTitle][index] || solution.title, cta: [overrides?.quickNavFishCta, overrides?.quickNavShrimpCta, overrides?.quickNavSystemsCta][index] || solution.cta, image: image?.url || solution.image, imageAlt: image?.alt || solution.imageAlt, uploadedImage: Boolean(image?.url) }; }) };
 
     return (
         <section id="quick-nav" aria-labelledby="quick-nav-title" className="bg-(--brand-paper) px-6 py-20 md:px-12 md:py-24 lg:px-20">
@@ -73,7 +74,7 @@ export function QuickNavBlocks({ overrides }: { overrides?: QuickNavOverrides })
                         <article key={solution.href} className="border-t border-(--brand-blue)/20 pt-5">
                             <Link href={solution.href} className="group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-(--brand-blue)">
                                 <div className="relative aspect-square overflow-hidden rounded-[8px] bg-(--brand-blue-soft)">
-                                    <Image src={solution.image} alt={solution.imageAlt} fill sizes="(max-width: 767px) 100vw, 33vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+                                    <Image src={solution.image} alt={solution.imageAlt} fill unoptimized={solution.uploadedImage} sizes="(max-width: 767px) 100vw, 33vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
                                 </div>
                                 <p className="mt-4 text-[0.72rem] font-medium uppercase tracking-[0.1em] text-(--brand-ink-muted)">{String(index + 1).padStart(2, "0")}</p>
                                 <h3 className="mt-2 max-w-[18ch] font-heading text-[clamp(1.5rem,2vw,2rem)] font-light leading-[1.08] text-(--brand-dark)">{solution.title}</h3>

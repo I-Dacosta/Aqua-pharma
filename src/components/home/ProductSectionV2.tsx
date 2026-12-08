@@ -49,7 +49,7 @@ export function ProductSectionV2({ asPage = false, content }: { asPage?: boolean
                         <article key={card.href} ref={(element) => { cardsRef.current[index] = element; }} className="group product-card-v2">
                             <Link href={card.href} className="block focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-(--brand-blue)">
                                 <div className="relative aspect-[4/3] overflow-hidden rounded-[8px] bg-(--brand-paper-mist)">
-                                    <Image src={card.image} alt={card.alt} fill sizes="(max-width: 767px) 100vw, 50vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.035]" />
+                                    <Image src={card.image} alt={card.alt} fill unoptimized={card.image.startsWith("http") || card.image.startsWith("/api/media/")} sizes="(max-width: 767px) 100vw, 50vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.035]" />
                                 </div>
                                 <div className="pt-5 md:pt-6">
                                     <p className="text-[0.7rem] text-(--brand-ink-muted)">{String(index + 1).padStart(3, "0")}</p>
