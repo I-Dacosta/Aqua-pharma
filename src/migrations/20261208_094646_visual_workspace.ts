@@ -331,9 +331,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "fish_page" ADD CONSTRAINT "fish_page_treatment_video_id_videos_id_fk" FOREIGN KEY ("treatment_video_id") REFERENCES "public"."videos"("id") ON DELETE set null ON UPDATE no action;
   CREATE INDEX "payload_locked_documents_rels_design_notes_id_idx" ON "payload_locked_documents_rels" USING btree ("design_notes_id");
   CREATE INDEX "payload_locked_documents_rels_videos_id_idx" ON "payload_locked_documents_rels" USING btree ("videos_id");
-  CREATE INDEX "fish_page_treatment_video_idx" ON "fish_page" USING btree ("treatment_video_id");
-  ALTER TABLE "media" DROP COLUMN "_objectkey";
-  ALTER TABLE "documents" DROP COLUMN "_objectkey";`)
+  CREATE INDEX "fish_page_treatment_video_idx" ON "fish_page" USING btree ("treatment_video_id");`)
 }
 
 export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
@@ -415,8 +413,6 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP INDEX "payload_locked_documents_rels_design_notes_id_idx";
   DROP INDEX "payload_locked_documents_rels_videos_id_idx";
   DROP INDEX "fish_page_treatment_video_idx";
-  ALTER TABLE "media" ADD COLUMN "_objectkey" varchar;
-  ALTER TABLE "documents" ADD COLUMN "_objectkey" varchar;
   ALTER TABLE "payload_locked_documents_rels" DROP COLUMN "design_notes_id";
   ALTER TABLE "payload_locked_documents_rels" DROP COLUMN "videos_id";
   ALTER TABLE "fish_page" DROP COLUMN "treatment_video_id";
