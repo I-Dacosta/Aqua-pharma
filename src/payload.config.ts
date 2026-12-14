@@ -44,8 +44,14 @@ export default buildConfig({
         fallback: true,
     },
     collections: [
-        { slug: "design-notes", admin: { group: "Editorial", useAsTitle: "target", defaultColumns: ["page", "target", "note", "status", "createdAt"] }, access: { read: authenticated, create: authenticated, update: authenticated, delete: authenticated }, fields: [
+        { slug: "design-notes", admin: { group: false, useAsTitle: "target", defaultColumns: ["page", "target", "note", "status", "createdAt"] }, access: { read: authenticated, create: authenticated, update: authenticated, delete: authenticated }, fields: [
             { name: "page", type: "text", required: true, maxLength: 160 }, { name: "target", type: "text", required: true, maxLength: 200 }, { name: "locale", type: "text", required: true, maxLength: 12 }, { name: "note", type: "textarea", required: true, maxLength: 4000 }, { name: "status", type: "select", options: ["open", "resolved"], defaultValue: "open", required: true },
+            { name: "anchor", type: "group", fields: [
+                { name: "region", type: "text", maxLength: 200 },
+                { name: "element", type: "text", maxLength: 240 },
+                { name: "x", type: "number", min: 0, max: 1 },
+                { name: "y", type: "number", min: 0, max: 1 },
+            ] },
         ] },
         { slug: "videos", admin: { group: groups.library, useAsTitle: "filename" }, access: { read: () => true, create: authenticated, update: authenticated, delete: authenticated }, upload: { staticDir: "media/videos", mimeTypes: ["video/mp4", "video/webm"] }, fields: [] },
         {

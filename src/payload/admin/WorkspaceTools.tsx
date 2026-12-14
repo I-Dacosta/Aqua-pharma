@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { ArrowLeft, Maximize2, Minimize2, Monitor, MessageSquarePlus } from "lucide-react";
+import { ArrowLeft, Maximize2, Minimize2, Monitor } from "lucide-react";
 import {
     BulkUploadProvider,
     BulkUploadDrawer,
@@ -17,13 +17,14 @@ import {
 } from "@payloadcms/ui";
 import { actionLabels, type ActionKey } from "../action-labels";
 import { sitePages } from "../site-pages";
+import { PreviewNotes } from "./PreviewNotes";
 
 const subscribeHeader = () => () => {};
 const getHeader = () => document.querySelector(".doc-header__header");
 const mediaField =
     /^(image|heroImage|teamImage|fishImage|shrimpImage|quickNav(Fish|Shrimp|Systems)Image|treatmentVideo)$/;
 const mediaSlot = (el: Element) => el.closest<HTMLElement>("[data-visual-field]")?.dataset.visualField;
-type Selection = { type: "note"; target: string } | { type: "label"; key: ActionKey };
+type Selection = { key: ActionKey };
 export function WorkspaceTools() {
     return (
         <BulkUploadProvider drawerSlugPrefix="ap-preview">
@@ -40,7 +41,6 @@ function Workspace() {
     const modified = useFormModified();
     const locale = useLocale().code;
     const identity = globalSlug ?? [collectionSlug, id ?? "new"].join("/");
-    const [noteMode, setNoteMode] = useState(false);
     const [full, setFull] = useState(false);
     const [hd, setHd] = useState(false);
     const [width, setWidth] = useState(36);
@@ -84,12 +84,6 @@ function Workspace() {
             parent.removeAttribute("data-ap-expanded");
         };
     }, [isLivePreviewing, iframeRef, loadedURL, width, full, hd, setZoom, setBreakpoint]);
-
-    useEffect(() => {
-        const root = iframeRef.current?.contentDocument?.documentElement;
-        root?.toggleAttribute("data-ap-note-mode", noteMode);
-        return () => root?.removeAttribute("data-ap-note-mode");
-    }, [noteMode, iframeRef, loadedURL]);
 
     const handlers = useRef<{
         click: (e: MouseEvent) => void;
@@ -135,34 +129,15 @@ function Workspace() {
         handlers.current = {
             click(e) {
                 const el = target(e);
-                if (!el) return;
+                if (!el || el.closest("[data-ap-note-layer]") || el.ownerDocument.documentElement.hasAttribute("data-ap-note-mode")) return;
                 const button = el.closest("a,button");
                 const action =
                     el.closest<HTMLElement>("[data-action-label]") ??
                     button?.querySelector<HTMLElement>("[data-action-label]");
                 const key = action?.dataset.actionLabel;
-                if (noteMode) {
-                    cancel(e);
-                    const container = el.closest("section[id],header,footer,nav");
-                    const targetName = el.closest(".map-section")
-                        ? "Global presence map"
-                        : button?.getAttribute("aria-label") ||
-                          button?.textContent?.trim() ||
-                          el.closest("h1,h2,h3")?.textContent ||
-                          el.tagName.toLowerCase();
-                    display({
-                        type: "note",
-                        target: [container?.id || container?.tagName.toLowerCase(), targetName]
-                            .filter(Boolean)
-                            .join(" / ")
-                            .slice(0, 200),
-                    });
-                    setNoteMode(false);
-                    return;
-                }
                 if (key && Object.hasOwn(actionLabels, key)) {
                     cancel(e);
-                    display({ type: "label", key: key as ActionKey }, action!.textContent ?? "");
+                    display({ key: key as ActionKey }, action!.textContent ?? "");
                     return;
                 }
                 const field = mediaSlot(el);
@@ -296,23 +271,17 @@ function Workspace() {
         setBusy(true);
         setStatus("");
         try {
-            const note = selected.type === "note";
-            const res = await fetch(note ? "/api/design-notes" : "/api/globals/interface-copy?locale=" + locale, {
+            const res = await fetch("/api/globals/interface-copy?locale=" + locale, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(
-                    selected.type === "note"
-                        ? { page: identity, locale, target: selected.target, note: value.trim() }
-                        : { [selected.key]: value.trim() },
-                ),
+                body: JSON.stringify({ [selected.key]: value.trim() }),
             });
             if (!res.ok) throw Error("Save failed. Check your session and try again.");
-            if (selected.type === "label")
-                iframeRef.current?.contentWindow?.postMessage(
+            iframeRef.current?.contentWindow?.postMessage(
                     { type: "aqua-shared-label", key: selected.key, value: value.trim() },
                     location.origin,
                 );
-            setStatus(note ? "Private note saved for developers." : "Shared label saved.");
+            setStatus("Shared label saved.");
             select(null);
             setValue("");
         } catch (error) {
@@ -369,17 +338,7 @@ function Workspace() {
                                 <Maximize2 size={15} />
                                 Full width
                             </button>
-                            <button
-                                type="button"
-                                aria-pressed={noteMode}
-                                onClick={() => {
-                                    setNoteMode(!noteMode);
-                                    setStatus(noteMode ? "" : "Select an element in the preview.");
-                                }}
-                            >
-                                <MessageSquarePlus size={15} />
-                                Add note
-                            </button>
+                            {(globalSlug || id) && <PreviewNotes key={identity + ":" + locale} page={identity} locale={locale} />}
                         </div>
                         <label className="ap-panel-size">
                             Panel width{" "}
@@ -394,21 +353,19 @@ function Workspace() {
                         {selected && (
                             <div className="ap-selection">
                                 <label>
-                                    {selected.type === "note"
-                                        ? "Developer note: " + selected.target
-                                        : "Shared button: " + actionLabels[selected.key]}
+                                    {"Shared button: " + actionLabels[selected.key]}
                                     <textarea
                                         value={value}
-                                        maxLength={selected.type === "note" ? 4000 : 200}
+                                        maxLength={200}
                                         onChange={(e) => setValue(e.target.value)}
                                     />
                                 </label>
                                 <button
                                     type="button"
-                                    disabled={busy || (selected.type === "note" && !value.trim())}
+                                    disabled={busy}
                                     onClick={saveSelection}
                                 >
-                                    {selected.type === "note" ? "Save private note" : "Save shared label"}
+                                    Save shared label
                                 </button>{" "}
                                 <button
                                     type="button"
@@ -421,15 +378,7 @@ function Workspace() {
                                 </button>
                             </div>
                         )}
-                        <span role="status">{status}</span>{" "}
-                        <a
-                            className="ap-notes-link"
-                            href={"/admin/collections/design-notes?where[page][equals]=" + encodeURIComponent(identity)}
-                            target="_blank"
-                            rel="noreferrer"
-                        >
-                            View page notes
-                        </a>
+                        <span role="status">{status}</span>
                     </div>
                     {full &&
                         createPortal(

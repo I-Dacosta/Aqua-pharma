@@ -15,3 +15,43 @@ html[data-ap-note-mode] .ap-preview-page :hover:not(:has(:hover)) {
     outline: 2px dashed #00859b;
     outline-offset: 2px;
 }
+
+[data-ap-note-layer] {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 0;
+    z-index: 2147483600;
+    pointer-events: none;
+    color: #242846;
+    font: 500 14px/1.4 system-ui, sans-serif;
+    letter-spacing: 0;
+}
+.ap-sticker-pin, .ap-sticker-dialog { position: absolute; pointer-events: auto; }
+.ap-sticker-pin {
+    display: grid; place-items: center;
+    min-width: 29px; height: 29px; padding: 0 5px;
+    transform: translate(-50%, -100%); border-radius: 12px 12px 12px 2px;
+    background: #ffda79; color: #26263d; border: 2px solid #44371c;
+    box-shadow: 0 2px 5px #17192033; font: 700 12px/1 system-ui, sans-serif; cursor: pointer;
+}
+.ap-sticker-dialog {
+    box-sizing: border-box; width: min(296px, calc(100% - 16px));
+    max-height: calc(100dvh - 16px); overflow: auto;
+    padding: 13px; border: 1px solid #b4a67f; border-top: 4px solid #edc45d;
+    background: #fffdf6; border-radius: 6px; box-shadow: 0 6px 24px #17192029;
+}
+.ap-sticker-heading, .ap-sticker-actions, .ap-sticker-actions button, .ap-sticker-actions small {
+    display: flex; align-items: center; gap: 6px;
+}
+.ap-sticker-heading button { margin-left: auto; }
+.ap-sticker-dialog button { color: inherit; cursor: pointer; padding: 4px; border-radius: 4px; }
+.ap-sticker-dialog button:disabled { opacity: .55; cursor: default; }
+.ap-sticker-dialog p { margin: 4px 0 8px; font-size: 12px; color: #524e47; overflow-wrap: anywhere; }
+.ap-sticker-dialog textarea {
+    box-sizing: border-box; display: block; width: 100%; height: 84px; min-height: 48px;
+    padding: 8px; border: 1px solid #aaa79a; background: white; border-radius: 4px; resize: vertical;
+    font: inherit; color: inherit;
+}
+.ap-sticker-actions { justify-content: space-between; margin-top: 10px; }
+.ap-sticker-actions button:last-child { padding: 6px 12px; background: #242846; color: white; }
+[data-ap-note-layer] :focus-visible { outline: 2px solid #006b85; outline-offset: 2px; }

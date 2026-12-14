@@ -1,28 +1,146 @@
-// Run against the local development server: pnpm exec payload run scripts/check-visual-editor.ts
+// Against an existing local server: AQUA_SITE_URL=http://localhost:3002 pnpm exec payload run scripts/check-visual-editor.ts
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { chromium } from "playwright";
+import { chromium, type Browser, type Page } from "playwright";
 import { getPayload } from "payload";
 import config from "../src/payload.config";
 
-if (!["127.0.0.1", "localhost"].includes(new URL(process.env.DATABASE_URL || "").hostname))
+const loopback = new Set(["127.0.0.1", "localhost", "[::1]"]);
+if (!loopback.has(new URL(process.env.DATABASE_URL || "").hostname))
     throw Error("Local database required");
-const baseURL = "http://localhost:3002";
+const site = new URL(process.env.AQUA_SITE_URL ?? "http://localhost:3002");
+if (!["http:", "https:"].includes(site.protocol) || !loopback.has(site.hostname) || site.username || site.password)
+    throw Error("AQUA_SITE_URL must be a loopback HTTP(S) URL");
+const baseURL = site.origin;
+const mapCanvas = ".map-section__map-shell canvas";
+const note = "Map feedback " + randomUUID();
+const editedNote = note + " (edited)";
+const otherLocaleNote = note + " (locale control)";
+const otherPageNote = note + " (page control)";
+const legacyNote = note + " (legacy)";
 const db = await getPayload({ config });
-const email = "editor-test-" + randomUUID() + "@example.invalid",
-    password = randomUUID();
-const user = await db.create({ collection: "users", data: { email, password } });
-const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] });
-let noteID: number | undefined;
-const mediaIDs: number[] = [];
-const labelTest = "Browse events " + randomUUID();
-const oldLabel = (await db.findGlobal({ slug: "interface-copy", locale: "en", fallbackLocale: false })).allNews ?? null;
+
+async function checkNotes(page: Page, browser: Browser) {
+    const frame = page.frameLocator("#live-preview-iframe");
+    const dialog = frame.getByRole("dialog", { name: /note/i });
+    const field = dialog.getByRole("textbox", { name: "Note", exact: true });
+    const save = dialog.getByRole("button", { name: "Save note", exact: true });
+    const pin = (id: number) => frame.getByRole("button", { name: `Open note ${id}`, exact: true });
+    const toolbar = page.locator(".ap-workspace");
+    await toolbar.getByRole("button", { name: "Add note", exact: true }).click();
+    await toolbar.getByRole("button", { name: "Add note", exact: true, pressed: true }).waitFor();
+    await frame.locator(mapCanvas).click();
+    await field.fill(note);
+    await save.click();
+    await dialog.waitFor({ state: "hidden" });
+    const { docs } = await db.find({ collection: "design-notes", where: { note: { equals: note } }, depth: 0 });
+    assert.equal(docs.length, 1, "Saving should persist exactly one note");
+    const [{ id, target, anchor, page: notePage, locale, status }] = docs;
+    assert.ok(Number.isInteger(id));
+    assert.equal(notePage, "homepage-copy");
+    assert.equal(locale, "en");
+    assert.equal(status, "open");
+    assert.equal(anchor?.element, "map");
+    assert.ok(typeof anchor.x === "number" && typeof anchor.y === "number");
+    await pin(id).waitFor();
+
+    const anon = await browser.newContext({ baseURL, reducedMotion: "reduce" });
+    try {
+        assert.equal((await anon.request.get("/api/design-notes")).status(), 403);
+        assert.equal((await anon.request.get("/api/design-notes/" + id)).status(), 403);
+        const publicPage = await anon.newPage();
+        assert.ok((await publicPage.goto("/"))?.ok());
+        await publicPage.locator(mapCanvas).waitFor();
+        assert.equal(await publicPage.getByRole("button", { name: /^Open note \d+$/, includeHidden: true }).count(), 0);
+        assert.ok(!(await publicPage.content()).includes(note), "Public page exposed private note text");
+    } finally {
+        await anon.close();
+    }
+
+    // Reuse the same anchor: either control would render here if its scope filter were lost.
+    const otherPins = [];
+    for (const data of [
+        { page: notePage, locale: "es", note: otherLocaleNote },
+        { page: "about-page", locale, note: otherPageNote },
+    ]) {
+        const control = await db.create({ collection: "design-notes", data: { ...data, target, anchor, status } });
+        otherPins.push(control.id);
+    }
+    const legacy = await db.create({collection: "design-notes", data: {
+        page: notePage, locale, target: "Former section", note: legacyNote, status: "open",
+    }});
+    await page.reload();
+    await pin(id).waitFor();
+    for (const control of otherPins) assert.equal(await pin(control).count(), 0, `Out-of-scope pin ${control} appeared`);
+    await toolbar.getByLabel("Open a page note").selectOption(String(legacy.id));
+    assert.equal(await field.inputValue(), legacyNote);
+    await dialog.getByRole("button", { name: "Close note" }).click();
+    await page.setViewportSize({ width: 1370, height: 850 });
+    await pin(id).scrollIntoViewIfNeeded();
+    await pin(id).evaluate((button, location) => {
+        const canvas = button.ownerDocument.querySelector(".map-section__map-shell")!.getBoundingClientRect();
+        const pin = button.getBoundingClientRect();
+        if (Math.abs(pin.bottom - (canvas.top + canvas.height * location.y)) > 3 ||
+            Math.abs(pin.left + pin.width/2 - (canvas.left + canvas.width * location.x)) > 3) {
+            throw Error("Resized pin is no longer at the saved point on the map");
+        }
+    }, { x: anchor.x, y: anchor.y });
+    await page.setViewportSize({ width: 1748, height: 945 });
+    await pin(id).click();
+    assert.equal(await field.inputValue(), note);
+    await field.fill(editedNote);
+    await save.click();
+    await dialog.waitFor({ state: "hidden" });
+    await page.reload();
+    await pin(id).click();
+    assert.equal(await field.inputValue(), editedNote);
+    await dialog.getByRole("button", { name: "Resolve", exact: true }).click();
+    await dialog.waitFor({ state: "hidden" });
+    await pin(id).waitFor({ state: "hidden" });
+    assert.equal((await db.findByID({ collection: "design-notes", id })).status, "resolved");
+    await toolbar.getByLabel("Open a page note").selectOption(String(id));
+    await dialog.getByRole("button", { name: "Reopen", exact: true }).click();
+    await pin(id).waitFor();
+    console.log("Note placement, persistence, editing, resolution, page/locale scope and privacy OK");
+}
+
+const cleanup: (() => Promise<unknown>)[] = [async () => db.db.destroy?.()];
 try {
+    const email = "editor-test-" + randomUUID() + "@example.invalid", password = randomUUID();
+    const user = await db.create({ collection: "users", data: { email, password } });
+    cleanup.push(() => db.delete({ collection: "users", id: user.id }));
+    cleanup.push(async () => {
+        const locks = await db.find({ collection: "payload-locked-documents", depth: 0, pagination: false });
+        for (const lock of locks.docs) if (lock.user?.value === user.id)
+            await db.delete({ collection: "payload-locked-documents", id: lock.id });
+    });
+    cleanup.push(async () => {
+        const result = await db.delete({
+            collection: "design-notes",
+            where: { note: { in: [note, editedNote, otherLocaleNote, otherPageNote, legacyNote] } },
+        });
+        assert.deepEqual(result.errors, []);
+    });
+    const labelTest = "Browse events " + randomUUID();
+    const oldLabel = (await db.findGlobal({ slug: "interface-copy", locale: "en", fallbackLocale: false })).allNews ?? null;
+    cleanup.push(async () => {
+        if ((await db.findGlobal({ slug: "interface-copy", locale: "en", fallbackLocale: false })).allNews === labelTest)
+            await db.updateGlobal({ slug: "interface-copy", locale: "en", data: { allNews: oldLabel } });
+    });
+    const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] });
+    cleanup.push(() => browser.close());
     const page = await browser.newPage({ baseURL, viewport: { width: 1748, height: 945 }, reducedMotion: "reduce" });
-    page.on("response", async (r) => {
+    const mediaUploads: Promise<number | undefined>[] = [];
+    cleanup.push(async () => {
+        const ids = (await Promise.all(mediaUploads)).filter((id): id is number => typeof id === "number");
+        if (ids.length) {
+            const result = await db.delete({ collection: "media", where: { id: { in: ids } } });
+            assert.deepEqual(result.errors, []);
+        }
+    });
+    page.on("response", (r) => {
         if (r.request().method() === "POST" && new URL(r.url()).pathname === "/api/media" && r.ok()) {
-            const body = await r.json().catch(() => null);
-            if (typeof body?.doc?.id === "number") mediaIDs.push(body.doc.id);
+            mediaUploads.push(r.json().then((body) => body?.doc?.id).catch(() => undefined));
         }
     });
     const errors: string[] = [];
@@ -57,18 +175,7 @@ try {
     );
     await editor.getByRole("button", { name: "Full width", exact: true }).click();
     await page.getByRole("button", { name: "Show editor" }).click();
-    await editor.getByRole("button", { name: "Add note" }).click();
-    await frame.locator(".map-section__map-shell canvas").click();
-    const note = "Map feedback " + randomUUID();
-    await editor.locator("textarea").fill(note);
-    const saved = page.waitForResponse((r) => r.url().includes("/api/design-notes") && r.request().method() === "POST");
-    await editor.getByText("Save private note").click();
-    const response = await saved;
-    assert.ok(response.ok());
-    noteID = (await response.json()).doc.id;
-    const anon = await browser.newContext({ baseURL });
-    assert.equal((await anon.request.get("/api/design-notes/" + noteID)).status(), 403);
-    await anon.close();
+    await checkNotes(page, browser);
     await frame.locator("[data-action-label=allNews]").click();
     await editor.locator("textarea").waitFor();
     assert.ok(await editor.locator("textarea").inputValue());
@@ -120,15 +227,14 @@ try {
     );
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.deepEqual(errors, []);
-    console.log("HD fit, full width, developer note/privacy, CTA selection, page switch and video picker OK");
+    console.log("HD fit, full width, CTA selection, page switch and video picker OK");
 } finally {
-    await browser.close();
-    if ((await db.findGlobal({ slug: "interface-copy", locale: "en", fallbackLocale: false })).allNews === labelTest)
-        await db.updateGlobal({ slug: "interface-copy", locale: "en", data: { allNews: oldLabel } });
-    for (const id of mediaIDs) await db.delete({ collection: "media", id });
-    if (noteID) await db.delete({ collection: "design-notes", id: noteID });
-    const locks = await db.find({ collection: "payload-locked-documents", depth: 0, pagination: false });
-    for (const lock of locks.docs) if (lock.user?.value === user.id) await db.delete({collection:"payload-locked-documents",id:lock.id});
-    await db.delete({ collection: "users", id: user.id });
-    await db.db.destroy?.();
+    for (const release of cleanup.reverse()) {
+        try {
+            await release();
+        } catch (error) {
+            console.error("Smoke cleanup failed:", error);
+            process.exitCode = 1;
+        }
+    }
 }

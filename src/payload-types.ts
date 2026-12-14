@@ -190,6 +190,12 @@ export interface DesignNote {
   locale: string;
   note: string;
   status: 'open' | 'resolved';
+  anchor?: {
+    region?: string | null;
+    element?: string | null;
+    x?: number | null;
+    y?: number | null;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -445,6 +451,14 @@ export interface DesignNotesSelect<T extends boolean = true> {
   locale?: T;
   note?: T;
   status?: T;
+  anchor?:
+    | T
+    | {
+        region?: T;
+        element?: T;
+        x?: T;
+        y?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }

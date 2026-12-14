@@ -16,7 +16,6 @@ const groups = [
     ],
     ["Events & News", [["Edit stories and events", "events-news"]]],
     ["HSE documents", [["Safety documents", "hse-documents"]]],
-    ["Editorial", [["Developer notes", "design-notes"]]],
     ["Admin", [["Users", "users"]]],
 ] as const;
 
