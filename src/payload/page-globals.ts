@@ -62,6 +62,16 @@ const sectionsField: Field = {
 const pagesGroup = t("Website pages", "Sider på nettstedet");
 const preview = (path: string) => () => path;
 
+const headerImages = (): Field[] => ["heroImage", "heroImage2", "heroImage3"].map((name, i) => ({
+    name, type: "upload", relationTo: "media", label: `Header image ${i + 1}`,
+    admin: { description: "Shared across languages. Leave empty to use the default photo for this slide." },
+}));
+
+const stepVideos = (): Field[] => ["treatmentVideo", "treatmentVideo2", "treatmentVideo3"].map((name, i) => ({
+    name, type: "upload", relationTo: "videos", label: `Tarpaulin treatment: step ${i + 1}`,
+    admin: { description: "Leave empty to use the original trimmed clip." },
+}));
+
 const conceptPage = (slug: string, label: Bilingual, path: string): GlobalConfig => ({
     slug,
     label,
@@ -69,12 +79,12 @@ const conceptPage = (slug: string, label: Bilingual, path: string): GlobalConfig
     access,
     fields: [{ name: "visualPreviewBridge", type: "ui", admin: { components: { Field: "/payload/admin/VisualPreviewBridge#VisualPreviewBridge" } } }, { type: "tabs", tabs: [
         tab(t("Page header", "Toppen av siden"), [
-            { name: "heroImage", label: "Header image", type: "upload", relationTo: "media", admin: { description: "Shared across languages. Leave empty to use the default image." } },
+            ...headerImages(),
             text("eyebrow", t("Small label above the title", "Liten etikett over tittelen")),
             text("title", t("Page title", "Sidetittel")),
             area("intro", t("Intro text", "Introduksjon"), undefined, 4),
         ]),
-        tab(t("Sections", "Seksjoner"), [...(slug === "fish-page" ? [{ name: "treatmentVideo", label: "Tarpaulin treatment video", type: "upload" as const, relationTo: "videos" as const }] : []), sectionsField]),
+        tab(t("Sections", "Seksjoner"), [...(slug === "fish-page" ? stepVideos() : []), sectionsField]),
     ] }],
 });
 
@@ -83,8 +93,7 @@ export const pageGlobals: GlobalConfig[] = [
         slug: "about-page", label: t("About Us", "Om oss"), access,
         admin: { group: pagesGroup, preview: preview("/about"), livePreview: { url: previewURL("about"), openByDefault: false }, description: t("Text on /about.", "Tekst på /about.") },
         fields: [{ name: "visualPreviewBridge", type: "ui", admin: { components: { Field: "/payload/admin/VisualPreviewBridge#VisualPreviewBridge" } } }, { type: "tabs", tabs: [
-            tab(t("Hero", "Toppen"), [{ name: "heroImage", label: "Header image", type: "upload", relationTo: "media" }, text("heroKicker", t("Small label", "Liten etikett")), text("heroTitle", t("Title", "Tittel")), area("heroDescription", t("Text", "Tekst"))]),
-            tab(t("Who We Are", "Hvem vi er"), [area("whoWeAre", t("Who We Are text", "Tekst om hvem vi er"), undefined, 4)]),
+            tab(t("Hero", "Toppen"), [...headerImages(), text("heroKicker", t("Small label", "Liten etikett")), text("heroTitle", t("Title", "Tittel")), area("heroDescription", t("Text", "Tekst")), { name: "whoWeAre", type: "textarea", localized: true, admin: { hidden: true } }]),
             tab(t("Mission and Values", "Misjon og verdier"), [
                 area("valuesIntro", t("Intro (large text)", "Introduksjon (stor tekst)")),
                 area("valuesBody", t("Commitment", "Forpliktelse")),
@@ -111,10 +120,10 @@ export const pageGlobals: GlobalConfig[] = [
         slug: "systems-page", label: t("Systems & Services", "Systemer og tjenester"), access,
         admin: { group: pagesGroup, preview: preview("/systems-services"), livePreview: { url: previewURL("systems"), openByDefault: false }, description: t("Text on /systems-services.", "Tekst på /systems-services.") },
         fields: [{ name: "visualPreviewBridge", type: "ui", admin: { components: { Field: "/payload/admin/VisualPreviewBridge#VisualPreviewBridge" } } }, { type: "tabs", tabs: [
-            tab(t("Page header", "Toppen av siden"), [{ name: "heroImage", label: "Header image", type: "upload", relationTo: "media" }, text("title", t("Page title", "Sidetittel")), area("intro", t("Intro text", "Introduksjon"), undefined, 4)]),
+            tab(t("Page header", "Toppen av siden"), [...headerImages(), text("title", t("Page title", "Sidetittel")), area("intro", t("Intro text", "Introduksjon"), undefined, 4)]),
             tab(t("Dosing systems", "Doseringssystemer"), [
                 { name: "units", label: t("Dosing units", "Doseringsenheter"), type: "array", localized: true, labels: { singular: t("Unit", "Enhet"), plural: t("Units", "Enheter") },
-                    admin: { initCollapsed: true, description: t("Text for the S, N and W units. The unit letter is fixed; the equipment selector uses the figures in code.", "Tekst for enhetene S, N og W. Bokstaven er fast; utstyrsvelgeren bruker tallene i koden."), components: { RowLabel: "/payload/admin/SectionRowLabel#TextRowLabel" } },
+                    admin: { initCollapsed: true, description: t("Text for the S, N and W units. The unit letter is fixed.", "Tekst for enhetene S, N og W. Bokstaven er fast."), components: { RowLabel: "/payload/admin/SectionRowLabel#TextRowLabel" } },
                     fields: [
                         { name: "unit", label: t("Unit", "Enhet"), type: "text", required: true, admin: { readOnly: true } },
                         { type: "row", fields: [
@@ -123,7 +132,7 @@ export const pageGlobals: GlobalConfig[] = [
                         ] },
                         { name: "notes", label: t("Notes", "Merknader"), type: "textarea", admin: { rows: 2 } },
                     ] },
-                list("highlights", t("Equipment highlights", "Utstyrets fordeler"), t("Bullet list under the comparison table.", "Punktlisten under sammenligningstabellen.")),
+                list("highlights", t("Equipment highlights", "Utstyrets fordeler"), t("Highlights below the units.", "Punktlisten under enhetene.")),
             ]),
             tab(t("Protocols & support", "Protokoller og støtte"), [area("protocolsBody", t("Protocols", "Protokoller")), area("onSiteBody", t("On-Site Support", "Støtte på stedet"))]),
             tab(t("HSE", "HSE"), [

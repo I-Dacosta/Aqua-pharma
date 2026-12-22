@@ -7,6 +7,7 @@ import { ArrowRight } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useSiteLocale } from "@/components/core/SiteLocaleProvider";
+import { ConceptIcon } from "@/components/core/ConceptIcon";
 import { conceptsHub, type ConceptsHubContent } from "@/data/concepts-hub";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -47,17 +48,16 @@ export function ProductSectionV2({ asPage = false, content }: { asPage?: boolean
                 <div className="grid grid-cols-1 gap-x-[clamp(1.25rem,2.4vw,2.5rem)] gap-y-14 md:grid-cols-2 md:gap-y-0">
                     {hub.cards.map((card, index) => (
                         <article key={card.href} ref={(element) => { cardsRef.current[index] = element; }} className="group product-card-v2">
-                            <Link href={card.href} className="block focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-(--brand-blue)">
-                                <div className="relative aspect-[4/3] overflow-hidden rounded-[8px] bg-(--brand-paper-mist)">
+                            <Link href={card.href} className="flex h-full flex-col items-start focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-(--brand-blue)">
+                                <div className="relative aspect-video w-full overflow-hidden rounded-[8px] bg-(--brand-paper-mist)">
                                     <Image src={card.image} alt={card.alt} fill unoptimized={card.image.startsWith("http") || card.image.startsWith("/api/media/")} sizes="(max-width: 767px) 100vw, 50vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.035]" />
                                 </div>
-                                <div className="pt-5 md:pt-6">
-                                    <p className="text-[0.7rem] text-(--brand-ink-muted)">{String(index + 1).padStart(3, "0")}</p>
-                                    <h3 className="mt-3 min-h-[2.3em] max-w-[18ch] font-heading text-[clamp(1.5rem,2.05vw,2.05rem)] font-light leading-[1.08] text-(--brand-dark)">{card.title}</h3>
-                                    <p className="mt-4 max-w-[42rem] font-light leading-7 text-(--brand-dark)/75">{card.description}</p>
-                                    <div className="mt-5 border-t border-(--brand-dark)/20" />
-                                    <span className="brand-button mt-5">{card.cta}<ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:translate-x-1" strokeWidth={1.5} /></span>
-                                </div>
+                                <h3 className="order-first mb-5 flex w-full items-center gap-3 border-t-2 border-(--brand-cyan) pt-5 font-heading text-2xl font-medium leading-tight text-(--brand-blue) lg:text-3xl">
+                                    <ConceptIcon href={card.href} />
+                                    {card.title}
+                                </h3>
+                                <p className="my-5 max-w-[42rem] font-light leading-7 text-(--brand-dark)/75">{card.description}</p>
+                                <span className="brand-button mt-auto">{card.cta}<ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:translate-x-1" strokeWidth={1.5} /></span>
                             </Link>
                         </article>
                     ))}

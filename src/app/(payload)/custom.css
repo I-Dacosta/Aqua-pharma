@@ -86,3 +86,11 @@ html[data-theme="dark"] .ap-button--primary { border-color: var(--ap-cyan); back
 @media(max-width:1199px){.ap-dashboard__pages{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:799px){.ap-dashboard__pages{grid-template-columns:repeat(2,minmax(0,1fr))}.ap-panel-size{display:none!important}}
 @media(max-width:479px){.ap-dashboard__pages{grid-template-columns:1fr}}
+
+/* Payload's full-screen mobile drawer pushes the editor past the viewport. */
+@media (max-width: 768px) {
+  .template-default--nav-open .template-default__wrap {
+    visibility: hidden;
+    overflow: clip;
+  }
+}

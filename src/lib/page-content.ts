@@ -1,7 +1,7 @@
 import { getPayload } from "payload";
 import config from "@/payload.config";
 import type { Locale } from "@/i18n/config";
-import type { ArchitecturePage } from "@/data/architecture-pages";
+import { pageMedia, type ArchitecturePage } from "@/data/architecture-pages";
 import type { Offer } from "@/components/core/ConceptBlocks";
 import { cache } from "react";
 
@@ -50,6 +50,7 @@ export function mergeArchitecturePage(page: ArchitecturePage, doc: Doc): Archite
     const image = typeof doc.heroImage === "object" && doc.heroImage ? doc.heroImage as Doc : {};
     return {
         ...page,
+        ...pageMedia(doc),
         image: pickText(image.url, page.image),
         imageAlt: pickText(image.alt, page.imageAlt),
         eyebrow: pickText(doc.eyebrow, page.eyebrow),
@@ -57,8 +58,6 @@ export function mergeArchitecturePage(page: ArchitecturePage, doc: Doc): Archite
         intro: pickText(doc.intro, page.intro),
         sections: page.sections.map((section) => {
             const row = rows.get(section.id);
-            const video = doc.treatmentVideo as {url?: string} | null;
-            if (section.id === "bath-treatments" && section.video && video?.url) section = { ...section, video: { ...section.video, src: video.url } };
             if (!row) return section;
             return {
                 ...section,

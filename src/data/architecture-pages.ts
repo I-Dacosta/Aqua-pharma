@@ -11,9 +11,7 @@ export type ArchitectureSection = {
     offers?: Offer[];
     link?: { label: string; href: string };
     image?: { src: string; alt: string };
-    gallery?: { src: string; alt: string }[];
     map?: boolean;
-    video?: { src: string; poster?: string; label: string };
     sustainability?: boolean;
     dosingSummary?: boolean;
     hse?: boolean;
@@ -25,6 +23,8 @@ export type ArchitecturePage = {
     intro: string;
     image: string;
     imageAlt: string;
+    extra?: (string | undefined)[];
+    stepVideos?: (string | undefined)[];
     sections: ArchitectureSection[];
 };
 
@@ -57,7 +57,6 @@ export const architecturePages = {
                     "Placing the hoses",
                     "Cage enclosed by tarpaulin for treatment",
                 ],
-                video: { src: "/VIDEO-2025-10-15-09-56-06.mp4", poster: "/images/wp/products/bath-detail.jpg", label: "Treatment video" },
                 sustainability: true,
             },
             {
@@ -171,7 +170,6 @@ export const architecturePages = {
                     },
                 ],
                 sustainability: true,
-                dosingSummary: true,
             },
             {
                 id: "outbreak-control",
@@ -214,11 +212,6 @@ export const architecturePages = {
                 id: "rd-markets-contacts",
                 title: "R&D / Markets & Contacts",
                 body: "Markets: Ecuador · Indonesia · Australia.",
-                gallery: [
-                    { src: "/images/wp/media/seatru.jpg", alt: "SEATRU research team at a shrimp facility" },
-                    { src: "/images/wp/products/water-chapter-oxygenation.jpg", alt: "Shrimp pond oxygenation trial" },
-                    { src: "/images/wp/products/water-chapter-preparation.jpg", alt: "Preparing a pond treatment" },
-                ],
                 link: { label: "See our R&D", href: "/rd#seatru-research-facilities" },
                 map: true,
             },
@@ -272,17 +265,19 @@ export const architecturePages = {
             {
                 id: "trial-research-pictures",
                 title: "Applications – Trial Research Pictures",
-                gallery: [
-                    { src: "/images/wp/media/breeze-trials.jpg", alt: "Field trial at a salmon farm" },
-                    { src: "/images/wp/products/bath-chapter-research.jpg", alt: "Researchers during a bath treatment trial" },
-                    { src: "/images/wp/pioneering/titrations.jpg", alt: "Titration during a treatment trial" },
-                    { src: "/images/wp/pioneering/pre-dose.jpg", alt: "Pre-dose stage of a tarpaulin treatment" },
-                ],
                 link: { label: "Explore fish applications", href: "/concepts/fish#species-applications" },
             },
         ],
     },
 } satisfies Record<string, ArchitecturePage>;
+
+export function pageMedia(doc: Record<string, unknown>) {
+    const url = (value: unknown) => (value as { url?: string } | null)?.url;
+    return {
+        extra: [doc.heroImage2, doc.heroImage3].map(url),
+        stepVideos: [doc.treatmentVideo, doc.treatmentVideo2, doc.treatmentVideo3].map(url),
+    };
+}
 
 export function getArchitecturePages(locale: Locale) {
     if (locale === "es") return architecturePagesEs;

@@ -4,6 +4,7 @@ export type MapLayerDefinition = Parameters<maplibregl.Map['addLayer']>[0];
 
 export type CountryItem = {
     iso: string;
+    flag: string;
     name: string;
     focus: [number, number];
     highlightIso?: string;
@@ -15,13 +16,20 @@ export type CountryItem = {
     region: string;
     email?: string;
     phone?: string;
-    aquacultureLabel: string;
+    aquacultureLabel: 'Fish' | 'Shrimp' | 'Systems';
     productHref: string;
 };
+
+export function marketIconClass(country: CountryItem) {
+    return country.aquacultureLabel === 'Systems'
+        ? 'map-market-dot'
+        : `map-species-icon map-species-icon--${country.aquacultureLabel.toLowerCase()}`;
+}
 
 export const COUNTRIES: CountryItem[] = [
     {
         iso: 'AUS',
+        flag: 'au',
         name: 'Australia',
         focus: [133.8, -25.3],
         highlightIso: 'AUS',
@@ -37,6 +45,7 @@ export const COUNTRIES: CountryItem[] = [
     },
     {
         iso: 'BEL',
+        flag: 'be',
         name: 'Belgium',
         focus: [4.6, 50.8],
         highlightIso: 'BEL',
@@ -52,6 +61,7 @@ export const COUNTRIES: CountryItem[] = [
     },
     {
         iso: 'CAN',
+        flag: 'ca',
         name: 'Canada',
         focus: [-104, 56],
         highlightIso: 'CAN',
@@ -67,6 +77,7 @@ export const COUNTRIES: CountryItem[] = [
     },
     {
         iso: 'CHL',
+        flag: 'cl',
         name: 'Chile',
         focus: [-72.5, -37.7],
         highlightIso: 'CHL',
@@ -82,6 +93,7 @@ export const COUNTRIES: CountryItem[] = [
     },
     {
         iso: 'ECU',
+        flag: 'ec',
         name: 'Ecuador',
         focus: [-79.2, -1.5],
         highlightIso: 'ECU',
@@ -97,6 +109,7 @@ export const COUNTRIES: CountryItem[] = [
     },
     {
         iso: 'IDN',
+        flag: 'id',
         name: 'Indonesia',
         focus: [118, -2.4],
         highlightIso: 'IDN',
@@ -112,6 +125,7 @@ export const COUNTRIES: CountryItem[] = [
     },
     {
         iso: 'NOR',
+        flag: 'no',
         name: 'Norway',
         focus: [10.4, 64.8],
         highlightIso: 'NOR',
@@ -127,6 +141,7 @@ export const COUNTRIES: CountryItem[] = [
     },
     {
         iso: 'SCT',
+        flag: 'gb-sct',
         name: 'Scotland',
         focus: [-3.5, 56.4],
         highlightIso: 'GBR',
@@ -142,6 +157,7 @@ export const COUNTRIES: CountryItem[] = [
     },
     {
         iso: 'GRC',
+        flag: 'gr',
         name: 'Greece',
         focus: [23.7, 38],
         highlightIso: 'GRC',

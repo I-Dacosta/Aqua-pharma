@@ -6,7 +6,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 const initialData: Record<string, unknown> = {};
 const previewData = async ({ data }: { data: { data?: Record<string, unknown> } }) => {
     const value = { ...data.data };
-    await Promise.all(["heroImage", "teamImage"].map(async name => {
+    await Promise.all(["heroImage", "heroImage2", "heroImage3", "teamImage"].map(async name => {
         if (typeof value[name] !== "number" && typeof value[name] !== "string") return;
         const response = await fetch(`/api/media/${encodeURIComponent(String(value[name]))}`, { credentials: "same-origin" });
         if (response.ok) value[name] = await response.json();
@@ -17,7 +17,7 @@ const previewData = async ({ data }: { data: { data?: Record<string, unknown> } 
 const fields: Record<"about" | "systems" | "contact", Record<string, string>> = {
     about: {
         "#about-hero p:first-child": "heroKicker", "#about-hero h1": "heroTitle", "#about-hero .type-body": "heroDescription",
-        "#who-we-are .space-y-7 > p:first-child": "whoWeAre", "#our-mission .space-y-6 > p:nth-child(1)": "valuesIntro",
+        "#our-mission .space-y-6 > p:nth-child(1)": "valuesIntro",
         "#our-mission .space-y-6 > p:nth-child(2)": "valuesBody", "#our-mission .space-y-6 > p:nth-child(3)": "valuesAmbition",
         "#our-mission .space-y-6 > p:nth-child(4)": "valuesHumanRights", "#our-mission aside h3": "certificationsTitle",
         "#our-mission aside p": "certificationsBody", "#team h2": "teamTitle", "#team p:has(+ h2)": "teamKicker",
@@ -53,7 +53,7 @@ export function PageVisualPreview({ kind, children }: { kind: "about" | "systems
                 if (rowIndex < 0) continue;
                 for (const [offset, name] of [[1, "kind"], [2, "capacity"], [3, "notes"]] as const) {
                     mappings[`#dosing-systems article:nth-child(${index + 1}) p:nth-of-type(${offset})`] = `units.${rowIndex}.${name}`;
-                    mappings[`#dosing-systems tbody tr:nth-child(${index + 1}) td:nth-of-type(${offset})`] = `units.${rowIndex}.${name}`;
+
                 }
             }
             for (const name of ["highlights", "safetyGuides"] as const) {
@@ -62,7 +62,11 @@ export function PageVisualPreview({ kind, children }: { kind: "about" | "systems
             }
         }
         const marked: HTMLElement[] = [];
-        const imageMappings = kind === "about" ? { "#about-hero > div.absolute": "heroImage", "#team div.relative:has(img)": "teamImage" } : kind === "systems" ? { "main > header > div.absolute": "heroImage" } : {};
+        const imageMappings: Record<string, string> = {};
+        if (kind === "about" || kind === "systems") {
+            for (const path of ["heroImage", "heroImage2", "heroImage3"]) imageMappings[`[data-header-slide="${path}"]`] = path;
+            if (kind === "about") imageMappings["#team [data-team-image]"] = "teamImage";
+        }
         for (const [selector, path] of Object.entries(imageMappings)) {
             root.current.querySelectorAll<HTMLElement>(selector).forEach(element => {
                 const image = element.querySelector("img") ?? element.closest("header")?.querySelector("img");

@@ -147,6 +147,9 @@ try {
     page.on("pageerror", (e) => errors.push(e.message));
     const login = await page.request.post("/api/users/login", { data: { email, password } });
     assert.ok(login.ok());
+    for (const path of ["/about/media", "/editor-preview/media-page?locale=en", "/api/globals/media-page"]) {
+        assert.equal((await page.request.get(path)).status(), 200, path);
+    }
     await page.goto("/admin");
     await page.locator(".ap-card").first().waitFor();
     assert.equal(await page.locator(".ap-card").first().getByText("Edit visually").count(), 1);
@@ -176,6 +179,9 @@ try {
     await editor.getByRole("button", { name: "Full width", exact: true }).click();
     await page.getByRole("button", { name: "Show editor" }).click();
     await checkNotes(page, browser);
+    await frame.locator("[data-action-label=exploreConcepts]").click();
+    await editor.locator(".ap-selection textarea").waitFor();
+    assert.equal(await editor.locator(".ap-selection textarea").inputValue(), "Explore our concepts");
     await frame.locator("[data-action-label=allNews]").click();
     await editor.locator("textarea").waitFor();
     assert.ok(await editor.locator("textarea").inputValue());
@@ -201,16 +207,25 @@ try {
     page.on("dialog", (d) => d.accept());
     await editor.getByLabel("Page to edit").selectOption("fish-page");
     await frame.locator("video[data-visual-field=treatmentVideo]").waitFor();
-    await frame.locator("video[data-visual-field=treatmentVideo]").click();
-    await page.locator(".list-drawer:visible").last().waitFor();
-    await page.keyboard.press("Escape");
-    await frame.locator("video").evaluate((el) => {
+    for (const suffix of ["", "2", "3"]) {
+        assert.equal(await frame.locator(`video[data-visual-field=treatmentVideo${suffix}]`).count(), 1);
+        assert.equal(await frame.locator(`[data-visual-field=heroImage${suffix}]`).count(), 1);
+    }
+    await frame.getByRole("button", { name: "Show photo 2" }).click();
+    await frame.locator("[data-visual-field=heroImage2]:not([inert])").waitFor();
+    for (const suffix of ["", "2", "3"]) {
+        await frame.locator(`video[data-visual-field=treatmentVideo${suffix}]`).click();
+        await page.locator(".list-drawer:visible").last().waitFor({ timeout: 7000 });
+        await page.keyboard.press("Escape");
+        await page.locator(".list-drawer:visible").last().waitFor({ state: "hidden" });
+    }
+    await frame.locator("video").first().evaluate((el) => {
         const t = new DataTransfer();
         t.items.add(new File(["preview test"], "test.mp4", { type: "video/mp4" }));
         el.dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: t }));
     });
     await page.getByText("test.mp4", { exact: false }).first().waitFor();
-    await page.goto("/admin/globals/team-page?visualEdit=0");
+    await page.goto("/admin/globals/pioneering-page?visualEdit=0");
     await page.locator("#field-heading").waitFor({ timeout: 10000 }).catch(async error => {
         console.error("Normal editor:", page.url(), (await page.locator("body").innerText()).slice(0,1600), errors);
         throw error;
@@ -219,13 +234,19 @@ try {
     await page.getByRole("button", { name: "Dashboard", exact: true }).click();
     await page.locator(".ap-card").first().waitFor();
     await page.setViewportSize({ width: 390, height: 844 });
+    const openMenu = page.locator(".template-default--nav-open");
+    if (!(await openMenu.count())) await page.locator(".app-header__mobile-nav-toggler").click();
+    await openMenu.locator(".nav__mobile-close").waitFor();
+    await page.waitForFunction(() => document.documentElement.scrollWidth <= innerWidth, undefined, { timeout: 3000 });
+    await openMenu.locator(".nav__mobile-close").click();
+    await page.locator(".ap-card").first().waitFor();
     assert.equal(
         await page
             .locator(".ap-dashboard__pages")
             .evaluate((e) => getComputedStyle(e).gridTemplateColumns.split(" ").length),
         1,
     );
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.waitForFunction(() => document.documentElement.scrollWidth <= innerWidth, undefined, { timeout: 3000 });
     assert.deepEqual(errors, []);
     console.log("HD fit, full width, CTA selection, page switch and video picker OK");
 } finally {

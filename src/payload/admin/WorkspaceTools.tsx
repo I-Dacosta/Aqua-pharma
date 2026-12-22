@@ -22,7 +22,7 @@ import { PreviewNotes } from "./PreviewNotes";
 const subscribeHeader = () => () => {};
 const getHeader = () => document.querySelector(".doc-header__header");
 const mediaField =
-    /^(image|heroImage|teamImage|fishImage|shrimpImage|quickNav(Fish|Shrimp|Systems)Image|treatmentVideo)$/;
+    /^(image|heroImage[23]?|teamImage|fishImage|shrimpImage|quickNav(Fish|Shrimp|Systems)Image|treatmentVideo[23]?)$/;
 const mediaSlot = (el: Element) => el.closest<HTMLElement>("[data-visual-field]")?.dataset.visualField;
 type Selection = { key: ActionKey };
 export function WorkspaceTools() {
@@ -145,7 +145,7 @@ function Workspace() {
                     cancel(e);
                     setFull(false);
                     mediaPath.current = field;
-                    drawer.setCollectionSlugs([field === "treatmentVideo" ? "videos" : "media"]);
+                    drawer.setCollectionSlugs([field.startsWith("treatmentVideo") ? "videos" : "media"]);
                     drawer.openDrawer();
                     return;
                 }
@@ -167,7 +167,7 @@ function Workspace() {
                 const el = target(e);
                 if (!el || !e.dataTransfer) return;
                 const f = mediaSlot(el);
-                if (!f || !mediaField.test(f) || f === "treatmentVideo") return;
+                if (!f || !mediaField.test(f) || f.startsWith("treatmentVideo")) return;
                 dragging.field = f;
                 dragging.image = el.closest("img") ?? el.querySelector("img");
                 e.dataTransfer.setData("application/x-aqua-image", f);
@@ -191,7 +191,7 @@ function Workspace() {
                 cancel(e);
                 setFull(false);
                 if (e.dataTransfer.files.length) {
-                    const video = to === "treatmentVideo",
+                    const video = to.startsWith("treatmentVideo"),
                         files = e.dataTransfer.files;
                     if (
                         files.length !== 1 ||
@@ -217,7 +217,7 @@ function Workspace() {
                     !dragging.field ||
                     e.dataTransfer.getData("application/x-aqua-image") !== dragging.field ||
                     dragging.field === to ||
-                    to === "treatmentVideo"
+                    to.startsWith("treatmentVideo")
                 )
                     return;
                 const from = dragging.field;

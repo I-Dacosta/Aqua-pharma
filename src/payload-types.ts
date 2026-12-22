@@ -671,7 +671,18 @@ export interface HomepageCopy {
  */
 export interface AboutPage {
   id: number;
+  /**
+   * Shared across languages. Leave empty to use the default photo for this slide.
+   */
   heroImage?: (number | null) | Media;
+  /**
+   * Shared across languages. Leave empty to use the default photo for this slide.
+   */
+  heroImage2?: (number | null) | Media;
+  /**
+   * Shared across languages. Leave empty to use the default photo for this slide.
+   */
+  heroImage3?: (number | null) | Media;
   /**
    * Leave empty to keep the current website text.
    */
@@ -684,9 +695,6 @@ export interface AboutPage {
    * Leave empty to keep the current website text.
    */
   heroDescription?: string | null;
-  /**
-   * Leave empty to keep the current website text.
-   */
   whoWeAre?: string | null;
   /**
    * Leave empty to keep the current website text.
@@ -778,9 +786,17 @@ export interface ConceptsPage {
 export interface FishPage {
   id: number;
   /**
-   * Shared across languages. Leave empty to use the default image.
+   * Shared across languages. Leave empty to use the default photo for this slide.
    */
   heroImage?: (number | null) | Media;
+  /**
+   * Shared across languages. Leave empty to use the default photo for this slide.
+   */
+  heroImage2?: (number | null) | Media;
+  /**
+   * Shared across languages. Leave empty to use the default photo for this slide.
+   */
+  heroImage3?: (number | null) | Media;
   /**
    * Leave empty to keep the current website text.
    */
@@ -793,7 +809,18 @@ export interface FishPage {
    * Leave empty to keep the current website text.
    */
   intro?: string | null;
+  /**
+   * Leave empty to use the original trimmed clip.
+   */
   treatmentVideo?: (number | null) | Video;
+  /**
+   * Leave empty to use the original trimmed clip.
+   */
+  treatmentVideo2?: (number | null) | Video;
+  /**
+   * Leave empty to use the original trimmed clip.
+   */
+  treatmentVideo3?: (number | null) | Video;
   /**
    * One row per section, in the order they appear on the page. Open a row to edit its text. Do not add or remove rows — new sections need a developer.
    */
@@ -851,9 +878,17 @@ export interface FishPage {
 export interface ShrimpPage {
   id: number;
   /**
-   * Shared across languages. Leave empty to use the default image.
+   * Shared across languages. Leave empty to use the default photo for this slide.
    */
   heroImage?: (number | null) | Media;
+  /**
+   * Shared across languages. Leave empty to use the default photo for this slide.
+   */
+  heroImage2?: (number | null) | Media;
+  /**
+   * Shared across languages. Leave empty to use the default photo for this slide.
+   */
+  heroImage3?: (number | null) | Media;
   /**
    * Leave empty to keep the current website text.
    */
@@ -922,7 +957,18 @@ export interface ShrimpPage {
  */
 export interface SystemsPage {
   id: number;
+  /**
+   * Shared across languages. Leave empty to use the default photo for this slide.
+   */
   heroImage?: (number | null) | Media;
+  /**
+   * Shared across languages. Leave empty to use the default photo for this slide.
+   */
+  heroImage2?: (number | null) | Media;
+  /**
+   * Shared across languages. Leave empty to use the default photo for this slide.
+   */
+  heroImage3?: (number | null) | Media;
   /**
    * Leave empty to keep the current website text.
    */
@@ -932,7 +978,7 @@ export interface SystemsPage {
    */
   intro?: string | null;
   /**
-   * Text for the S, N and W units. The unit letter is fixed; the equipment selector uses the figures in code.
+   * Text for the S, N and W units. The unit letter is fixed.
    */
   units?:
     | {
@@ -944,7 +990,7 @@ export interface SystemsPage {
       }[]
     | null;
   /**
-   * Bullet list under the comparison table.
+   * Highlights below the units.
    */
   highlights?:
     | {
@@ -993,9 +1039,17 @@ export interface SystemsPage {
 export interface RdPage {
   id: number;
   /**
-   * Shared across languages. Leave empty to use the default image.
+   * Shared across languages. Leave empty to use the default photo for this slide.
    */
   heroImage?: (number | null) | Media;
+  /**
+   * Shared across languages. Leave empty to use the default photo for this slide.
+   */
+  heroImage2?: (number | null) | Media;
+  /**
+   * Shared across languages. Leave empty to use the default photo for this slide.
+   */
+  heroImage3?: (number | null) | Media;
   /**
    * Leave empty to keep the current website text.
    */
@@ -1247,6 +1301,7 @@ export interface ReleaseStrongerTogetherANewGove {
  */
 export interface InterfaceCopy {
   id: number;
+  exploreConcepts?: string | null;
   contact?: string | null;
   localExpert?: string | null;
   allNews?: string | null;
@@ -1337,6 +1392,8 @@ export interface HomepageCopySelect<T extends boolean = true> {
  */
 export interface AboutPageSelect<T extends boolean = true> {
   heroImage?: T;
+  heroImage2?: T;
+  heroImage3?: T;
   heroKicker?: T;
   heroTitle?: T;
   heroDescription?: T;
@@ -1379,10 +1436,14 @@ export interface ConceptsPageSelect<T extends boolean = true> {
  */
 export interface FishPageSelect<T extends boolean = true> {
   heroImage?: T;
+  heroImage2?: T;
+  heroImage3?: T;
   eyebrow?: T;
   title?: T;
   intro?: T;
   treatmentVideo?: T;
+  treatmentVideo2?: T;
+  treatmentVideo3?: T;
   sections?:
     | T
     | {
@@ -1423,6 +1484,8 @@ export interface FishPageSelect<T extends boolean = true> {
  */
 export interface ShrimpPageSelect<T extends boolean = true> {
   heroImage?: T;
+  heroImage2?: T;
+  heroImage3?: T;
   eyebrow?: T;
   title?: T;
   intro?: T;
@@ -1466,6 +1529,8 @@ export interface ShrimpPageSelect<T extends boolean = true> {
  */
 export interface SystemsPageSelect<T extends boolean = true> {
   heroImage?: T;
+  heroImage2?: T;
+  heroImage3?: T;
   title?: T;
   intro?: T;
   units?:
@@ -1504,6 +1569,8 @@ export interface SystemsPageSelect<T extends boolean = true> {
  */
 export interface RdPageSelect<T extends boolean = true> {
   heroImage?: T;
+  heroImage2?: T;
+  heroImage3?: T;
   eyebrow?: T;
   title?: T;
   intro?: T;
@@ -1711,6 +1778,7 @@ export interface ReleaseStrongerTogetherANewGoveSelect<T extends boolean = true>
  * via the `definition` "interface-copy_select".
  */
 export interface InterfaceCopySelect<T extends boolean = true> {
+  exploreConcepts?: T;
   contact?: T;
   localExpert?: T;
   allNews?: T;

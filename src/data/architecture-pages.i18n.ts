@@ -32,7 +32,6 @@ export const architecturePagesEs: PageSet = {
                     "Colocación de las mangueras",
                     "Jaula cerrada con lona para el tratamiento",
                 ],
-                video: { src: "/VIDEO-2025-10-15-09-56-06.mp4", poster: "/images/wp/products/bath-detail.jpg", label: "Video del tratamiento" },
                 sustainability: true,
             },
             {
@@ -146,7 +145,6 @@ export const architecturePagesEs: PageSet = {
                     },
                 ],
                 sustainability: true,
-                dosingSummary: true,
             },
             {
                 id: "outbreak-control",
@@ -189,11 +187,6 @@ export const architecturePagesEs: PageSet = {
                 id: "rd-markets-contacts",
                 title: "I+D / Mercados y contactos",
                 body: "Mercados: Ecuador · Indonesia · Australia.",
-                gallery: [
-                    { src: "/images/wp/media/seatru.jpg", alt: "Equipo de investigación SEATRU en una instalación camaronera" },
-                    { src: "/images/wp/products/water-chapter-oxygenation.jpg", alt: "Ensayo de oxigenación de estanques de camarón" },
-                    { src: "/images/wp/products/water-chapter-preparation.jpg", alt: "Preparación de un tratamiento en estanque" },
-                ],
                 link: { label: "Conozca nuestra I+D", href: "/rd#seatru-research-facilities" },
                 map: true,
             },
@@ -236,12 +229,6 @@ export const architecturePagesEs: PageSet = {
             {
                 id: "trial-research-pictures",
                 title: "Aplicaciones – Imágenes de ensayos",
-                gallery: [
-                    { src: "/images/wp/media/breeze-trials.jpg", alt: "Ensayo de campo en un centro de salmón" },
-                    { src: "/images/wp/products/bath-chapter-research.jpg", alt: "Investigadores durante un ensayo de tratamiento de baño" },
-                    { src: "/images/wp/pioneering/titrations.jpg", alt: "Titulación durante un ensayo de tratamiento" },
-                    { src: "/images/wp/pioneering/pre-dose.jpg", alt: "Etapa de predosis de un tratamiento con lona" },
-                ],
                 link: { label: "Ver aplicaciones en peces", href: "/concepts/fish#species-applications" },
             },
         ],
@@ -275,7 +262,6 @@ export const architecturePagesNo: PageSet = {
                     "Utplassering av slangene",
                     "Merden lukkes med presenning for behandling",
                 ],
-                video: { src: "/VIDEO-2025-10-15-09-56-06.mp4", poster: "/images/wp/products/bath-detail.jpg", label: "Behandlingsvideo" },
                 sustainability: true,
             },
             {
@@ -389,7 +375,6 @@ export const architecturePagesNo: PageSet = {
                     },
                 ],
                 sustainability: true,
-                dosingSummary: true,
             },
             {
                 id: "outbreak-control",
@@ -432,11 +417,6 @@ export const architecturePagesNo: PageSet = {
                 id: "rd-markets-contacts",
                 title: "FoU / Markeder og kontakter",
                 body: "Markeder: Ecuador · Indonesia · Australia.",
-                gallery: [
-                    { src: "/images/wp/media/seatru.jpg", alt: "SEATRU-forskningsteam ved et rekeanlegg" },
-                    { src: "/images/wp/products/water-chapter-oxygenation.jpg", alt: "Forsøk med oksygenering av rekedammer" },
-                    { src: "/images/wp/products/water-chapter-preparation.jpg", alt: "Klargjøring av en dambehandling" },
-                ],
                 link: { label: "Se vår FoU", href: "/rd#seatru-research-facilities" },
                 map: true,
             },
@@ -479,12 +459,6 @@ export const architecturePagesNo: PageSet = {
             {
                 id: "trial-research-pictures",
                 title: "Bilder fra applikasjonsforsøk",
-                gallery: [
-                    { src: "/images/wp/media/breeze-trials.jpg", alt: "Feltforsøk ved et lakseanlegg" },
-                    { src: "/images/wp/products/bath-chapter-research.jpg", alt: "Forskere under et forsøk med badbehandling" },
-                    { src: "/images/wp/pioneering/titrations.jpg", alt: "Titrering under et behandlingsforsøk" },
-                    { src: "/images/wp/pioneering/pre-dose.jpg", alt: "Fordosefasen i en behandling med presenning" },
-                ],
                 link: { label: "Se bruksområder for fisk", href: "/concepts/fish#species-applications" },
             },
         ],

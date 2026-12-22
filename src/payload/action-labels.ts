@@ -1,4 +1,5 @@
 export const actionLabels = {
+    exploreConcepts: "Explore our concepts",
     contact: "Contact us",
     localExpert: "Find a local expert",
     allNews: "All events & news",

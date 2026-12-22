@@ -14,16 +14,16 @@ import { ProductSectionV2 } from "@/components/home/ProductSectionV2";
 import { conceptsHub } from "@/data/concepts-hub";
 import { useSiteLocale } from "@/components/core/SiteLocaleProvider";
 import { ArchitectureLanding } from "@/components/core/ArchitectureLanding";
-import { getArchitecturePages, type ArchitecturePage } from "@/data/architecture-pages";
+import { pageMedia, getArchitecturePages, type ArchitecturePage } from "@/data/architecture-pages";
 import type { NewsContent, NewsItem } from "@/lib/events-content";
 
 const initialData: Record<string, unknown> = {};
 const fieldLabels: Record<string, string> = { heroImage: "Hero image", fishImage: "Fish image", shrimpImage: "Shrimp image", quickNavFishImage: "Fish image", quickNavShrimpImage: "Shrimp image", quickNavSystemsImage: "Systems image", image: "Image", heroMission: "Mission line", heroIntroduction: "Introduction", marketTitle: "Markets heading", marketEmployeeCount: "Employee count", marketEmployees: "Employees label", marketCountries: "Countries label", marketJointShare: "Joint venture share", marketJointVenture: "Joint venture label", marketPartners: "Partners", marketFish: "Fish legend", marketShrimp: "Shrimp legend", marketSummary: "Markets summary", quickNavTitle: "Section heading", quickNavIntro: "Section introduction", quickNavFishTitle: "Fish heading", quickNavFishCta: "Fish button", quickNavShrimpTitle: "Shrimp heading", quickNavShrimpCta: "Shrimp button", quickNavSystemsTitle: "Systems heading", quickNavSystemsCta: "Systems button", title: "Title", lead: "Lead", fishTitle: "Fish title", fishDescription: "Fish description", fishCta: "Fish button", shrimpTitle: "Shrimp title", shrimpDescription: "Shrimp description", shrimpCta: "Shrimp button", excerpt: "Short text", intro: "Introduction", empty: "Empty message" };
 const previewData = async ({ data }: { data: { data?: Record<string, unknown> } }) => {
     const value = { ...data.data };
-    await Promise.all(["treatmentVideo", "image", "heroImage", "fishImage", "shrimpImage", "quickNavFishImage", "quickNavShrimpImage", "quickNavSystemsImage"].map(async field => {
+    await Promise.all(["treatmentVideo", "treatmentVideo2", "treatmentVideo3", "image", "heroImage", "heroImage2", "heroImage3", "fishImage", "shrimpImage", "quickNavFishImage", "quickNavShrimpImage", "quickNavSystemsImage"].map(async field => {
         if (typeof value[field] !== "number" && typeof value[field] !== "string") return;
-        const response = await fetch(`/api/${field === "treatmentVideo" ? "videos" : "media"}/${encodeURIComponent(String(value[field]))}`, { credentials: "same-origin" });
+        const response = await fetch(`/api/${field.startsWith("treatmentVideo") ? "videos" : "media"}/${encodeURIComponent(String(value[field]))}`, { credentials: "same-origin" });
         if (response.ok) value[field] = await response.json();
     }));
     return Response.json(value);
@@ -38,7 +38,7 @@ export function EditorPreview({ kind, news, hseBlock }: { kind: "events-news" | 
         const selectors = kind === "homepage"
             ? { ".hero-panel": "heroImage", ".hero-reference-mission": "heroMission", ".hero-reference-copy": "heroIntroduction", "#quick-nav h2": "quickNavTitle", "#quick-nav h2 + p": "quickNavIntro", "#quick-nav article:nth-child(1) .aspect-square": "quickNavFishImage", "#quick-nav article:nth-child(1) h3": "quickNavFishTitle", "#quick-nav article:nth-child(1) .brand-button": "quickNavFishCta", "#quick-nav article:nth-child(2) .aspect-square": "quickNavShrimpImage", "#quick-nav article:nth-child(2) h3": "quickNavShrimpTitle", "#quick-nav article:nth-child(2) .brand-button": "quickNavShrimpCta", "#quick-nav article:nth-child(3) .aspect-square": "quickNavSystemsImage", "#quick-nav article:nth-child(3) h3": "quickNavSystemsTitle", "#quick-nav article:nth-child(3) .brand-button": "quickNavSystemsCta" }
             : kind === "fish" || kind === "shrimp" || kind === "rd"
-                ? { "main > header > div.absolute": "heroImage", "main > header h1": "title", "main > header .eyebrow": "eyebrow", "main > header h1 + p": "intro" }
+                ? { "main > header h1": "title", "main > header .eyebrow": "eyebrow", "main > header h1 + p": "intro" }
             : kind === "concepts"
                 ? { "#products h1": "title", "#products h1 + p": "lead", "#products article:nth-child(1) a > div:first-child": "fishImage", "#products article:nth-child(1) h3": "fishTitle", "#products article:nth-child(1) h3 + p": "fishDescription", "#products article:nth-child(1) .brand-button": "fishCta", "#products article:nth-child(2) a > div:first-child": "shrimpImage", "#products article:nth-child(2) h3": "shrimpTitle", "#products article:nth-child(2) h3 + p": "shrimpDescription", "#products article:nth-child(2) .brand-button": "shrimpCta" }
             : { "main > article img": "image", "main > article h1": "title", "main > article > p.mt-8": "excerpt" };
@@ -50,7 +50,7 @@ export function EditorPreview({ kind, news, hseBlock }: { kind: "events-news" | 
                 element.dataset.visualField = field;
                 element.setAttribute("role", "button");
                 element.tabIndex = 0;
-                element.setAttribute("aria-label", "Edit section text");
+                element.setAttribute("aria-label", field.startsWith("heroImage") ? "Edit header image" : field.startsWith("treatmentVideo") ? "Edit step video" : "Edit section text");
                 element.title = "Click to edit";
                 elements.push(element);
             });
@@ -129,10 +129,8 @@ export function EditorPreview({ kind, news, hseBlock }: { kind: "events-news" | 
         const value = (input: unknown, fallback: string) => typeof input === "string" && input.trim() ? input : fallback;
         const rows = Array.isArray(data.sections) ? data.sections as Record<string, unknown>[] : [];
         const media = typeof data.heroImage === "object" && data.heroImage ? data.heroImage as Record<string, unknown> : {};
-        const page = { ...source, image: value(media.url, source.image), imageAlt: value(media.alt, source.imageAlt), eyebrow: value(data.eyebrow, source.eyebrow), title: value(data.title, source.title), intro: value(data.intro, source.intro), sections: source.sections.map(section => {
+        const page = { ...source, ...pageMedia(data), image: value(media.url, source.image), imageAlt: value(media.alt, source.imageAlt), eyebrow: value(data.eyebrow, source.eyebrow), title: value(data.title, source.title), intro: value(data.intro, source.intro), sections: source.sections.map(section => {
             const row = rows.find(item => item.sectionId === section.id);
-            const video = data.treatmentVideo as { url?: string } | null;
-            if (section.id === "bath-treatments" && section.video && video?.url) section = { ...section, video: { ...section.video, src: video.url } };
             if (!row) return section;
             const points = Array.isArray(row.points) ? row.points.map(item => typeof item?.text === "string" ? item.text : "").filter(text => text.trim()) : [];
             const offers = Array.isArray(row.offers) && row.offers.length ? row.offers.map(offer => ({ title: String(offer.title ?? ""), lead: typeof offer.lead === "string" ? offer.lead : undefined, fields: Array.isArray(offer.fields) ? offer.fields.map((field: { label?: string; value?: string }) => ({ label: String(field.label ?? ""), value: String(field.value ?? "") })).filter((field: { label: string; value: string }) => field.label && field.value) : [] })) : section.offers;

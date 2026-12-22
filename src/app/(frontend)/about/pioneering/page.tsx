@@ -182,7 +182,7 @@ export default async function PioneeringPage(props: PageLanguage) {
                 <ActionLabel name="about">{page.forward.aboutCta}</ActionLabel>
               </Link>
               <Link
-                href="/about/team"
+                href="/about#team"
                 className="inline-flex min-h-11 items-center border-b-2 border-(--brand-mint) text-[0.875rem] font-semibold text-white transition-colors hover:text-(--brand-mint)"
               >
                 <ActionLabel name="team">{page.forward.teamCta}</ActionLabel>

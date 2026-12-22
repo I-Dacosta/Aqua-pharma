@@ -21,7 +21,7 @@ function sourceFor(slug: PageGlobalSlug, locale: Locale): Record<string, unknown
     if (slug === "about-page") {
         const { about, team } = getEditorialPagesContent(locale);
         return {
-            heroKicker: about.hero.kicker, heroTitle: about.hero.title, heroDescription: about.hero.description,
+            heroKicker: about.hero.kicker, heroTitle: about.company.title, heroDescription: about.company.bodyPrimary,
             whoWeAre: about.company.bodyPrimary,
             valuesIntro: about.values.intro, valuesBody: about.values.body, valuesAmbition: about.values.ambition, valuesHumanRights: about.values.humanRights,
             certificationsTitle: about.values.certificationsTitle, certificationsBody: about.values.certificationsBody,

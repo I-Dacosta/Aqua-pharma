@@ -1,5 +1,10 @@
 import { ActionLabel } from "@/components/core/ActionLabels";
-import { pageLocale, pageHeading, type PageLanguage } from "@/lib/secondary-page";
+import { pageLocale, type PageLanguage } from "@/lib/secondary-page";
+import { pickText } from "@/lib/page-content";
+import { getPayload } from "payload";
+import config from "@/payload.config";
+import { headers } from "next/headers";
+import { notFound } from "next/navigation";
 import Image from "next/image";
 import type { Metadata } from "next";
 import { Navbar } from "@/components/core/Navbar";
@@ -16,10 +21,16 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function MediaPage(props: PageLanguage) {
+  // This component serves both the direct URL and Payload's visual preview.
+  if (!process.env.DATABASE_URL || !process.env.PAYLOAD_SECRET) notFound();
+  const payload = await getPayload({ config });
+  const { user } = await payload.auth({ headers: await headers() });
+  if (!user) notFound();
+
   const locale = await pageLocale(props);
   const page = getEditorialPagesContent(locale).media;
-
-  const heading = await pageHeading("/about/media", locale, page.hero.title);
+  const doc = await payload.findGlobal({ slug: "media-page", locale, fallbackLocale: false, user, overrideAccess: false });
+  const heading = pickText(doc.heading, page.hero.title);
 
   return (
     <>

@@ -25,7 +25,7 @@ export const secondaryPages: SitePage[] = [
     ["dosing-product", "Dosing units & services", "/products/dosing-units-services"],
     ...releases.map((r) => ["release-" + r.slug.slice(0, 28), r.title, "/press/" + r.slug]),
 ].map(([slug, title, path]) => ({ slug, title, path, hint: path }));
-export const sitePages = [...mainPages, ...secondaryPages];
+export const sitePages = [...mainPages, ...secondaryPages.filter(page => page.slug !== "team-page")];
 export const bridgeField = {
     name: "visualPreviewBridge",
     type: "ui" as const,

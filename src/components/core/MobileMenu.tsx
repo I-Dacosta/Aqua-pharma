@@ -3,6 +3,7 @@
 import type { RefObject } from "react";
 import Link from "next/link";
 import { LanguageSwitcher } from "@/components/core/LanguageSwitcher";
+import { ConceptIcon } from "./ConceptIcon";
 import { useSiteLocale } from "@/components/core/SiteLocaleProvider";
 import type { NavigationGroup, NavigationLink, NavigationSection } from "@/i18n/site-content";
 
@@ -59,7 +60,10 @@ function OfferGroupColumn({ group, onClose }: { group: NavigationGroup; onClose:
         <section className="flex min-w-0 flex-col">
             <div className="flex min-h-[clamp(3rem,6.5vh,4.2rem)] flex-col justify-end border-b border-white/30 pb-3">
                 <Link href={group.href} className={columnTitleClass} onClick={onClose}>
-                    <span className="block">{title}</span>
+                    <span className="flex items-center gap-2 text-xl text-(--brand-cyan-light)">
+                        <ConceptIcon href={group.href} light />
+                        {title}
+                    </span>
                     {subtitle ? <span className="mt-0.5 block text-[clamp(0.96rem,1.02vw,1.14rem)] font-bold normal-case leading-[1.12]">{subtitle}</span> : null}
                 </Link>
             </div>

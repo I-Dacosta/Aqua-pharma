@@ -879,7 +879,7 @@ const siteContentByLocale: Record<Locale, SiteContent> = {
 				mission: "We provide Concepts and Products for Disease Prevention and Control in Fish and Shrimp Farming",
 				description:
 					"Aqua Pharma is an aquaculture health company focused on disease prevention and control in fish and shrimp farming. Founded in Norway in 2009, we bring high-quality, evidence-based health concepts to salmon and shrimp farmers worldwide.",
-				explore: "Find a local expert",
+				explore: "Explore our concepts",
 				contact: "Contact us",
 				backdropAlt:
 					"Aerial view of aquaculture treatment operations at dusk",
@@ -1090,7 +1090,7 @@ const siteContentByLocale: Record<Locale, SiteContent> = {
 				mission: "Ofrecemos conceptos y productos para la prevención y el control de enfermedades en la acuicultura de peces y camarones.",
 				description:
 					"Aqua Pharma es una empresa de salud acuícola centrada en la prevención y el control de enfermedades en la acuicultura de peces y camarones. Fundada en Noruega en 2009, aportamos conceptos de salud de alta calidad y basados en evidencia a productores de salmón y camarón de todo el mundo.",
-				explore: "Encuentre un experto local",
+				explore: "Explorar nuestros conceptos",
 				contact: "Contáctanos",
 				backdropAlt:
 					"Vista aérea de operaciones de tratamiento acuícola al atardecer",
@@ -1303,7 +1303,7 @@ const siteContentByLocale: Record<Locale, SiteContent> = {
 				mission: "Vi tilbyr konsepter og produkter for forebygging og kontroll av sykdom i oppdrett av fisk og reker.",
 				description:
 					"Aqua Pharma er et selskap innen akvakulturhelse med fokus på forebygging og kontroll av sykdom i oppdrett av fisk og reker. Selskapet ble grunnlagt i Norge i 2009 og leverer helsekonsepter av høy kvalitet, basert på dokumentert kunnskap, til lakse- og rekeprodusenter over hele verden.",
-				explore: "Finn en lokal ekspert",
+				explore: "Utforsk konseptene våre",
 				contact: "Kontakt oss",
 				backdropAlt: "Luftfoto av akvakulturbehandling i skumringen",
 				brandAlt: "Aqua Pharma",

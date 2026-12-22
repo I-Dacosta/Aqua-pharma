@@ -67,7 +67,7 @@ export async function Dashboard() {
                                 Edit visually
                             </Link>
                             <Link href={page.path} target="_blank" rel="noreferrer">
-                                View on site
+                                {page.slug === "media-page" ? "Private preview" : "View on site"}
                             </Link>
                         </div>
                     </li>

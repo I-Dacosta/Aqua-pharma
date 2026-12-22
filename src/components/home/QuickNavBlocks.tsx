@@ -63,22 +63,22 @@ export function QuickNavBlocks({ overrides }: { overrides?: QuickNavOverrides })
     const section = { ...defaults, title: overrides?.quickNavTitle || defaults.title, intro: overrides?.quickNavIntro || defaults.intro, solutions: defaults.solutions.map((solution, index) => { const image = [overrides?.quickNavFishImage, overrides?.quickNavShrimpImage, overrides?.quickNavSystemsImage][index]; return { ...solution, title: [overrides?.quickNavFishTitle, overrides?.quickNavShrimpTitle, overrides?.quickNavSystemsTitle][index] || solution.title, cta: [overrides?.quickNavFishCta, overrides?.quickNavShrimpCta, overrides?.quickNavSystemsCta][index] || solution.cta, image: image?.url || solution.image, imageAlt: image?.alt || solution.imageAlt, uploadedImage: Boolean(image?.url) }; }) };
 
     return (
-        <section id="quick-nav" aria-labelledby="quick-nav-title" className="bg-(--brand-paper) px-6 py-20 md:px-12 md:py-24 lg:px-20">
+        <section id="quick-nav" aria-labelledby="quick-nav-title" className="scroll-mt-(--navbar-height) bg-(--brand-blue) px-6 py-12 text-white md:px-12 md:py-16 lg:px-20">
             <div className="mx-auto w-full max-w-[100rem]">
-                <div className="max-w-[44rem]">
-                    <h2 id="quick-nav-title" className="font-heading text-[clamp(2.25rem,4vw,4.25rem)] font-light leading-[1.02] text-(--brand-blue)">{section.title}</h2>
-                    <p className="type-body mt-4 font-light text-(--brand-dark)/78">{section.intro}</p>
+                <div>
+                    <h2 id="quick-nav-title" className="font-heading font-light">{section.title}</h2>
+                    <p className="type-body mt-4 text-white/90">{section.intro}</p>
                 </div>
                 <nav aria-label={section.navigationLabel} className="mt-12 grid grid-cols-1 gap-x-[clamp(1.25rem,2.4vw,2.5rem)] gap-y-12 md:grid-cols-3 md:gap-y-0">
                     {section.solutions.map((solution, index) => (
-                        <article key={solution.href} className="border-t border-(--brand-blue)/20 pt-5">
-                            <Link href={solution.href} className="group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-(--brand-blue)">
-                                <div className="relative aspect-square overflow-hidden rounded-[8px] bg-(--brand-blue-soft)">
+                        <article key={solution.href}>
+                            <Link href={solution.href} className="group flex h-full flex-col items-start focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-white">
+                                <div className="relative aspect-square w-full overflow-hidden rounded-[8px] bg-(--brand-blue-soft)">
                                     <Image src={solution.image} alt={solution.imageAlt} fill unoptimized={solution.uploadedImage} sizes="(max-width: 767px) 100vw, 33vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
                                 </div>
-                                <p className="mt-4 text-[0.72rem] font-medium uppercase tracking-[0.1em] text-(--brand-ink-muted)">{String(index + 1).padStart(2, "0")}</p>
-                                <h3 className="mt-2 max-w-[18ch] font-heading text-[clamp(1.5rem,2vw,2rem)] font-light leading-[1.08] text-(--brand-dark)">{solution.title}</h3>
-                                <span className="brand-button mt-5">{solution.cta}<ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-1" strokeWidth={1.5} /></span>
+                                <p className="mt-5 text-sm font-medium text-(--brand-cyan-light)">{String(index + 1).padStart(2, "0")}</p>
+                                <h3 className="mt-2 mb-6 font-heading text-2xl font-light leading-tight xl:text-3xl">{solution.title}</h3>
+                                <span className="brand-button brand-button--on-dark mt-auto">{solution.cta}<ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-1" strokeWidth={1.5} /></span>
                             </Link>
                         </article>
                     ))}

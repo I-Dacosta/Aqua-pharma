@@ -1,7 +1,10 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import Image from 'next/image';
+import { Mail } from 'lucide-react';
 import Link from 'next/link';
+import { ActionLabel } from '../core/ActionLabels';
 import { useEffect, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import { useSiteLocale } from '../core/SiteLocaleProvider';
@@ -9,6 +12,7 @@ import {
     COUNTRIES,
     COUNTRY_ACTIVE_FILL_LAYER,
     COUNTRY_ACTIVE_STROKE_LAYER,
+    marketIconClass,
     type CountryItem
 } from './map/mapConstants';
 import {
@@ -21,7 +25,7 @@ import { useMapScrollAnimations } from './map/useMapScrollAnimations';
 
 export type MarketOverrides = { marketTitle?: string | null; marketEmployeeCount?: number | null; marketEmployees?: string | null; marketCountries?: string | null; marketJointShare?: string | null; marketJointVenture?: string | null; marketPartners?: string | null; marketFish?: string | null; marketShrimp?: string | null; marketSummary?: string | null };
 
-export function MapSection({ id = "map-section", titleMode = "snapshot", overrides }: { id?: string; titleMode?: "snapshot" | "global-presence"; overrides?: MarketOverrides }) {
+export function MapSection({ id = "map-section", titleMode = "snapshot", overrides, showEnquiry = false }: { id?: string; titleMode?: "snapshot" | "global-presence"; overrides?: MarketOverrides; showEnquiry?: boolean }) {
     const router = useRouter();
     const { content, locale } = useSiteLocale();
     const defaults = marketSnapshotCopy[locale];
@@ -114,7 +118,7 @@ export function MapSection({ id = "map-section", titleMode = "snapshot", overrid
     });
 
     return (
-        <section ref={sectionRef} id={id} className="overflow-hidden bg-white px-6 py-28 md:px-12 lg:px-20">
+        <section ref={sectionRef} id={id} className={`overflow-hidden bg-white px-6 pt-20 md:px-12 lg:px-20 lg:pt-28 ${titleMode === "snapshot" ? "pb-10" : "pb-16"}`}>
             <div className="mx-auto w-full max-w-[100rem]">
                 <div className="mb-10">
                     <h2 data-market-field="marketTitle" className="font-heading text-[clamp(2.2rem,4vw,4.4rem)] font-light leading-[1.02] text-(--brand-blue)">{sectionTitle}</h2>
@@ -154,6 +158,20 @@ export function MapSection({ id = "map-section", titleMode = "snapshot", overrid
                     </div>
                 </div>
 
+                <div className="pointer-events-none relative mt-4 flex flex-col items-center gap-5 md:-mt-10 lg:-mt-16 xl:-mt-20">
+                    <div className="flex items-center gap-4">
+                        <Image src="/images/markets/welfcert.png" width={473} height={662} alt="WelfCert" className="h-16 w-auto sm:h-20" />
+                        <Image src="/images/markets/responsible-care.png" width={600} height={400} alt="Responsible Care" className="h-20 w-auto sm:h-24" />
+                    </div>
+                    <ul className="flex w-full max-w-md justify-center gap-1.5 sm:gap-3">
+                        {COUNTRIES.map(country => (
+                            <li key={country.iso} className="min-w-0">
+                                <Image src={`/images/markets/flags/${country.flag}.svg`} width={36} height={27} alt={country.name} className="h-auto w-9 ring-1 ring-black/5" />
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+
                 <nav className="mt-6 grid grid-cols-2 gap-x-5 sm:hidden" aria-label={sectionTitle}>
                     {COUNTRIES.map((country) => (
                         <Link
@@ -161,18 +179,26 @@ export function MapSection({ id = "map-section", titleMode = "snapshot", overrid
                             href={country.productHref}
                             className="map-section__mobile-market flex min-h-12 items-center gap-2 border-b border-(--brand-blue)/15 py-2 text-[0.78rem] font-semibold uppercase text-(--brand-blue)"
                         >
-                            <span className="inline-flex w-10 shrink-0 items-center" aria-hidden="true">
-                                {country.aquacultureLabel === 'Fish' || country.aquacultureLabel === 'Systems' ? <span className="map-species-icon map-species-icon--fish" /> : null}
-                                {country.aquacultureLabel === 'Shrimp' || country.aquacultureLabel === 'Systems' ? <span className="map-species-icon map-species-icon--shrimp" /> : null}
+                            <span className="inline-flex w-5 shrink-0 items-center justify-center" aria-hidden="true">
+                                <span className={marketIconClass(country)} />
                             </span>
                             <span>{country.name}</span>
                         </Link>
                     ))}
                 </nav>
 
-                <div className="type-body mt-10 max-w-[58rem] text-(--brand-ink-muted)">
-                    <p data-market-field="marketSummary">{overrides?.marketSummary || content.home.map.parentSummary}</p>
-                </div>
+                {titleMode === "snapshot" && (
+                    <p className="type-body mt-6 text-center text-(--brand-ink-muted)" data-market-field="marketSummary">{overrides?.marketSummary || content.home.map.parentSummary}</p>
+                )}
+                {showEnquiry && (
+                    <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
+                        <p className="type-body text-(--brand-blue)">{{ en: "Any questions?", no: "Har du spørsmål?", es: "¿Alguna pregunta?" }[locale]}</p>
+                        <a href="mailto:contact@aqua-pharma.com" className="brand-button">
+                            <Mail aria-hidden="true" size={16} />
+                            <ActionLabel name="contact">{content.home.hero.contact}</ActionLabel>
+                        </a>
+                    </div>
+                )}
             </div>
         </section>
     );

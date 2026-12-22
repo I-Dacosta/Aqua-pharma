@@ -198,9 +198,13 @@ body {
 	width: 2em;
 }
 
-.map-section__country-marker-symbol--mixed .map-species-icon {
-	height: 1.2em;
-	width: 1.2em;
+.map-market-dot {
+	display: inline-block;
+	width: 0.78rem;
+	height: 0.78rem;
+	border-radius: 50%;
+	background: var(--brand-blue);
+	box-shadow: 0 0 0 2px white;
 }
 
 .map-section__country-marker:hover .map-section__country-marker-symbol,
@@ -233,9 +237,9 @@ body {
 		width: 1.05em;
 	}
 
-	.map-section__country-marker-symbol--mixed .map-species-icon {
-		height: 0.75em;
-		width: 0.75em;
+	.map-market-dot {
+		width: 0.55rem;
+		height: 0.55rem;
 	}
 
 	.map-section__country-marker-name {
@@ -296,49 +300,49 @@ body h2[class]:not(#menu-offer-heading):not(#menu-company-heading):not(#cookie-b
 	font-size: var(--type-body);
 	font-weight: 300;
 	line-height: 1.65;
-	max-width: 24rem;
+	max-width: 36rem;
 }
 
 .hero-reference-mission {
 	color: var(--brand-cyan-light);
 	font-family: var(--font-brand);
-	font-size: clamp(1rem, 1.35vw, 1.3rem);
+	font-size: 1.5rem;
 	font-weight: 600;
 	line-height: 1.35;
-	margin: 0 0 0.8rem;
-	max-width: 34rem;
+	margin: 1.5rem 0 0;
+	max-width: 38rem;
+	text-wrap: balance;
 }
 
 .hero-reference-layout {
-	align-items: flex-end;
-	display: flex;
-	gap: 3rem;
+	align-items: end;
+	display: grid;
+	grid-template-columns: minmax(0, 1.3fr) minmax(23rem, 1fr);
+	gap: 1.75rem 3rem;
 	justify-content: space-between;
 	padding-bottom: clamp(2rem, 6vh, 4.5rem);
 }
 
-.hero-reference-copy-block {
-	flex: 0 0 auto;
-	margin-bottom: 0.5rem;
-}
-
 .hero-reference-actions {
+	grid-column: 2;
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.75rem;
-	margin-top: 1.5rem;
 }
 
 .hero-pill {
 	align-items: center;
+	justify-content: center;
+	gap: 0.6rem;
+	text-align: center;
 	border: 1px solid rgba(255, 255, 255, 0.55);
 	border-radius: 9999px;
 	display: inline-flex;
 	font-family: var(--font-brand);
 	font-size: 0.95rem;
 	font-weight: 600;
-	height: 3rem;
-	padding: 0 1.6rem;
+	min-height: 3rem;
+	padding: 0.65rem 1.25rem;
 	transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
@@ -473,15 +477,27 @@ html {
 	outline-offset: 3px;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 959px) {
 	.hero-reference-layout {
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 1.5rem;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1.25rem;
 	}
 
-	.hero-reference-copy-block {
-		margin-bottom: 0;
+	.hero-reference-mission {
+		font-size: 1.25rem;
+		margin-top: 1rem;
+	}
+
+	.hero-reference-actions {
+		grid-column: 1;
+	}
+}
+
+@media (max-width: 479px) {
+	.hero-pill {
+		flex: 1 0 auto;
+		max-width: 100%;
+		padding-inline: 0.85rem;
 	}
 }
 

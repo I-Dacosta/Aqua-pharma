@@ -1,65 +1,40 @@
-import type { NavigationSection, SiteContent } from "@/i18n/site-content";
+import type { NavigationLink, NavigationSection } from "@/i18n/site-content";
 
-export type NavFeatureCard = {
+type NavFeatureCard = NavigationLink & {
     image: string;
-    title: string;
-    href: string;
-    cta: string;
+    items: NavigationLink[];
 };
 
-export type NavFeature = {
-    heading: string;
-    cards: NavFeatureCard[];
+const featureImages: Record<string, string> = {
+    "/concepts/fish": "/images/bath-treatments.jpg",
+    "/concepts/shrimp": "/images/wp/products/water-chapter-seatru.jpg",
+    "/systems-services#dosing-systems": "/images/wp/products/dosing-chapter-technical.jpg",
+    "/systems-services#on-site-support": "/images/wp/products/dosing-chapter-servicing.jpg",
+    "/rd#seatru-research-facilities": "/images/wp/media/seatru.jpg",
+    "/rd#trial-research-pictures": "/images/wp/pioneering/titrations.jpg",
 };
 
-/** Tile image shown per top-level section in the expanded menu. */
-export const NAV_SECTION_IMAGES: Record<string, string> = {
-    about: "/images/wp/about/about-team.jpg",
-    "aquaculture-0": "/images/bath-treatments.jpg",
-    "aquaculture-1": "/images/conditioning-product.jpg",
-    systems: "/images/dosing-product.jpg",
-    rd: "/images/wp/sustainability/environment.jpg",
-};
-
-const SECONDARY_IMAGES: Record<string, string[]> = {
-    systems: ["/images/dosing-product.jpg", "/images/bath-product.jpg"],
-    rd: ["/images/wp/sustainability/environment.jpg", "/images/wp/about/about-operations.jpg"],
-};
-
-export function getNavFeature(section: NavigationSection, content: SiteContent): NavFeature {
-    const explore = content.nav.exploreLabel;
-
-    if (section.key === "about") {
-        return {
-            heading: section.title,
-            cards: [
-                { image: "/images/wp/about/about-team.jpg", title: section.items?.find((item) => item.href === "/about#team")?.name ?? section.title, href: "/about#team", cta: explore },
-                { image: "/images/wp/about/about-operations.jpg", title: section.items?.find((item) => item.href === "/about#global-presence")?.name ?? section.title, href: "/about#global-presence", cta: explore },
-            ],
-        };
-    }
-
+export function getNavFeatureCards(section: NavigationSection): NavFeatureCard[] {
     if (section.groups?.length) {
-        return {
-            heading: section.title,
-            cards: section.groups.slice(0, 2).map((group, index) => ({
-                image: NAV_SECTION_IMAGES[`${section.key}-${index}`] ?? NAV_SECTION_IMAGES.systems,
-                title: group.title.split("\n").join(" – "),
-                href: group.href,
-                cta: explore,
-            })),
-        };
+        return section.groups.map(group => ({
+            name: group.title,
+            href: group.href,
+            image: featureImages[group.href],
+            items: [...group.items, ...(group.footerItems ?? [])],
+        }));
     }
 
-    const images = SECONDARY_IMAGES[section.key] ?? SECONDARY_IMAGES.systems;
-
-    return {
-        heading: section.fullTitle ?? section.title,
-        cards: (section.items ?? []).slice(0, 2).map((item, index) => ({
-            image: images[index] ?? images[0],
-            title: item.name,
-            href: item.href,
-            cta: explore,
-        })),
-    };
+    // In flat menus a featured link starts a column, followed by its related links.
+    const cards: NavFeatureCard[] = [];
+    for (const item of section.items ?? []) {
+        const image = featureImages[item.href];
+        if (image) {
+            cards.push({ ...item, image, items: [] });
+        } else {
+            const current = cards.at(-1);
+            if (!current) return [];
+            current.items.push(item);
+        }
+    }
+    return cards;
 }

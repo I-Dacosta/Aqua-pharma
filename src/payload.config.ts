@@ -172,7 +172,13 @@ export default buildConfig({
             ],
         },
         ...pageGlobals,
-        ...secondaryPages.map(page => ({ slug: page.slug, label: page.title, access: { read: () => true, update: authenticated }, admin: { group: groups.pages, preview: () => page.path, livePreview: { url: previewURL(page.slug) } }, fields: [bridgeField, { name: "heading", label: "Page heading", type: "text" as const, localized: true }] })),
+        ...secondaryPages.map(page => ({
+            slug: page.slug,
+            label: page.title,
+            access: { read: page.slug === "media-page" ? authenticated : () => true, update: authenticated },
+            admin: { hidden: page.slug === "team-page", group: groups.pages, preview: () => page.path, livePreview: { url: previewURL(page.slug) } },
+            fields: [bridgeField, { name: "heading", label: "Page heading", type: "text" as const, localized: true }],
+        })),
         { slug: "interface-copy", label: "Shared button labels", admin: { group: groups.pages }, access: { read: () => true, update: authenticated }, fields: Object.entries(actionLabels).map(([name,label]) => ({ name, label, type: "text", localized: true })) },
         {
             slug: "events-news-copy",

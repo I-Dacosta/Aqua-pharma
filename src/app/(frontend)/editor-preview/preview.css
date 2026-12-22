@@ -5,7 +5,7 @@
 }
 .ap-preview-page [data-visual-field$="Image"],
 .ap-preview-page [data-visual-field="image"],
-.ap-preview-page [data-visual-field="treatmentVideo"] {
+.ap-preview-page [data-visual-field^="treatmentVideo"] {
     cursor: pointer;
 }
 html[data-ap-note-mode] .ap-preview-page * {

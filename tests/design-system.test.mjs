@@ -7,7 +7,7 @@ const require = createRequire(import.meta.url);
 const axePath = require.resolve("axe-core/axe.min.js");
 const baseUrl = process.env.AQUA_SITE_URL ?? "http://localhost:3000";
 const routes = [
-    "/", "/about", "/about/media", "/about/pioneering", "/about/team",
+    "/", "/about", "/about/pioneering", "/about/team",
     "/concepts", "/concepts/fish", "/concepts/shrimp", "/systems-services",
     "/rd", "/contact", "/sustainability", "/products/bath-treatments",
     "/products/water-conditioning-oxygenation", "/products/dosing-units-services",
@@ -27,8 +27,13 @@ test("homepage includes the requested hero, market snapshot, solution navigation
         assert.equal(await page.locator("#news").count(), 1);
         assert.equal(await page.locator("#what-we-do, #products, #contact, #map-section").count(), 0);
         assert.match(await page.locator("#hero").textContent() ?? "", /We provide Concepts and Products for Disease Prevention and Control in Fish and Shrimp Farming/);
-        assert.equal(await page.locator("#hero .hero-pill-solid").getAttribute("href"), "/contact");
-        assert.equal(await page.locator("#hero .hero-pill-ghost").getAttribute("href"), "/contact#local-experts");
+        assert.equal(await page.locator("#hero .hero-pill-solid").getAttribute("href"), "#quick-nav");
+        assert.equal(await page.locator("#hero .hero-pill-solid").innerText(), "Explore our concepts");
+        assert.equal(await page.locator("#hero .hero-pill-ghost").getAttribute("href"), "/contact");
+        assert.equal(await page.locator("#hero .hero-pill-ghost").innerText(), "Contact us");
+        const mission = await page.locator(".hero-reference-mission").boundingBox();
+        const intro = await page.locator(".hero-reference-copy").boundingBox();
+        assert.ok(Math.abs(mission.y + mission.height - intro.y - intro.height) < 2);
 
         const quickNavLinks = await page.locator("#quick-nav article").evaluateAll((items) =>
             items.map((item) => ({
@@ -50,6 +55,39 @@ test("homepage includes the requested hero, market snapshot, solution navigation
     }
 });
 
+test("market flags and certification logos match the interactive map", async () => {
+    const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] });
+    try {
+        const page = await browser.newPage({ reducedMotion: "reduce" });
+        await page.goto(baseUrl);
+        const snapshot = page.locator("#markets-snapshot");
+        await snapshot.scrollIntoViewIfNeeded();
+        const markers = snapshot.locator(".map-section__country-marker");
+        await markers.nth(8).waitFor();
+        const belgium = snapshot.locator(".map-section__country-marker--bel");
+        assert.equal(await belgium.locator(".map-market-dot").count(), 1);
+        assert.equal(await belgium.locator(".map-species-icon").count(), 0);
+        const names = await markers.evaluateAll(nodes => nodes.map(node => node.textContent.trim()).sort());
+        const flags = await snapshot.locator("img[src*='/flags/']").evaluateAll(nodes => nodes.map(node => node.alt).sort());
+        assert.deepEqual(flags, names);
+        assert.ok(flags.includes("Greece"));
+        assert.equal(await snapshot.locator('img[alt="Greece"]').getAttribute("src"), "/images/markets/flags/gr.svg");
+        await snapshot.locator("img").last().scrollIntoViewIfNeeded();
+        await snapshot.locator("img").evaluateAll(nodes => Promise.all(nodes.map(node => node.decode())));
+        await page.setViewportSize({ width: 390, height: 844 });
+        await snapshot.locator("nav a[href='/systems-services'] .map-market-dot").waitFor();
+    } finally {
+        await browser.close();
+    }
+});
+
+test("unpublished Media is not available through a public route or preview", async () => {
+    for (const path of ["/about/media", "/editor-preview/media-page?locale=en"]) {
+        const response = await fetch(baseUrl + path);
+        assert.equal(response.status, 404, path);
+    }
+});
+
 test("about page keeps the requested company information architecture", async () => {
     const browser = await chromium.launch();
     try {
@@ -61,12 +99,23 @@ test("about page keeps the requested company information architecture", async ()
             assert.equal(await page.locator(selector).count(), 1, `${selector} should be present once`);
         }
         assert.equal(await page.locator("#history, #values, #contact").count(), 0);
-        assert.equal(await page.locator("#team a[href='/about/team']").count(), 1);
+        assert.equal(await page.locator("#team a[href='/about/team']").count(), 0);
+        const teams = page.locator("#team details");
+        assert.equal(await teams.count(), 7);
+        await teams.first().locator("summary").click();
+        assert.ok(await teams.first().locator('a[href^="mailto:"]').first().isVisible());
+        await teams.nth(1).locator("summary").click();
+        assert.equal(await teams.first().getAttribute("open"), null);
+        const legacyTeam = await page.request.get(baseUrl + "/about/team", { maxRedirects: 0 });
+        assert.equal(legacyTeam.status(), 308);
+        assert.ok(legacyTeam.headers().location.endsWith("/about#team"));
         assert.equal(await page.locator("#team a[href='/contact#local-experts']").count(), 1);
-        assert.match(await page.locator("#who-we-are").textContent() ?? "", /50\/50 Joint Venture between Solvay & Aquatiq/);
+        assert.match(await page.locator("#about-hero").textContent() ?? "", /50\/50 Joint Venture between Solvay & Aquatiq/);
         assert.match(await page.locator("#our-mission").textContent() ?? "", /Norwegian Transparency Act/);
         assert.match(await page.locator("#our-mission").textContent() ?? "", /Responsible Care®.*WelfCert.*Bienestar Animal/s);
         assert.match(await page.locator("#global-presence").textContent() ?? "", /40/);
+        assert.equal(await page.locator("#global-presence [data-market-field=marketSummary]").count(), 0);
+        assert.equal(await page.locator("#global-presence img[alt=WelfCert], #global-presence img[alt='Responsible Care']").count(), 2);
     } finally {
         await browser.close();
     }
@@ -92,6 +141,16 @@ test("concepts hub and fish page expose the requested solution architecture", as
         }
         assert.equal(await page.locator("#contact").count(), 0);
         assert.equal(await page.locator("#dosing-systems a[href='/systems-services#dosing-systems']").count(), 1);
+        assert.equal(await page.locator("#bath-treatments video").count(), 3);
+        assert.equal(await page.locator("#bath-treatments aside").count(), 1);
+        assert.equal(await page.locator("#field-support img").count(), 4);
+        assert.equal(await page.locator("#hse-sds-docs a[href$='.pdf']").count(), 1);
+        for (const capacity of ["2,500", "6,000", "750"]) {
+            assert.ok((await page.locator("#dosing-systems").innerText()).includes(capacity + " Lpm"));
+        }
+        assert.equal(await page.locator("nav a[href='#dosing-schematic']").count(), 0);
+        assert.equal(await page.locator("#bath-treatments h3").filter({ hasText: "Dosing Schematic" }).count(), 1);
+        assert.equal(await page.locator("#markets-contacts-map a[href='mailto:contact@aqua-pharma.com']").count(), 1);
     } finally {
         await browser.close();
     }
@@ -108,12 +167,18 @@ test("shrimp page exposes the requested pond-health architecture", async () => {
             assert.equal(await page.locator(`#${id}`).count(), 1, `#${id} should be present once`);
         }
         assert.equal(await page.locator("#contact").count(), 0);
+        assert.equal(await page.locator("#pond-oxygenation a[href^='/systems-services']").count(), 0);
+        assert.equal(await page.locator("#hse-sds-docs a[href$='.pdf']").count(), 2);
+        assert.equal(await page.locator("#field-support img").count(), 4);
+        assert.equal(await page.locator("#rd-markets-contacts img").count(), 3);
         assert.equal(await page.locator("#outbreak-control h2").textContent(), "Outbreak Control");
         assert.ok(await page.locator("#outbreak-control").getByRole("heading", {name: /Vibrio Management \(Asia only\)/i}).count());
         assert.equal(await page.locator("#hse-sds-docs h2").textContent(), "HSE & SDS Docs");
         assert.match(await page.locator("#pond-oxygenation").textContent() ?? "", /food-grade H₂O₂/i);
         assert.match(await page.locator("#outbreak-control").textContent() ?? "", /PAA-based water treatment/i);
         assert.equal(await page.locator("#rd-markets-contacts a[href='/rd#seatru-research-facilities']").count(), 1);
+        assert.equal(await page.locator("header a[href='/rd']").count(), 1);
+        assert.equal(await page.locator("#rd-markets-contacts-map a[href='mailto:contact@aqua-pharma.com']").count(), 1);
     } finally {
         await browser.close();
     }
@@ -129,6 +194,9 @@ test("systems page exposes the requested equipment and services architecture", a
         for (const id of ["dosing-systems", "protocols", "on-site-support", "hse-product-stewardship"]) {
             assert.equal(await page.locator(`#${id}`).count(), 1, `#${id} should be present once`);
         }
+        assert.equal(await page.locator("#dosing-systems article img").count(), 3);
+        assert.equal(await page.locator("#dosing-systems table, #dosing-systems select, #dosing-systems a[download]").count(), 0);
+        assert.equal(await page.locator("#hse-product-stewardship a[href$='.pdf']").count(), 3);
         assert.equal(await page.locator("#safety-guides").count(), 1);
         assert.equal(await page.locator("#contact").count(), 0);
         assert.match(await page.locator("#dosing-systems").textContent() ?? "", /S.*N.*W/s);
@@ -138,7 +206,28 @@ test("systems page exposes the requested equipment and services architecture", a
     }
 });
 
-test("research page exposes the requested two-section architecture", async () => {
+test("photo headers respect reduced motion and allow switching slides", async () => {
+    const browser = await chromium.launch();
+    try {
+        const page = await browser.newPage({ viewport: { width: 1280, height: 840 }, reducedMotion: "reduce" });
+        for (const path of ["/about", "/concepts/fish", "/concepts/shrimp", "/systems-services", "/rd"]) {
+            await page.goto(baseUrl + path, { waitUntil: "networkidle" });
+            const slides = page.locator("[data-header-slide]");
+            assert.equal(await slides.count(), 3);
+            assert.ok(await page.getByRole("button", { name: "Play slideshow" }).isVisible());
+            const choose = page.getByRole("button", { name: "Show photo 2" });
+            await choose.scrollIntoViewIfNeeded();
+            await choose.press("Enter");
+            await page.locator("[data-header-slide=heroImage2]:not([inert])").waitFor();
+            assert.equal(await choose.getAttribute("aria-pressed"), "true");
+            await slides.locator("img").evaluateAll(images => Promise.all(images.map(img => img.decode())));
+        }
+    } finally {
+        await browser.close();
+    }
+});
+
+test("research page groups facility and trial photographs", async () => {
     const browser = await chromium.launch();
     try {
         const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
@@ -149,6 +238,17 @@ test("research page exposes the requested two-section architecture", async () =>
         assert.equal(await page.locator("#trial-research-pictures").count(), 1);
         assert.equal(await page.locator("#contact").count(), 0);
         assert.match(await page.locator("#seatru-research-facilities").textContent() ?? "", /Indonesia.*Australia.*Ecuador/s);
+        assert.equal(await page.locator("#rd-delivers img").count(), 2);
+        assert.equal(await page.locator("#seatru-research-facilities img").count(), 15);
+        assert.equal(await page.locator("#trial-research-pictures h3").count(), 3);
+        await page.locator("#seatru-research-facilities button").first().click();
+        const gallery = page.locator("dialog[open]");
+        await gallery.waitFor();
+        const src = await gallery.locator("img").getAttribute("src");
+        await page.keyboard.press("ArrowRight");
+        await page.waitForFunction(old => document.querySelector("dialog[open] img")?.getAttribute("src") !== old, src);
+        await page.keyboard.press("Escape");
+        await gallery.waitFor({ state: "hidden" });
         assert.equal(await page.locator("#trial-research-pictures h2").textContent(), "Applications – Trial Research Pictures");
     } finally {
         await browser.close();
@@ -171,7 +271,8 @@ for (const [width, gutter, h2Size] of [[390, 24, 36], [1440, 80, 56]]) {
                         "nav.fixed > div", "#markets-snapshot > div", "#quick-nav > div", "#news > div", "footer > div",
                     ].map(measure),
                     h2: ["#markets-snapshot h2", "#quick-nav h2", "#news h2"].map(measure),
-                    overflow: document.documentElement.scrollWidth - window.innerWidth,
+                    // The site's stable scrollbar gutter reserves space inside the viewport.
+                    overflow: document.documentElement.scrollWidth - document.documentElement.getBoundingClientRect().width,
                 };
             });
 
@@ -229,7 +330,11 @@ for (const width of [390, 1440]) {
             }
 
             await page.getByRole("button", { name: "Menu", exact: true }).click();
-            await page.getByRole("dialog", {name: "Menu"}).waitFor();
+            const menu = page.getByRole("dialog", { name: "Menu" });
+            await menu.waitFor();
+            for (const concept of ["fish", "shrimp"]) {
+                assert.ok(await menu.locator(`a[href="/concepts/${concept}"] .map-species-icon--${concept}`).isVisible());
+            }
             await page.keyboard.press("Escape");
             await page.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Menu");
             await page.waitForTimeout(400);
@@ -246,18 +351,60 @@ test("desktop submenu supports keyboard navigation, escape and section links", a
         const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
         await page.goto(baseUrl);
         const nav = page.getByRole("navigation", { name: "Primary navigation" });
+        const panel = page.locator("#nav-dropdown-panel");
+        await nav.locator('[data-nav-trigger="aquaculture"]').press("Enter");
+        await panel.locator("a:focus").waitFor();
+        assert.deepEqual(
+            await panel.locator(":scope > ul > li > a").evaluateAll(links => links.map(link => link.getAttribute("href"))),
+            ["/concepts/fish", "/concepts/shrimp"],
+        );
+        assert.ok(await panel.locator('a[href="/concepts/fish#bath-treatments"]').isVisible());
+        assert.ok(await panel.locator('a[href="/concepts/shrimp#pond-oxygenation"]').isVisible());
+        assert.equal(await panel.locator('a[href$="#dosing-schematic"]').count(), 0);
+        await page.keyboard.press("Escape");
+        await page.waitForFunction(() => document.activeElement?.getAttribute("data-nav-trigger") === "aquaculture");
+        await nav.locator('[data-nav-trigger="systems"]').press("Enter");
+        await panel.locator("a:focus").waitFor();
+        const systemColumns = panel.locator(":scope > ul > li");
+        assert.equal(await systemColumns.locator("img").count(), 2);
+        assert.deepEqual(
+            await systemColumns.evaluateAll(columns => columns.map(column =>
+                Array.from(column.querySelectorAll("a"), link => link.getAttribute("href")),
+            )),
+            [
+                ["/systems-services#dosing-systems", "/systems-services#protocols"],
+                ["/systems-services#on-site-support", "/systems-services#hse-product-stewardship", "/systems-services#safety-guides"],
+            ],
+        );
+        await page.keyboard.press("Escape");
+        await page.waitForFunction(() => document.activeElement?.getAttribute("data-nav-trigger") === "systems");
+        await nav.locator('[data-nav-trigger="rd"]').press("Enter");
+        await panel.locator("a:focus").waitFor();
+        const researchLinks = panel.locator(":scope > ul > li > a");
+        assert.deepEqual(
+            await researchLinks.evaluateAll(links => links.map(link => link.getAttribute("href"))),
+            ["/rd#seatru-research-facilities", "/rd#trial-research-pictures"],
+        );
+        assert.equal(await researchLinks.locator("img").count(), 2);
+        assert.equal(await panel.locator("a").count(), 2);
+        await page.keyboard.press("Escape");
+        await page.waitForFunction(() => document.activeElement?.getAttribute("data-nav-trigger") === "rd");
         const trigger = nav.getByRole("button", { name: "About Us submenu" });
         await trigger.focus();
         await trigger.press("Enter");
-        const panel = page.locator("#nav-dropdown-panel");
         await panel.locator("a:focus").waitFor();
         assert.equal(await trigger.getAttribute("aria-expanded"), "true");
+        assert.equal(await panel.locator("img").count(), 0);
+        assert.equal(await panel.locator("a").count(), 5);
+        assert.ok(await panel.locator("a").first().evaluate(el => el.getBoundingClientRect().height >= 44));
+        assert.equal(await panel.locator('a[href="/about#team"]').count(), 1);
+        assert.equal(await panel.locator('a[href="/about#global-presence"]').count(), 1);
         await page.keyboard.press("Escape");
         await page.waitForFunction(() => document.activeElement?.getAttribute("data-nav-trigger") === "about");
         assert.equal(await trigger.evaluate(el => document.activeElement === el), true);
         assert.equal(await trigger.getAttribute("aria-expanded"), "false");
         await trigger.press("Space");
-        await panel.getByRole("link", { name: "Global Presence", exact: true }).first().click();
+        await panel.getByRole("link", { name: "Global Presence", exact: true }).click();
         await page.waitForURL("**/about#global-presence");
         assert.ok(await page.locator("#global-presence").isVisible());
     } finally {
@@ -499,7 +646,7 @@ test("primary pages have no automated WCAG A/AA violations or horizontal overflo
                             id: violation.id,
                             targets: violation.nodes.map((node) => node.target.join(" ")),
                         })),
-                        overflow: document.documentElement.scrollWidth - window.innerWidth,
+                        overflow: document.documentElement.scrollWidth - document.documentElement.getBoundingClientRect().width,
                     };
                 });
                 assert.equal(overflow, 0, `${path} overflows at ${width}px`);

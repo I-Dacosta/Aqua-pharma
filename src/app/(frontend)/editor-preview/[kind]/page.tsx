@@ -1,4 +1,3 @@
-import Team from "../../about/team/page";
 import Media from "../../about/media/page";
 import Pioneering from "../../about/pioneering/page";
 import Sustainability from "../../sustainability/page";
@@ -32,7 +31,7 @@ export default async function PreviewPage({ params, searchParams }: { params: Pr
     if (secondary) {
         const path = secondary.path;
         const props = { searchParams: Promise.resolve({locale}), params: Promise.resolve({slug: path.split("/").pop()!}) };
-        const Page = path.startsWith("/products/") ? Product : path.startsWith("/press/") ? Release : ({"/about/team":Team, "/about/media":Media, "/about/pioneering":Pioneering, "/sustainability":Sustainability, "/press":Press, "/cookies":Cookies})[path];
+        const Page = path.startsWith("/products/") ? Product : path.startsWith("/press/") ? Release : ({"/about/media":Media, "/about/pioneering":Pioneering, "/sustainability":Sustainability, "/press":Press, "/cookies":Cookies})[path];
         if (!Page) notFound();
         return <ActionLabelsProvider value={actions}><SiteLocaleProvider locale={locale} content={getSiteContent(locale)}><PageVisualPreview kind="secondary"><Page {...props} /></PageVisualPreview></SiteLocaleProvider></ActionLabelsProvider>;
     }

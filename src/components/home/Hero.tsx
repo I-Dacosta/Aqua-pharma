@@ -2,6 +2,7 @@
 
 import { ActionLabel } from "@/components/core/ActionLabels";
 import Image from "next/image";
+import { ArrowDown } from "lucide-react";
 import { useRef } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
@@ -76,7 +77,7 @@ export function Hero({ mission, introduction, image }: { mission?: string; intro
         <section
             id="hero"
             ref={containerRef}
-            className="relative h-svh min-h-[40rem] overflow-hidden bg-(--brand-blue-dark)"
+            className="relative flex min-h-svh items-end overflow-hidden bg-(--brand-blue-dark)"
         >
             <div className="hero-panel premium-ink-surface absolute inset-0 overflow-hidden">
                 <Image
@@ -88,39 +89,32 @@ export function Hero({ mission, introduction, image }: { mission?: string; intro
                     sizes="100vw"
                     className="hero-backdrop object-cover"
                 />
-                <div className="hero-atmosphere absolute inset-0 z-[1] bg-[linear-gradient(180deg,rgba(20,26,66,0)_0%,rgba(20,26,66,0)_48%,rgba(20,26,66,0.78)_100%)]" />
+                <div className="hero-atmosphere absolute inset-0 z-[1] bg-[linear-gradient(180deg,transparent_10%,rgba(20,26,66,0.55)_53%,rgba(20,26,66,0.9)_100%)]" />
             </div>
 
-            <div className="hero-content absolute inset-x-0 bottom-0 z-10 px-6 text-white md:px-12 lg:px-20">
+            <div className="hero-content relative z-10 w-full px-6 pt-44 text-white md:px-12 lg:px-20">
                 <p className="hero-kicker sr-only">{content.home.hero.kicker}</p>
 
                 <div className={`hero-reference-layout ${EDGE_WIDE}`}>
-                    <h1 className="hero-reference-title [text-shadow:0_1px_1px_rgba(0,0,0,0.28),0_6px_18px_rgba(0,0,0,0.22)]">
-                        {content.home.hero.titleLines.map((line) => (
-                            <span key={line} className="block overflow-hidden">
-                                <span className="hero-line block">{line}</span>
-                            </span>
-                        ))}
-                    </h1>
-
-                    <div className="hero-copy hero-reference-copy-block">
-                        <p className="hero-reference-mission">{mission || content.home.hero.mission}</p>
-                        <p className="hero-reference-copy">{introduction || content.home.hero.description}</p>
-
-                        <div className="hero-reference-actions">
-                            <a
-                                href="/contact"
-                                className="hero-pill hero-pill-solid"
-                            >
-                                <ActionLabel name="contact">{content.home.hero.contact}</ActionLabel>
-                            </a>
-                            <a
-                                href="/contact#local-experts"
-                                className="hero-pill hero-pill-ghost"
-                            >
-                                <ActionLabel name="localExpert">{content.home.hero.explore}</ActionLabel>
-                            </a>
-                        </div>
+                    <div>
+                        <h1 className="hero-reference-title [text-shadow:0_1px_1px_rgba(0,0,0,0.28),0_6px_18px_rgba(0,0,0,0.22)]">
+                            {content.home.hero.titleLines.map((line) => (
+                                <span key={line} className="block overflow-hidden">
+                                    <span className="hero-line block">{line}</span>
+                                </span>
+                            ))}
+                        </h1>
+                        <p className="hero-copy hero-reference-mission">{mission || content.home.hero.mission}</p>
+                    </div>
+                    <p className="hero-copy hero-reference-copy">{introduction || content.home.hero.description}</p>
+                    <div className="hero-copy hero-reference-actions">
+                        <a href="#quick-nav" className="hero-pill hero-pill-solid">
+                            <ActionLabel name="exploreConcepts">{content.home.hero.explore}</ActionLabel>
+                            <ArrowDown size={16} aria-hidden="true" />
+                        </a>
+                        <a href="/contact" className="hero-pill hero-pill-ghost">
+                            <ActionLabel name="contact">{content.home.hero.contact}</ActionLabel>
+                        </a>
                     </div>
                 </div>
             </div>

@@ -19,6 +19,7 @@ import {
     MARKET_FILL,
     OVERVIEW_BEARING,
     OVERVIEW_PITCH,
+    marketIconClass,
     type CountryItem,
     type MapLayerDefinition
 } from './mapConstants';
@@ -391,21 +392,9 @@ export function useMapInitialization(params: UseMapInitializationParams) {
                 symbolElement.className = 'map-section__country-marker-symbol';
                 symbolElement.setAttribute('aria-hidden', 'true');
 
-                const species = country.aquacultureLabel === 'Fish'
-                    ? ['fish']
-                    : country.aquacultureLabel === 'Shrimp'
-                        ? ['shrimp']
-                        : ['fish', 'shrimp'];
-
-                if (species.length > 1) {
-                    symbolElement.classList.add('map-section__country-marker-symbol--mixed');
-                }
-
-                species.forEach((name) => {
-                    const icon = document.createElement('span');
-                    icon.className = `map-species-icon map-species-icon--${name}`;
-                    symbolElement.append(icon);
-                });
+                const icon = document.createElement('span');
+                icon.className = marketIconClass(country);
+                symbolElement.append(icon);
 
                 const copyElement = document.createElement('span');
                 copyElement.className = 'map-section__country-marker-copy';
