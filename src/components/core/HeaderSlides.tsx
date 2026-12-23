@@ -45,12 +45,16 @@ export function HeaderSlides({ kind, locale, image, extra = [], preview = false 
         <div className="absolute inset-0 overflow-hidden">
             {slides.map((src, i) => {
                 const field = i === 0 ? "heroImage" : `heroImage${i + 1}`;
+                // The helmets reach the top edge of this photo, just under the fixed navbar.
+                const isDockPhoto = src === "/images/editorial/105.webp";
                 // The next slide waits off the right edge, including when wrapping back to the first.
                 const offset = (i - index + 3) % 3;
                 return (
                     <div key={field} inert={index !== i} data-header-slide={field} data-preview-field={field}
+                        style={isDockPhoto ? { top: "var(--navbar-height, 5rem)" } : undefined}
                         className={`absolute inset-0 motion-safe:duration-700 motion-safe:ease-in-out ${offset === 1 ? "translate-x-full transition-none" : offset === 2 ? "-translate-x-full motion-safe:transition-transform" : "translate-x-0 motion-safe:transition-transform"}`}>
-                        <Image src={src} alt="" fill priority={i === 0} sizes="100vw" unoptimized={src.startsWith("http") || src.startsWith("/api/media/")} className="object-cover" />
+                        <Image src={src} alt="" fill priority={i === 0} sizes="100vw" unoptimized={src.startsWith("http") || src.startsWith("/api/media/")}
+                            className={isDockPhoto ? "object-cover object-[38%_top]" : "object-cover"} />
                     </div>
                 );
             })}
